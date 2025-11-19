@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { TypographyH1 } from "@/components/ui/typographyH1";
 
 const Login = () => {
-  const [username, setUsername] = useState("");
+  const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
   const [agree, setAgree] = useState(false);
   const [remember, setRemember] = useState(false);
@@ -28,9 +28,10 @@ const Login = () => {
     setErrorMessage(null);
 
     try {
-      const data = await playerLogin({ username, password });
+      const data = await playerLogin({ account, password });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("userName", data.username);
+      localStorage.setItem("account", data.account);
+      localStorage.setItem("name", data.name);
       localStorage.setItem("playerID", data._id);
       navigate("/");
     } catch (error: unknown) {
@@ -64,10 +65,10 @@ const Login = () => {
           <div>
             <div className="relative">
               <Input
-                id="username"
+                id="account"
                 type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
                 required
                 className="pl-10 bg-white/10 border border-yellow-500 text-white placeholder:text-gray-300"
               />

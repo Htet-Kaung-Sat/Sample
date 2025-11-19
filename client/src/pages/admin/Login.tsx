@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
-  const [emailOrUsername, setEmailOrUsername] = useState("");
+  const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -22,9 +22,10 @@ const Login = () => {
     setErrorMessage(null);
 
     try {
-      const data = await userLogin({ emailOrUsername, password });
+      const data = await userLogin({ account, password });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("userName", data.username);
+      localStorage.setItem("account", data.account);
+      localStorage.setItem("name", data.name);
       setSuccessDialogOpen(true);
     } catch (error: unknown) {
       console.error(error);
@@ -48,11 +49,11 @@ const Login = () => {
             <div className="flex text-white items-center gap-3">
               <Icons.user />
               <Input
-                id="emailOrUsername"
+                id="account"
                 type="text"
                 placeholder="帐号"
-                value={emailOrUsername}
-                onChange={(e) => setEmailOrUsername(e.target.value)}
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
                 required
                 className="bg-white text-black"
               />

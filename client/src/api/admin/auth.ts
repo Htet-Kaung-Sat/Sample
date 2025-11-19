@@ -1,9 +1,9 @@
 import API from "../axios";
 
 export const userLogin = async (payload: {
-  emailOrUsername: string;
+  account: string;
   password: string;
 }) => {
-  const { data } = await API.post("/admin/login", payload);
+  const { data } = await API.post("/auth/login", payload);
   return data;
 };
