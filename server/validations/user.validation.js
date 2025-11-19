@@ -1,0 +1,24 @@
+const Joi = require("joi");
+
+// Create User Validation
+const createUserSchema = Joi.object({
+  account: Joi.string().min(2).max(50).required(),
+  name: Joi.string().min(2).max(100).required(),
+  password: Joi.string().min(6).required(),
+  state: Joi.string().valid("online", "offline").optional(),
+  role_id: Joi.number().integer().required(),
+});
+
+// Update User Validation
+const updateUserSchema = Joi.object({
+  account: Joi.string().min(2).max(50).optional(),
+  name: Joi.string().min(2).max(100).optional(),
+  password: Joi.string().min(6).optional(),
+  state: Joi.string().valid("online", "offline").optional(),
+  role_id: Joi.number().integer().optional(),
+});
+
+module.exports = {
+  createUserSchema,
+  updateUserSchema,
+};
