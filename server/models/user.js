@@ -15,6 +15,12 @@ module.exports = (sequelize, DataTypes) => {
         as: "role",
       });
     }
+    static associate(models) {
+      User.hasMany(models.LoginInfo, {
+        foreignKey: "user_id",
+        as: "loginInfos"
+      });
+    }
 
     async validPassword(password) {
       return await bcrypt.compare(password, this.password);
