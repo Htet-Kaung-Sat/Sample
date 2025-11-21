@@ -1,4 +1,4 @@
-const { Desk } = require("../../models");
+const { Desk,Game } = require("../../models");
 const { response } = require("../../utils/response.js");
 const {
   createDeskSchema,
@@ -44,6 +44,7 @@ const getDesks = async (req, res) => {
       limit,
       offset,
       order: [["id", "DESC"]],
+      include: [{ model: Game, as: "game" }],
     });
 
     response(res, 200, true, "Desks fetched successfully", {
@@ -62,7 +63,7 @@ const getDesks = async (req, res) => {
 
 const getDesk = async (req, res) => {
   try {
-    const desk = await Desk.findByPk(req.params.id);
+    const desk = await Desk.findByPk(req.params.id, {include: [{ model: Game, as: "game" }]});
     if (!desk) return response(res, 404, false, "Desk not found");
 
     response(res, 200, true, "Desk fetched successfully", { desk });

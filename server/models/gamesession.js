@@ -1,0 +1,35 @@
+'use strict';
+const {
+  Model
+} = require('sequelize');
+module.exports = (sequelize, DataTypes) => {
+  class GameSession extends Model {
+    static associate(models) {
+      GameSession.belongsTo(models.User, {
+        foreignKey: "user_id",
+        as: "user",
+      });
+      
+      GameSession.belongsTo(models.Desk, {
+        foreignKey: "desk_id",
+        as: "desk",
+      });
+
+      GameSession.hasMany(models.GameRound, {
+        foreignKey: "session_id",
+        as: "gameRounds"
+      });
+    }
+  }
+  GameSession.init({
+    desk_id: DataTypes.INTEGER,
+    user_id: DataTypes.INTEGER,
+    status: DataTypes.STRING,
+    start_time: DataTypes.DATE,
+    end_time: DataTypes.DATE
+  }, {
+    sequelize,
+    modelName: 'GameSession',
+  });
+  return GameSession;
+};
