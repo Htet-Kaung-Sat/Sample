@@ -2,13 +2,15 @@ const Joi = require("joi");
 
 // Create Desk Validation
 const createDeskSchema = Joi.object({
-  type: Joi.string().valid("NIUNIU", "BACCARAT", "LONGHU").required(),
+  baccarat_type: Joi.string().valid("N", "G", "B", null),
+  game_id: Joi.number().integer().required(),
   name: Joi.string().min(2).max(100).required(),
 });
 
 // Update Desk Validation
 const updateDeskSchema = Joi.object({
-  type: Joi.string().valid("NIUNIU", "BACCARAT", "LONGHU").required(),
+  baccarat_type: Joi.string().valid("N", "G", "B", null),
+  game_id: Joi.number().integer().required(),
   name: Joi.string().min(2).max(100).required(),
 });
 

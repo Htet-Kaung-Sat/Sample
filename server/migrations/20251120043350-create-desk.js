@@ -9,15 +9,21 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      type: {
-        type: Sequelize.STRING,
+      game_id: {
+        type: Sequelize.INTEGER,
         allowNull: false,
+        references: {
+          model: 'games',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       name: {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      baccart_type: {
+      baccarat_type: {
         type: Sequelize.STRING,
         allowNull: true,
       },
