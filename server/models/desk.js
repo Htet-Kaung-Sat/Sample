@@ -10,13 +10,16 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      Desk.belongsTo(models.Game, {
+        foreignKey: 'game_id',
+        as: 'game'
+      });
     }
   }
   Desk.init({
     name: DataTypes.STRING,
-    type: DataTypes.STRING,
-    baccart_type: DataTypes.ENUM("N", "G", "B"),
+    game_id: DataTypes.INTEGER,
+    baccarat_type: DataTypes.STRING,
   }, {
     sequelize,
     modelName: 'Desk',
