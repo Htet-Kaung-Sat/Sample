@@ -14,11 +14,14 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "role_id",
         as: "role",
       });
-    }
-    static associate(models) {
       User.hasMany(models.LoginInfo, {
         foreignKey: "user_id",
         as: "loginInfos"
+      });
+
+      User.hasMany(models.GameSession, {
+        foreignKey: "user_id",
+        as: "gameSessions"
       });
     }
 

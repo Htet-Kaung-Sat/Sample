@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'game_id',
         as: 'game'
       });
+
+      Desk.hasMany(models.GameSession, {
+        foreignKey: 'desk_id',
+        as: 'gameSessions',
+      });
     }
   }
   Desk.init({
