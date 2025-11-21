@@ -7,6 +7,8 @@ const resultRoutes = require("./result.routes.js");
 const gameRoutes = require("./game.routes.js");
 const gameSessionRoutes = require("./gameSession.routes.js");
 const gameRoundRoutes = require("./gameRound.routes.js");
+const betRoutes = require("./bet.routes.js");
+const betResultRoutes = require("./betResult.routes.js");
 
 const router = express.Router();
 
@@ -18,5 +20,7 @@ router.use("/results", resultRoutes);
 router.use("/games", gameRoutes);
 router.use("/game_sessions", gameSessionRoutes);
 router.use("/game_rounds", gameRoundRoutes);
+router.use("/bets", betRoutes);
+router.use("/bet_results", betResultRoutes);
 
 module.exports = router;

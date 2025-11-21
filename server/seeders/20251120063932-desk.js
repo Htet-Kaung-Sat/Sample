@@ -25,18 +25,18 @@ module.exports = {
 
     const desksToInsert = [];
 
-    for (const u of desksData) {
-          const game = await Game.findOne({ where: { type: u.game } });
+    for (const desk of desksData) {
+          const game = await Game.findOne({ where: { type: desk.game } });
           if (!game) {
             throw new Error(
-              `Game ${u.game} not found. Please run Game seeder first.`
+              `Game ${desk.game} not found. Please run Game seeder first.`
             );
           }
 
           desksToInsert.push({
            game_id: game.id,
-           name: u.name,
-           baccarat_type: u.baccarat_type || null,
+           name: desk.name,
+           baccarat_type: desk.baccarat_type || null,
            createdAt: timestamp,
            updatedAt: timestamp,
           });

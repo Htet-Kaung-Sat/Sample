@@ -18,10 +18,13 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "user_id",
         as: "loginInfos"
       });
-
       User.hasMany(models.GameSession, {
         foreignKey: "user_id",
         as: "gameSessions"
+      });
+      User.hasMany(models.Bet, {
+        foreignKey: "user_id",
+        as: "bet"
       });
     }
 
