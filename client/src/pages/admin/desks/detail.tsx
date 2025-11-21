@@ -1,0 +1,91 @@
+import { getDesk } from "@/api/admin/desk";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Icons } from "@/components/ui/icons";
+import { useLoading } from "@/contexts/LoadingContext";
+import { Desk } from "@/types";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
+
+const Detail = () => {
+  const { id } = useParams();
+  const [desk, setDesk] = useState<Desk>();
+  const { setIsLoading } = useLoading();
+  const navigate = useNavigate();
+
+  const fetchDesk = async () => {
+    if (!id) return;
+    try {
+      setIsLoading(true);
+      const data = await getDesk(Number(id));
+      setDesk(data);
+    } catch (error) {
+      console.error("Error fetching desk", error);
+      toast.error("Something went wrong.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDesk();
+  }, []);
+
+  if (!desk) {
+    return <div>No desk data found</div>;
+  }
+
+  return (
+    <Card className="max-w-md">
+      <CardContent className="p-4">
+        <div className="space-y-4">
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Name</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">{desk.name}</span>
+          </div>
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Game Type</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">{desk.game.name}</span>
+          </div>
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Baccarat Type</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">{desk.baccarat_type}</span>
+          </div>
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Created Daate</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">
+              {new Date(desk.createdAt).toLocaleDateString()}
+            </span>
+          </div>
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Updated Date</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">
+              {new Date(desk.updatedAt).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+        <div className="mt-6 flex gap-1">
+          <Button variant="ghost" onClick={() => navigate("/admin/desks")}>
+            <Icons.arrowLeft />
+            Back
+          </Button>
+          <Button
+            variant="info"
+            onClick={() => navigate(`/admin/desks/edit/${desk.id}`)}
+          >
+            <Icons.pencil />
+            Edit Desk
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default Detail;

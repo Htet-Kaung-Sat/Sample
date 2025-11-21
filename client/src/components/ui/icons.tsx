@@ -1,11 +1,17 @@
 import {
+  ArrowLeft,
   ChevronRight,
   CircleAlert,
   Eye,
   EyeOff,
   Headset,
+  Loader2,
   Lock,
   LockKeyholeOpen,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Save,
   Undo2,
   User,
 } from "lucide-react";
@@ -20,4 +26,10 @@ export const Icons = {
   circleAlert: CircleAlert,
   headset: Headset,
   lock: Lock,
+  plus: Plus,
+  arrowLeft: ArrowLeft,
+  loader2: Loader2,
+  save: Save,
+  pencil: Pencil,
+  moreHorizontal: MoreHorizontal,
 };

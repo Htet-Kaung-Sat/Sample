@@ -97,13 +97,23 @@ const sidebarItems = [
     items: [
       {
         title: "操作日志",
-        url: "#",
+        url: "operation_log",
       },
     ],
   },
   {
     title: "在线客服",
-    url: "/",
+    url: "customer_service",
+  },
+  {
+    title: "Game Management",
+    url: "#",
+    items: [
+      {
+        title: "Game Desk",
+        url: "desks",
+      },
+    ],
   },
 ];
 
