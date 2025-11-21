@@ -3,6 +3,7 @@ body {
 }
 a.active {
   background-color: rgba(109, 67, 19, 0.5);
+  color: white;
 }
 .bg-sidebar {
   background-color: #000000;

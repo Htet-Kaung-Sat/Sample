@@ -3,7 +3,13 @@ import { Toaster } from "sonner";
 import { LoadingProvider } from "./contexts/LoadingContext";
 import AdminMain from "./layouts/admin/Main";
 import Main from "./layouts/user/Main";
-import { AdminLogin, Dashboard } from "./pages/admin";
+import {
+  AdminLogin,
+  Dashboard,
+  DeskDetail,
+  DeskForm,
+  DeskList,
+} from "./pages/admin";
 import Error from "./pages/Error";
 import { Home, Login } from "./pages/user";
 
@@ -30,7 +36,13 @@ function App() {
           <AdminMain />
         </LoadingProvider>
       ),
-      children: [{ index: true, element: <Dashboard /> }],
+      children: [
+        { index: true, element: <Dashboard /> },
+        { path: "desks", element: <DeskList /> },
+        { path: "desks/create", element: <DeskForm /> },
+        { path: "desks/edit/:id", element: <DeskForm /> },
+        { path: "desks/:id", element: <DeskDetail /> },
+      ],
     },
   ]);
 

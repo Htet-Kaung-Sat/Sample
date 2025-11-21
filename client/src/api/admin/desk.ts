@@ -1,0 +1,38 @@
+import { Desk, Response } from "@/types";
+import API from "../axios";
+
+export const getDesks = async (): Promise<Response> => {
+  const { data } = await API.get("/admin/desks");
+  return data;
+};
+
+export const getDesk = async (id: number): Promise<Desk> => {
+  const { data } = await API.get(`/admin/desks/${id}`);
+  return data.data.desk;
+};
+
+export const createDesk = async (payload: {
+  name: string;
+  game_id: number;
+  baccarat_type: string;
+}) => {
+  const { data } = await API.post("/admin/desks", payload);
+  return data;
+};
+
+export const updateDesk = async (
+  id: string,
+  payload: {
+    name: string;
+    game_id: number;
+    baccarat_type: string;
+  }
+) => {
+  const { data } = await API.put(`/admin/desks/${id}`, payload);
+  return data;
+};
+
+export const deleteDesk = async (id: number) => {
+  const { data } = await API.delete(`/admin/desks/${id}`);
+  return data;
+};
