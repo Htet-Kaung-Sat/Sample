@@ -27,7 +27,7 @@ const sidebarItems = [
     items: [
       {
         title: "修改密码",
-        url: "#",
+        url: "change_password",
       },
       {
         title: "子帐号",
@@ -41,7 +41,7 @@ const sidebarItems = [
     items: [
       {
         title: "用户管理",
-        url: "#",
+        url: "user_namangement",
       },
       {
         title: "用户搜索",

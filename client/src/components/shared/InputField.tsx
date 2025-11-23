@@ -6,15 +6,19 @@ type InputFieldProps = {
   id: string;
   label: string;
   type?: string;
-  registerProps: UseFormRegisterReturn;
+  registerProps?: UseFormRegisterReturn;
   error?: string;
   required?: boolean;
+  defaultValue?: string;
+  disabled?: boolean;
 };
 
 const InputField = ({
   id,
   label,
   type = "text",
+  defaultValue = "",
+  disabled = false,
   registerProps,
   error,
   required = true,
@@ -30,6 +34,8 @@ const InputField = ({
       <Input
         id={id}
         type={type}
+        defaultValue={defaultValue}
+        disabled={disabled}
         {...registerProps}
         className={error ? "border-red-500" : ""}
       />

@@ -14,6 +14,7 @@ import {
   Save,
   Undo2,
   User,
+  HelpCircle ,
 } from "lucide-react";
 
 export const Icons = {
@@ -32,4 +33,5 @@ export const Icons = {
   save: Save,
   pencil: Pencil,
   moreHorizontal: MoreHorizontal,
+  question: HelpCircle,
 };

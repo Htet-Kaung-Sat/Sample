@@ -1,5 +1,12 @@
 export { default as Dashboard } from "./Dashboard";
 export { default as AdminLogin } from "./Login";
+export { default as ChangePassword } from "./permission_management/ChangePassword";
+export { default as UserManagement } from "./personnel_management/UserManagement";
+export { default as BasicInformation } from "./personnel_management/BasicInformation";
+export { default as NewUser } from "./personnel_management/NewUser";
+export { default as Acting } from "./personnel_management/Acting";
+export { default as Member } from "./personnel_management/Member";
 export { default as DeskList } from "./desks";
 export { default as DeskDetail } from "./desks/detail";
 export { default as DeskForm } from "./desks/form";
+export { default as OperationLog } from "./system_management/OperationLog";

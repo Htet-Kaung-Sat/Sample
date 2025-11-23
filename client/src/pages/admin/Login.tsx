@@ -1,4 +1,5 @@
 import { userLogin } from "@/api/admin/auth";
+import { createLoginInfo } from "@/api/admin/logininfo";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
@@ -24,8 +25,12 @@ const Login = () => {
     try {
       const data = await userLogin({ account, password });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("account", data.account);
-      localStorage.setItem("name", data.name);
+      localStorage.setItem("loginUser", JSON.stringify(data));
+      const payload = {
+        user_id: Number(data.id),
+        site: "admin",
+      }
+      await createLoginInfo(payload);
       setSuccessDialogOpen(true);
     } catch (error: unknown) {
       console.error(error);

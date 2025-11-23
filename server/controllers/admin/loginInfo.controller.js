@@ -17,17 +17,17 @@ const createLoginInfo = async (req, res) => {
 
 const getLoginInfos = async (req, res) => {
   try {
-   const logins = await LoginInfo.findAll({
-        include: [
-          {
-            model: User,
-            as: "user",
-            attributes: ["id", "account", "name"]
-          }
-        ],
-        order: [["id", "DESC"]],
-      });
-    response(res, 200, true, "LoginInfos fetched successfully", { logins });
+    const logininfos = await LoginInfo.findAll({
+      include: [
+        {
+          model: User,
+          as: "user",
+          attributes: ["id", "account", "name"],
+        },
+      ],
+      order: [["id", "DESC"]],
+    });
+    response(res, 200, true, "LoginInfos fetched successfully", { logininfos });
   } catch (err) {
     response(res, 500, false, "Server error", { error: err.message });
   }
@@ -40,9 +40,9 @@ const getLoginInfo = async (req, res) => {
         {
           model: User,
           as: "user",
-          attributes: ["id", "account", "name"]
-        }
-      ]
+          attributes: ["id", "account", "name"],
+        },
+      ],
     });
 
     if (!login) return response(res, 404, false, "LoginInfo not found");
