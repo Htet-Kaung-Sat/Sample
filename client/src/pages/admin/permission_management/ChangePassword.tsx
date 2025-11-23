@@ -98,7 +98,7 @@ const ChangePassword = () => {
       };
       const response = await updateUser(loginUser.id, payload);
 
-      navigate("/admin/change_password", {
+      navigate("/admin", {
         state: { message: response.message },
       });
     } catch (err) {
