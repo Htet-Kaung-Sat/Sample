@@ -1,23 +1,23 @@
-'use strict';
+"use strict";
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Desks', {
+    await queryInterface.createTable("Desks", {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
       },
       game_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
-          model: 'games',
-          key: 'id'
+          model: "games",
+          key: "id",
         },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        onUpdate: "CASCADE",
+        onDelete: "CASCADE",
       },
       name: {
         type: Sequelize.STRING,
@@ -26,6 +26,15 @@ module.exports = {
       baccarat_type: {
         type: Sequelize.STRING,
         allowNull: true,
+      },
+      desk_no: {
+        type: Sequelize.INTEGER,
+        unique: true,
+        allowNull: false,
+      },
+      position: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
       },
       createdAt: {
         allowNull: false,
@@ -38,6 +47,6 @@ module.exports = {
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Desks');
-  }
+    await queryInterface.dropTable("Desks");
+  },
 };

@@ -56,7 +56,17 @@ const Detail = () => {
             <span className="text-left col-span-2">{desk.baccarat_type}</span>
           </div>
           <div className="grid grid-cols-5">
-            <span className="text-left col-span-2">Created Daate</span>
+            <span className="text-left col-span-2">Desk Number</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">{desk.desk_no}</span>
+          </div>
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Desk Position</span>
+            <span className="text-center">:</span>
+            <span className="text-left col-span-2">{desk.position}</span>
+          </div>
+          <div className="grid grid-cols-5">
+            <span className="text-left col-span-2">Created Date</span>
             <span className="text-center">:</span>
             <span className="text-left col-span-2">
               {new Date(desk.createdAt).toLocaleDateString()}

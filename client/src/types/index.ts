@@ -23,6 +23,8 @@ export type Desk = {
   game_id: number;
   game: Game;
   baccarat_type: string;
+  desk_no: number;
+  position: number;
   createdAt: Date;
   updatedAt: Date;
 };
