@@ -8,6 +8,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "game_id",
         as: "game",
       });
+      Result.hasMany(models.RoundResult, {
+        foreignKey: 'result_id',
+        as: 'result'
+      });
     }
   }
 
