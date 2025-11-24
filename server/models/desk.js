@@ -1,7 +1,5 @@
-'use strict';
-const {
-  Model
-} = require('sequelize');
+"use strict";
+const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class Desk extends Model {
     /**
@@ -11,23 +9,28 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       Desk.belongsTo(models.Game, {
-        foreignKey: 'game_id',
-        as: 'game'
+        foreignKey: "game_id",
+        as: "game",
       });
 
       Desk.hasMany(models.GameSession, {
-        foreignKey: 'desk_id',
-        as: 'gameSessions',
+        foreignKey: "desk_id",
+        as: "gameSessions",
       });
     }
   }
-  Desk.init({
-    name: DataTypes.STRING,
-    game_id: DataTypes.INTEGER,
-    baccarat_type: DataTypes.STRING,
-  }, {
-    sequelize,
-    modelName: 'Desk',
-  });
+  Desk.init(
+    {
+      name: DataTypes.STRING,
+      game_id: DataTypes.INTEGER,
+      baccarat_type: DataTypes.STRING,
+      desk_no: DataTypes.INTEGER,
+      position: DataTypes.INTEGER,
+    },
+    {
+      sequelize,
+      modelName: "Desk",
+    }
+  );
   return Desk;
 };

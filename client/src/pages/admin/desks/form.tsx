@@ -17,6 +17,8 @@ type FormValues = {
   name: string;
   game_id: number;
   baccarat_type: string;
+  desk_no: number;
+  position: number;
 };
 
 const Form = () => {
@@ -47,6 +49,8 @@ const Form = () => {
           name: data.name,
           game_id: data.game_id,
           baccarat_type: data.baccarat_type,
+          desk_no: data.desk_no,
+          position: data.position,
         });
       } catch (error) {
         toast.error("Something went wrong.");
@@ -134,6 +138,26 @@ const Form = () => {
               }
               return null;
             })()}
+
+            <InputField
+              id="desk_no"
+              label="Desk Number"
+              type="number"
+              registerProps={register("desk_no", {
+                required: "Desk Number is required",
+              })}
+              error={errors.desk_no?.message}
+            />
+
+            <InputField
+              id="position"
+              label="Desk Position"
+              type="number"
+              registerProps={register("position", {
+                required: "Desk Position is required",
+              })}
+              error={errors.position?.message}
+            />
 
             <div className="flex gap-1">
               <Button

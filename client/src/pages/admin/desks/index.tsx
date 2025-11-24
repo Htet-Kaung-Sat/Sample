@@ -68,6 +68,14 @@ const Index = () => {
       header: "Baccarat Type",
     },
     {
+      accessorKey: "desk_no",
+      header: "Desk Number",
+    },
+    {
+      accessorKey: "position",
+      header: "Desk Position",
+    },
+    {
       accessorKey: "createdAt",
       header: "Created At",
       cell: ({ row }) => {

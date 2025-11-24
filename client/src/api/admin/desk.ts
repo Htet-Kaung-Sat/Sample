@@ -15,6 +15,8 @@ export const createDesk = async (payload: {
   name: string;
   game_id: number;
   baccarat_type: string;
+  desk_no: number;
+  position: number;
 }) => {
   const { data } = await API.post("/admin/desks", payload);
   return data;
@@ -26,6 +28,8 @@ export const updateDesk = async (
     name: string;
     game_id: number;
     baccarat_type: string;
+    desk_no: number;
+    position: number;
   }
 ) => {
   const { data } = await API.put(`/admin/desks/${id}`, payload);
