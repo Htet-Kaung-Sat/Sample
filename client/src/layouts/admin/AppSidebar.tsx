@@ -27,11 +27,11 @@ const sidebarItems = [
     items: [
       {
         title: "修改密码",
-        url: "#",
+        url: "change_password",
       },
       {
         title: "子帐号",
-        url: "#",
+        url: "sub_account",
       },
     ],
   },
@@ -41,27 +41,27 @@ const sidebarItems = [
     items: [
       {
         title: "用户管理",
-        url: "#",
+        url: "user_management",
       },
       {
         title: "用户搜索",
-        url: "#",
+        url: "user_search",
       },
       {
         title: "玩家登录日誌",
-        url: "#",
+        url: "player_login_log",
       },
       {
         title: "帐户信息",
-        url: "#",
+        url: "account_information",
       },
       {
         title: "在线玩家",
-        url: "#",
+        url: "online_player",
       },
       {
         title: "人员管理",
-        url: "#",
+        url: "personnel_management",
       },
     ],
   },
@@ -71,23 +71,23 @@ const sidebarItems = [
     items: [
       {
         title: "压码查询",
-        url: "#",
+        url: "code_lookup",
       },
       {
         title: "汇总报表",
-        url: "#",
+        url: "summary_report",
       },
       {
         title: "台面报表",
-        url: "#",
+        url: "tabletop_report",
       },
       {
         title: "靴报表",
-        url: "#",
+        url: "boot_report",
       },
       {
         title: "每日报表",
-        url: "#",
+        url: "daily_report",
       },
     ],
   },

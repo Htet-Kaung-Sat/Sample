@@ -16,11 +16,13 @@ import {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  title?: string;
 }
 
 const DataTable = <TData, TValue>({
   columns,
   data,
+  title = "",
 }: DataTableProps<TData, TValue>) => {
   const table = useReactTable({
     data,
@@ -30,13 +32,22 @@ const DataTable = <TData, TValue>({
 
   return (
     <div className="rounded-md border">
+      {title !== "" && (
+        <div className="bg-neutral-900 text-white text-center py-2 font-medium">
+          {title}
+        </div>
+      )}
       <Table>
-        <TableHeader className="bg-gray-700">
+        <TableHeader className={title !== "" ? "" : "bg-gray-700"}>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 return (
-                  <TableHead key={header.id} className="text-white">
+                  <TableHead
+                    key={header.id}
+                    style={{ width: header.getSize() }}
+                    className="text-center"
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -57,7 +68,11 @@ const DataTable = <TData, TValue>({
                 data-state={row.getIsSelected() && "selected"}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                  <TableCell
+                    key={cell.id}
+                    style={{ width: cell.column.getSize() }}
+                    className="text-center"
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
