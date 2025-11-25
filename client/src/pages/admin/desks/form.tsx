@@ -44,7 +44,6 @@ const Form = () => {
     if (id) {
       try {
         const data = await getDesk(Number(id));
-        console.log(data);
         reset({
           name: data.name,
           game_id: data.game_id,
