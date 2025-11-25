@@ -1,7 +1,12 @@
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+} from "react-router-dom";
 import { Toaster } from "sonner";
 import { LoadingProvider } from "./contexts/LoadingContext";
 import AdminMain from "./layouts/admin/Main";
+import OperatorMain from "./layouts/operator/Main";
 import Main from "./layouts/user/Main";
 import {
   AdminLogin,
@@ -30,6 +35,7 @@ import {
 } from "./pages/admin";
 import Error from "./pages/Error";
 import { Home, Login } from "./pages/user";
+import { OperatorHome, OperatorLogin } from "./pages/operator";
 
 function App() {
   const router = createBrowserRouter([
@@ -42,6 +48,16 @@ function App() {
       element: <Main />,
       errorElement: <Error />,
       children: [{ index: true, element: <Home /> }],
+    },
+    {
+      path: "/operator/login",
+      element: <OperatorLogin />,
+    },
+    {
+      path: "/operator",
+      element: <OperatorMain />,
+      errorElement: <Error />,
+      children: [{ index: true, element: <OperatorHome /> }],
     },
     {
       path: "/admin/login",
@@ -58,11 +74,14 @@ function App() {
         { index: true, element: <Dashboard /> },
         { path: "change_password", element: <ChangePassword /> },
         { path: "sub_account", element: <SubAccount /> },
-        { 
+        {
           path: "user_management",
-          element: <UserManagement /> ,
+          element: <UserManagement />,
           children: [
-            { index: true, element: <Navigate to="basic_information" replace /> }, // default to account
+            {
+              index: true,
+              element: <Navigate to="basic_information" replace />,
+            }, // default to account
             { path: "basic_information", element: <BasicInformation /> },
             { path: "new_user", element: <NewUser /> },
             { path: "acting", element: <Acting /> },

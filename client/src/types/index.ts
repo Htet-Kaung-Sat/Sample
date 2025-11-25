@@ -1,9 +1,13 @@
 export type ResponseData = {
+  desk: Desk;
   desks: Desk[];
   games: Game[];
   roles: Role[];
   users: User[];
   logininfos: LoginInfo[];
+  sessionCount: number;
+  lastRound: GameRound;
+  results: Result[];
 };
 export type Response = {
   success: boolean;
@@ -47,4 +51,21 @@ export type LoginInfo = {
   site: string;
   createdAt: Date;
   updatedAt: Date;
+};
+
+export type GameRound = {
+  id: number;
+  session_id: number;
+  round_no: number;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type Result = {
+  id?: number;
+  key: string;
+  name: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 };

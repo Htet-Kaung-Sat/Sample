@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import VideoIframe from "./VideoIframe";
 import { cn } from "@/lib/utils";
+import { getSocket } from "@/lib/socket";
 
 const gameLists = [
   { name: "牛牛", type: "NIUNIU" },
@@ -23,6 +24,27 @@ const Home = () => {
   const [time, setTime] = useState(new Date());
   const dateStr = time.toLocaleDateString();
   const timeStr = time.toLocaleTimeString();
+  const [deskTimer, setDeskTimer] = useState(0);
+
+  useEffect(() => {
+    const socket = getSocket();
+
+    socket.on("user:updateTimer", (t: number) => {
+      setDeskTimer(t);
+    });
+
+    return () => {
+      socket.off("user:updateTimer");
+    };
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -152,7 +174,7 @@ const Home = () => {
                       G20
                     </CardTitle>
                     <div className="bg-black text-white text-xl px-5 py-1 rounded">
-                      开牌
+                      {deskTimer > 0 ? deskTimer : "开牌"}
                     </div>
                   </CardHeader>
 
