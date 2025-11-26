@@ -2,9 +2,11 @@ import {
   ArrowLeft,
   ChevronRight,
   CircleAlert,
+  CircleArrowRight,
   Eye,
   EyeOff,
   Headset,
+  HelpCircle,
   Loader2,
   Lock,
   LockKeyholeOpen,
@@ -14,7 +16,6 @@ import {
   Save,
   Undo2,
   User,
-  HelpCircle ,
 } from "lucide-react";
 
 export const Icons = {
@@ -34,4 +35,5 @@ export const Icons = {
   pencil: Pencil,
   moreHorizontal: MoreHorizontal,
   question: HelpCircle,
+  circleArrowRight: CircleArrowRight,
 };
