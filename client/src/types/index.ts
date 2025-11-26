@@ -8,6 +8,7 @@ export type ResponseData = {
   sessionCount: number;
   lastRound: GameRound;
   results: Result[];
+  dailyReport: DailyReport[];
 };
 export type Response = {
   success: boolean;
@@ -68,4 +69,56 @@ export type Result = {
   name: string;
   createdAt?: Date;
   updatedAt?: Date;
+};
+export type PlayerLoginLogs = {
+  serial_number: string;
+  account_no: string;
+  state: string;
+  dateTime: string;
+  device: string;
+  browser: string;
+  ip_location: string;
+};
+export type OnlinePlayers = {
+  bet_slip: string;
+  id: number;
+  account_no: string;
+  name: string;
+  upper_agent: string;
+  general_agent: string;
+  memeber_balance: number;
+};
+export type UsersSearch = {
+  serial_number: string;
+  identity: string;
+  account: string;
+  nickname: string;
+  status: string;
+  amount: string;
+  lump_sum: number;
+  ratio: number;
+  account_for: string;
+  created_at: string;
+  updated_at: string;
+  transfer: string;
+};
+export type Account = {
+  id: number;
+  name: string;
+  nickname: string;
+  limit: string;
+  account_for: string;
+  remain_amount: number;
+  total_balance: number;
+  ratio: string;
+  status: string;
+};
+export type DailyReport = {
+  date: string;
+  total_amount: number;
+  valid_amount: number;
+  wash_code_amount: number;
+  win_lose: number;
+  wash_code_payment: number;
+  total_win_lose: number;
 };
