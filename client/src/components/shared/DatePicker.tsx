@@ -6,6 +6,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 import { Input } from "../ui/input";
@@ -41,6 +43,7 @@ export function DatePicker() {
           <Calendar
             mode="single"
             selected={date}
+            locale={zhCN}
             captionLayout="dropdown"
             onSelect={(date) => {
               setDate(date);
@@ -79,9 +82,11 @@ export function DateTimePicker({
               <Button
                 variant="outline"
                 id="date-picker"
-                className="w-32 justify-between font-normal"
+                className="w-40 justify-between font-normal"
               >
-                {date ? date.toLocaleDateString() : "Select date"}
+                {date
+                  ? format(date, "yyyy年MM月dd日", { locale: zhCN })
+                  : "选择日期"}
                 <ChevronDownIcon className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
@@ -93,6 +98,7 @@ export function DateTimePicker({
               <Calendar
                 mode="single"
                 selected={date}
+                locale={zhCN}
                 captionLayout="dropdown"
                 onSelect={(d) => {
                   setDate(d);
