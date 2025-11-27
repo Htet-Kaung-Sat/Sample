@@ -16,7 +16,7 @@ export type ResponseData = {
   sessionCount: number;
   lastRound: GameRound;
   results: Result[];
-  dailyReport: DailyReport[];
+  dailyReports: DailyReport[];
 };
 
 export type Response = {
@@ -167,7 +167,8 @@ export type DailyReport = {
   total_amount: number;
   valid_amount: number;
   wash_code_amount: number;
-  win_lose: number;
   wash_code_payment: number;
   total_win_lose: number;
+  win_total_amount: number;
+  lose_total_amount: number;
 };
