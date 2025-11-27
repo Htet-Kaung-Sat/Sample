@@ -1,8 +1,11 @@
-import { User, Response } from "@/types";
+import { Response, User } from "@/types";
 import API from "../axios";
 
-export const getUsers = async (): Promise<Response> => {
-  const { data } = await API.get("/admin/users");
+export const getUsers = async (
+  page: number,
+  limit: number
+): Promise<Response> => {
+  const { data } = await API.get(`/admin/users?page=${page}&limit=${limit}`);
   return data;
 };
 
@@ -17,10 +20,7 @@ export interface updateUserPayload {
   password?: string;
 }
 
-export const updateUser = async (
-  id: number,
-  payload: updateUserPayload,
-) => {
+export const updateUser = async (id: number, payload: updateUserPayload) => {
   const { data } = await API.put(`/admin/users/${id}`, payload);
   return data;
 };
