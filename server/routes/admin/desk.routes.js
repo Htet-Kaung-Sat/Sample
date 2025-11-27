@@ -5,10 +5,11 @@ const {
   updateDesk,
   getDesk,
   deleteDesk,
+  getDeskSummary
 } = require("../../controllers/admin/desk.controller.js");
 
 const router = express.Router();
-
+router.get("/summary", getDeskSummary);
 router.post("/", createDesk);
 router.get("/", getDesks);
 router.put("/:id", updateDesk);

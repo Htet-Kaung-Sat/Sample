@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'round_id',
         as: 'gameround'
       });
+      GameRound.hasMany(models.Bet, {
+        foreignKey: 'round_id',
+        as: 'bets'
+      });
+
     }
   }
   GameRound.init({
