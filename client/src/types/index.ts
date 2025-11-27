@@ -4,6 +4,11 @@ export type ResponseData = {
   desk: Desk;
   deskSummaries: DeskSummary[];
   desks: Desk[];
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+  };
   games: Game[];
   roles: Role[];
   users: User[];
@@ -85,8 +90,10 @@ export type User = {
   id: number;
   account: string;
   name: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string | null;
+  updatedAt: string | null;
+  code_type?: string;
+  status?: string;
 };
 export type LoginInfo = {
   id: number;
