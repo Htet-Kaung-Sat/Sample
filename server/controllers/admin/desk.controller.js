@@ -1,9 +1,50 @@
-const { Desk,Game } = require("../../models");
+const { Desk,Game} = require("../../models");
 const { response } = require("../../utils/response.js");
+const { sequelize } = require('../../models');
 const {
   createDeskSchema,
   updateDeskSchema,
 } = require("../../validations/desk.validation.js");
+
+const getDeskSummary = async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+
+    let dateCondition = "";
+    let replacements = {};
+
+    if (startDate && endDate) {
+      dateCondition = "AND gr.createdAt BETWEEN :startDate AND :endDate";
+      replacements.startDate = startDate;
+      replacements.endDate = endDate;
+    }
+
+    const [deskSummaries] = await sequelize.query(`
+      SELECT 
+          d.id,
+          d.name,
+          d.desk_no,
+          COALESCE(SUM(br.amount), 0) AS total_amount,
+          COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = TRUE THEN br.amount ELSE 0 END), 0) AS win_total_amount,
+          COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = FALSE THEN br.amount ELSE 0 END), 0) AS lose_total_amount,
+          COALESCE(SUM(br.amount), 0) - COALESCE(SUM(CASE WHEN br.isBetted = FALSE THEN br.amount ELSE 0 END), 0) AS valid_total_amount,
+          COALESCE(SUM(br.amount), 0) AS wash_code_volume,
+          COALESCE(SUM(br.amount) * 0.008, 0) AS water_bill
+      FROM Desks d
+      LEFT JOIN GameSessions gs ON gs.desk_id = d.id
+      LEFT JOIN GameRounds gr ON gr.session_id = gs.id ${dateCondition}
+      LEFT JOIN Bets b ON b.round_id = gr.id
+      LEFT JOIN BetResults br ON br.bet_id = b.id
+      GROUP BY d.id
+      ORDER BY d.id;
+    `, { replacements });
+
+    response(res, 200, true, "Desk Summary fetched successfully", { deskSummaries });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
 
 const createDesk = async (req, res) => {
   try {
@@ -91,4 +132,5 @@ module.exports = {
   getDesks,
   getDesk,
   deleteDesk,
+  getDeskSummary
 };

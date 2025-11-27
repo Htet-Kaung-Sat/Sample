@@ -1,5 +1,8 @@
+import dayjs from "dayjs";
+
 export type ResponseData = {
   desk: Desk;
+  deskSummaries: DeskSummary[];
   desks: Desk[];
   games: Game[];
   roles: Role[];
@@ -10,11 +13,38 @@ export type ResponseData = {
   results: Result[];
   dailyReport: DailyReport[];
 };
+
 export type Response = {
   success: boolean;
   message: string;
   data: ResponseData;
 };
+
+export type FilterField = {
+  key: keyof FilterValues;
+  type: FieldType;
+  name: string;
+  options?: { label: string; value: string }[];
+};
+
+export type FieldType = "text" | "select" | "date";
+
+export type FilterValues = {
+  yesterday?: dayjs.Dayjs;
+  today?: dayjs.Dayjs;
+  lastweek?: dayjs.Dayjs;
+  thisweek?: dayjs.Dayjs;
+  lastmonth?: dayjs.Dayjs;
+  thismonth?: dayjs.Dayjs;
+  start?: dayjs.Dayjs;
+  end?: dayjs.Dayjs;
+};
+
+export type SetValuesFn = <K extends keyof FilterValues>(
+  key: K,
+  value: FilterValues[K]
+) => void;
+
 export type Game = {
   id: number;
   name: string;
@@ -33,6 +63,18 @@ export type Desk = {
   createdAt: Date;
   updatedAt: Date;
 };
+export type DeskSummary = {
+  id: number;
+  desk_no: number | string;
+  name: string;
+  total_amount: number;
+  win_total_amount: number;
+  lose_total_amount: number;
+  valid_total_amount: number;
+  wash_code_volume: number;
+  water_bill: number;
+};
+
 export type Role = {
   id: number;
   name: string;
