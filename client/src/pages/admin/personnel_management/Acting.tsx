@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react";
-import BasePagination from "@/components/shared/BasePagination";
-import AgentTree from "@/components/shared/AgentTree ";
-import { Button } from "@/components/ui/button";
-import { Agent } from "@/types";
-import DataTable from "@/components/shared/DataTable";
-import ActionDropdown from "@/components/shared/ActionDropdown";
-import { useLoading } from "@/contexts/LoadingContext";
-import DeleteDialog from "@/components/shared/DeleteDialog";
-import { toast } from "sonner";
-import { ColumnDef } from "@tanstack/react-table";
 import { getAgents } from "@/api/admin/user";
+import ActionDropdown from "@/components/shared/ActionDropdown";
+import AgentTree from "@/components/shared/AgentTree ";
+import BasePagination from "@/components/shared/BasePagination";
+import DataTable from "@/components/shared/DataTable";
+import DeleteDialog from "@/components/shared/DeleteDialog";
+import { Button } from "@/components/ui/button";
+import { useLoading } from "@/contexts/LoadingContext";
+import { Agent } from "@/types";
+import { ColumnDef } from "@tanstack/react-table";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 interface User {
   id: number;
   account: string;
@@ -26,20 +26,20 @@ const Acting = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const { setIsLoading } = useLoading();
-  
+
   useEffect(() => {
     if (account) fetchAgents();
-  },  [pageSize, currentPage, account]);
+  }, [pageSize, currentPage, account]);
 
   const fetchAgents = async () => {
     try {
       setIsLoading(true);
       if (loginUser) {
         const res = await getAgents({
-            page: currentPage,
-            limit: pageSize,
-            account: account,
-          });
+          page: currentPage,
+          limit: pageSize,
+          account: account,
+        });
         setAgents(res.data.users);
         setTotalItems(res.data.pagination.total);
       }

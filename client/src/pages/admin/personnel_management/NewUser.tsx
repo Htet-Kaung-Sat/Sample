@@ -5,10 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icons } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem, RadioItemWithLabel } from "@/components/ui/radio-group";
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioItemWithLabel,
+} from "@/components/ui/radio-group";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
- 
+
 type FormValues = {
   role_id: number;
 };
@@ -24,7 +28,7 @@ const NewUser = () => {
   const [value, setValue] = useState("");
 
   const { register, watch } = useForm<FormValues>();
- 
+
   return (
     <div>
       <form className="flex flex-col gap-6">
@@ -50,7 +54,7 @@ const NewUser = () => {
               label="真实姓名"
               type="text"
               required={false}
-             />
+            />
             <InputField
               id="password"
               label="密码"
@@ -110,10 +114,26 @@ const NewUser = () => {
                   <Label htmlFor="r3">Compact</Label>
                 </div>
               </RadioGroup>
-              <RadioGroup value={value} onValueChange={setValue} orientation="horizontal">
-                <RadioItemWithLabel value="a" label="Option A" labelPosition="right" />
-                <RadioItemWithLabel value="b" label="Option B" labelPosition="right" />
-                <RadioItemWithLabel value="c" label="Option C" labelPosition="right" />
+              <RadioGroup
+                value={value}
+                onValueChange={setValue}
+                orientation="horizontal"
+              >
+                <RadioItemWithLabel
+                  value="a"
+                  label="Option A"
+                  labelPosition="right"
+                />
+                <RadioItemWithLabel
+                  value="b"
+                  label="Option B"
+                  labelPosition="right"
+                />
+                <RadioItemWithLabel
+                  value="c"
+                  label="Option C"
+                  labelPosition="right"
+                />
               </RadioGroup>
             </div>
             {/* <div>
@@ -154,5 +174,5 @@ const NewUser = () => {
     </div>
   );
 };
- 
+
 export default NewUser;

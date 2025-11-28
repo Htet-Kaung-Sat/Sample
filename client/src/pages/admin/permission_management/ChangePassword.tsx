@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
+import {
+  getUser,
+  updateUser,
+  updateUserPayload /* updateUser, updateUserPayload */,
+} from "@/api/admin/user";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import { AxiosError } from "axios";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { getUser, updateUser, updateUserPayload, /* updateUser, updateUserPayload */ } from "@/api/admin/user";
-import ConfirmDialog from "@/components/shared/ConfirmDialog";
 
 interface User {
   id: number;
@@ -28,7 +32,7 @@ const ChangePassword = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const { isLoading, setIsLoading } = useLoading();
-  const [user, setUser] = useState<User| null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
@@ -75,12 +79,15 @@ const ChangePassword = () => {
   };
 
   const onSubmit = async (formData: FormValues) => {
-    console.log(formData)
+    console.log(formData);
     if (!loginUser?.id) {
       toast.error("Login user not found.");
       return;
     }
-    if (formData.new_password && formData.new_password !== formData.confirm_password) {
+    if (
+      formData.new_password &&
+      formData.new_password !== formData.confirm_password
+    ) {
       toast.error("New password and confirmation do not match.");
       return;
     }
@@ -91,7 +98,7 @@ const ChangePassword = () => {
         : formData.password?.trim()
         ? formData.password.trim()
         : undefined;
-       const payload: updateUserPayload = {
+      const payload: updateUserPayload = {
         name: formData.name,
         account: formData.account,
         ...(passwordToSend ? { password: passwordToSend } : {}),
@@ -107,7 +114,7 @@ const ChangePassword = () => {
       toast.error("Please review the problems below.");
       setIsLoading(false);
       setErrorDialogOpen(true);
-      setSuccessDialogOpen(true)
+      setSuccessDialogOpen(true);
     }
   };
 
@@ -185,11 +192,7 @@ const ChangePassword = () => {
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-4">
-              <Button
-                variant="info"
-                type="submit"
-                disabled={isLoading}
-              >
+              <Button variant="info" type="submit" disabled={isLoading}>
                 {isLoading ? (
                   <Icons.loader2 className="animate-spin" />
                 ) : (
@@ -211,7 +214,9 @@ const ChangePassword = () => {
       ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen || successDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+            errorDialogOpen || successDialogOpen
+              ? "bg-gray-200"
+              : "bg-[#483e39]"
           }`}
         >
           {/* Error Dialog */}

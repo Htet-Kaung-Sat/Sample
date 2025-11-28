@@ -24,7 +24,7 @@ const BasePagination = ({
   onLimitChange,
   initialLimit = 10,
 }: AppPaginationProps) => {
-  const [pageSize, setPageSize] = useState(initialLimit); 
+  const [pageSize, setPageSize] = useState(initialLimit);
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const getPageNumbers = () => {
     let start = Math.max(1, currentPage - 1);
@@ -51,19 +51,19 @@ const BasePagination = ({
 
   return (
     <div className="flex items-center justify-between w-full gap-4">
-        <label htmlFor="rows-per-page">Rows per Page:</label>
-        <select
-          id="rows-per-page"
-          value={pageSize}
-          onChange={(e) => handleLimitChange(Number(e.target.value))}
-          className="rounded border px-2 py-1 text-sm"
-        >
-          {limits.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
+      <label htmlFor="rows-per-page">Rows per Page:</label>
+      <select
+        id="rows-per-page"
+        value={pageSize}
+        onChange={(e) => handleLimitChange(Number(e.target.value))}
+        className="rounded border px-2 py-1 text-sm"
+      >
+        {limits.map((l) => (
+          <option key={l} value={l}>
+            {l}
+          </option>
+        ))}
+      </select>
 
       <Pagination>
         <PaginationContent>
@@ -98,9 +98,10 @@ const BasePagination = ({
           </PaginationItem>
         </PaginationContent>
       </Pagination>
-      <div className="flex items-center justify-between">Total: {totalItems}</div>
+      <div className="flex items-center justify-between">
+        Total: {totalItems}
+      </div>
     </div>
-    
   );
 };
 

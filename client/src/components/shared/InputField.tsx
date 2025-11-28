@@ -37,12 +37,7 @@ const InputField = ({
   const wrapperClass = horizontal
     ? "flex flex-col md:flex-row md:items-center gap-2"
     : "flex flex-col gap-1";
-  const labelClass = cn(
-    "w-full",
-    labelWidth,
-    "flex items-center",
-    labelSize
-  );
+  const labelClass = cn("w-full", labelWidth, "flex items-center", labelSize);
   return (
     <div className={wrapperClass}>
       <Label htmlFor={id} className={labelClass}>
