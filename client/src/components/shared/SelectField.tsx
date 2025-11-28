@@ -9,11 +9,17 @@ type Option = {
 type SelectFieldProps = {
   id: string;
   label: string;
-  value: string | number;
+  value?: string | number;
   options: Option[];
   error?: string;
   required?: boolean;
+  placeholder?: string;
+  autoSelectFirst?: boolean;
   register?: UseFormRegisterReturn;
+  onChange?: (value: string) => void;
+  className?: string;
+  labelClassName?: string;
+  selectClassName?: string;
 };
 
 const SelectField = ({
@@ -23,25 +29,47 @@ const SelectField = ({
   options,
   error,
   required = true,
+  placeholder = "",
+  autoSelectFirst = false,
   register,
+  onChange,
+  className = "",
+  labelClassName = "",
+  selectClassName = "",
 }: SelectFieldProps) => {
+  const finalPlaceholder =
+    placeholder && placeholder.trim() !== ""
+      ? placeholder
+      : `-- Select ${label} --`;
+  const safeValue =
+    autoSelectFirst && !value && options.length > 0
+      ? options[0].value
+      : value ?? "";
+
   return (
-    <div>
-      <Label htmlFor={id} className="mb-1">
+    <div className={`${className}`}>
+      <Label htmlFor={id} className={`mb-1 block ${labelClassName}`}>
         {required && (
-          <span className="bg-red-500 px-1 rounded text-white">Required</span>
+          <span className="bg-red-500 px-1 rounded text-white mr-1">
+            Required
+          </span>
         )}
         {label}:
       </Label>
+
       <select
         id={id}
-        value={value}
-        {...register}
-        className={`w-full border rounded px-3 py-2 mt-1 text-sm ${
+        {...(register ?? {})}
+        value={register ? undefined : safeValue}
+        onChange={(e) => {
+          register?.onChange?.(e);
+          onChange?.(e.target.value);
+        }}
+        className={`border rounded px-3 py-2 mt-1 text-sm ${
           error ? "border-red-500" : ""
-        }`}
+        } ${selectClassName}`}
       >
-        <option value="">-- Select {label} --</option>
+        <option value="">{finalPlaceholder}</option>
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}

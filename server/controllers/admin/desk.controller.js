@@ -46,6 +46,59 @@ const getDeskSummary = async (req, res) => {
   }
 };
 
+const getBootSummary = async (req, res) => {
+  try {
+    const deskId = parseInt(req.params.deskId);
+    const { startDate, endDate } = req.query;
+
+    let dateJoinCondition = "";
+    const replacements = { deskId };
+
+    if (startDate && endDate) {
+      dateJoinCondition = `
+        AND gr.createdAt BETWEEN :startDate AND :endDate
+      `;
+      replacements.startDate = startDate;
+      replacements.endDate = endDate;
+    }
+
+    const [bootSummaries] = await sequelize.query(
+      `
+      SELECT 
+        d.id,
+        COUNT(DISTINCT gs.id) AS total_sessions,
+        COALESCE(SUM(br.amount), 0) AS total_amount,
+        COALESCE(SUM(br.amount), 0) -
+        COALESCE(SUM(CASE WHEN br.isBetted = FALSE THEN br.amount ELSE 0 END), 0) AS valid_total_amount,
+        COALESCE(SUM(br.amount), 0) AS wash_code_volume,
+        COALESCE(SUM(br.amount) * 0.008, 0) AS commission_fee
+      FROM Desks d
+      LEFT JOIN GameSessions gs ON gs.desk_id = d.id
+      LEFT JOIN GameRounds gr 
+        ON gr.session_id = gs.id
+        ${dateJoinCondition}
+      LEFT JOIN Bets b ON b.round_id = gr.id
+      LEFT JOIN BetResults br ON br.bet_id = b.id
+      WHERE d.id = :deskId
+      GROUP BY d.id
+      ORDER BY d.id;
+      `,
+      { replacements }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Boot Summary fetched successfully",
+      data: { bootSummaries }
+    });
+
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+
 const createDesk = async (req, res) => {
   try {
     const { error, value } = createDeskSchema.validate(req.body);
@@ -132,5 +185,6 @@ module.exports = {
   getDesks,
   getDesk,
   deleteDesk,
-  getDeskSummary
+  getDeskSummary,
+  getBootSummary
 };

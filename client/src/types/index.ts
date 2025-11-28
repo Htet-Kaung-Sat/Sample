@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 export type ResponseData = {
   desk: Desk;
   deskSummaries: DeskSummary[];
+  bootSummaries: BootSummary[];
   desks: Desk[];
   pagination?: {
     total: number;
@@ -79,6 +80,17 @@ export type DeskSummary = {
   valid_total_amount: number;
   wash_code_volume: number;
   water_bill: number;
+};
+
+export type BootSummary = {
+  id: number;
+  total_sessions: number;
+  total_amount: number;
+  win_total_amount: number;
+  lose_total_amount: number;
+  valid_total_amount: number;
+  wash_code_volume: number;
+  commission_fee?: number;
 };
 
 export type Role = {
