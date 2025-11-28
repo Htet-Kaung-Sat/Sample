@@ -1,4 +1,4 @@
-import { Response, User, Agent } from "@/types";
+import { Agent, Response, User } from "@/types";
 import API from "../axios";
 
 export const getUsers = async (

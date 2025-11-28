@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./AgentTree.css";
 
 // Agent interface
@@ -15,13 +15,12 @@ const agentsData: Agent[] = [
       {
         id: "kkkk234",
         children: [
-          { id: "agent1",
+          {
+            id: "agent1",
             children: [
-              { id: "agent9",
-                children: [
-                  { id: "agent13" },
-                  { id: "agent14" },
-                ],
+              {
+                id: "agent9",
+                children: [{ id: "agent13" }, { id: "agent14" }],
               },
               { id: "agent10" },
               { id: "agent11" },
@@ -35,7 +34,7 @@ const agentsData: Agent[] = [
         ],
       },
       {
-        id: "aa12345"
+        id: "aa12345",
       },
       { id: "agent2" },
       { id: "agent3" },
@@ -47,18 +46,22 @@ const agentsData: Agent[] = [
 const AgentTree = () => {
   const [selected, setSelected] = useState<string>("jk66662");
 
-  const findAncestors = (id: string, agents: Agent[], path: Agent[] = []): Agent[] | null => {
-  for (const agent of agents) {
-    if (agent.id === id) return path;
-    if (agent.children) {
-      const res = findAncestors(id, agent.children, [...path, agent]);
-      if (res) return res;
+  const findAncestors = (
+    id: string,
+    agents: Agent[],
+    path: Agent[] = []
+  ): Agent[] | null => {
+    for (const agent of agents) {
+      if (agent.id === id) return path;
+      if (agent.children) {
+        const res = findAncestors(id, agent.children, [...path, agent]);
+        if (res) return res;
+      }
     }
-  }
-  return null;
-};
+    return null;
+  };
 
-const ancestors = findAncestors(selected, agentsData) ?? [];
+  const ancestors = findAncestors(selected, agentsData) ?? [];
 
   // Recursive function to find clicked agent and return its children
   const findAgent = (id: string, agents: Agent[]): Agent | null => {
@@ -83,7 +86,9 @@ const ancestors = findAncestors(selected, agentsData) ?? [];
           <div
             key={a.id}
             onClick={() => setSelected(a.id)}
-            className={`familOne cursor-pointer ${selected === a.id ? "FontRed" : ""}`}
+            className={`familOne cursor-pointer ${
+              selected === a.id ? "FontRed" : ""
+            }`}
             style={{ marginLeft: `${idx * 100}px`, marginBottom: "30px" }}
           >
             <div className="familBlock">
@@ -99,12 +104,18 @@ const ancestors = findAncestors(selected, agentsData) ?? [];
           <div
             key={selectedAgent.id}
             onClick={() => setSelected(selectedAgent.id)}
-            className={`familOne cursor-pointer ${selected === selectedAgent.id ? "FontRed" : ""}`}
+            className={`familOne cursor-pointer ${
+              selected === selectedAgent.id ? "FontRed" : ""
+            }`}
             style={{ marginLeft: `${ancestors.length * 100}px` }}
           >
             <div className="familBlock">
               <div className="familBlockInner">
-                <div className={`familBlockLineTxt ${selected === selectedAgent.id ? "FontRed" : ""}`}>
+                <div
+                  className={`familBlockLineTxt ${
+                    selected === selectedAgent.id ? "FontRed" : ""
+                  }`}
+                >
                   {selectedAgent.id}
                 </div>
               </div>
@@ -119,7 +130,7 @@ const ancestors = findAncestors(selected, agentsData) ?? [];
           className="familyTable Table"
           style={{
             width: `calc(100% - ${(ancestors.length + 1) * 100}px)`,
-             marginLeft: `${(ancestors.length + 1) * 100}px`,
+            marginLeft: `${(ancestors.length + 1) * 100}px`,
           }}
         >
           <div className="flex flex-wrap">
@@ -128,7 +139,11 @@ const ancestors = findAncestors(selected, agentsData) ?? [];
                 key={child.id}
                 onClick={() => setSelected(child.id)}
                 className="familBlock cursor-pointer"
-                style={{ width: "calc(100%/4.3)",  marginRight: "20px", marginBottom: "20px" }}
+                style={{
+                  width: "calc(100%/4.3)",
+                  marginRight: "20px",
+                  marginBottom: "20px",
+                }}
               >
                 <div className="familBlockInner">
                   <div className="familBlockLine">

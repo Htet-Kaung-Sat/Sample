@@ -1,7 +1,7 @@
-import * as React from "react"
-import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
-import { CircleIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import { CircleIcon } from "lucide-react";
+import * as React from "react";
 
 function RadioGroup({
   className,
@@ -19,7 +19,7 @@ function RadioGroup({
       className={cn(layoutClass, className)}
       {...props}
     />
-  )
+  );
 }
 
 function RadioGroupItem({
@@ -42,7 +42,7 @@ function RadioGroupItem({
         <CircleIcon className="fill-primary absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
-  )
+  );
 }
 
 type LabelPosition = "right" | "left" | "top" | "bottom";
@@ -76,7 +76,10 @@ function RadioItemWithLabel({
 
   // For left label we want label then item; for right item then label
   const labelEl = label ? (
-    <label htmlFor={itemId} className={cn("select-none text-sm", labelClassName)}>
+    <label
+      htmlFor={itemId}
+      className={cn("select-none text-sm", labelClassName)}
+    >
       {label}
     </label>
   ) : null;
@@ -89,10 +92,12 @@ function RadioItemWithLabel({
           <CircleIcon className="fill-primary absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2" />
         </RadioGroupPrimitive.Indicator>
       </RadioGroupPrimitive.Item>
-      {(labelPosition === "right" || labelPosition === "top" || labelPosition === "bottom") &&
+      {(labelPosition === "right" ||
+        labelPosition === "top" ||
+        labelPosition === "bottom") &&
         (labelPosition === "right" ? labelEl : labelEl)}
     </div>
   );
 }
 
-export { RadioGroup, RadioGroupItem, RadioItemWithLabel }
+export { RadioGroup, RadioGroupItem, RadioItemWithLabel };
