@@ -18,6 +18,9 @@ export type ResponseData = {
   lastRound: GameRound;
   results: Result[];
   dailyReports: DailyReport[];
+  memberAgentResults: AgentMemberResult[];
+  agentSubAngentResults: AgentSubAngentResults[];
+  membersBets: MembersBets[];
 };
 
 export type Response = {
@@ -183,6 +186,40 @@ export type Agent = {
 
 export type DailyReport = {
   date: string;
+  total_amount: number;
+  valid_amount: number;
+  wash_code_amount: number;
+  wash_code_payment: number;
+  total_win_lose: number;
+  win_total_amount: number;
+  lose_total_amount: number;
+};
+
+export type AgentMemberResult = {
+  total_amount: number;
+  valid_amount: number;
+  wash_code_amount: number;
+  wash_code_payment: number;
+  total_win_lose: number;
+  win_total_amount: number;
+  lose_total_amount: number;
+};
+
+export type AgentSubAngentResults = {
+  manager_account: string;
+  manager_name: string;
+  total_amount: number;
+  valid_amount: number;
+  wash_code_amount: number;
+  wash_code_payment: number;
+  total_win_lose: number;
+  win_total_amount: number;
+  lose_total_amount: number;
+};
+
+export type MembersBets = {
+  member_account_name: string;
+  member_name: string;
   total_amount: number;
   valid_amount: number;
   wash_code_amount: number;
