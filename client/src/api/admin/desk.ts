@@ -15,6 +15,18 @@ export const getDeskSummary = async (filters = {}): Promise<Response> => {
   return data;
 };
 
+export const getBootSummary = async (
+  deskId: number,
+  filters = {}
+): Promise<Response> => {
+  const params = { ...filters };
+
+  const { data } = await API.get(`/admin/desks/boot_report/${deskId}`, {
+    params,
+  });
+  return data;
+};
+
 export const getDesk = async (id: number): Promise<Desk> => {
   const { data } = await API.get(`/admin/desks/${id}`);
   return data.data.desk;
