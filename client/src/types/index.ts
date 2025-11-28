@@ -68,6 +68,7 @@ export type Desk = {
   createdAt: Date;
   updatedAt: Date;
 };
+
 export type DeskSummary = {
   id: number;
   desk_no: number | string;
@@ -95,6 +96,7 @@ export type User = {
   code_type?: string;
   status?: string;
 };
+
 export type LoginInfo = {
   id: number;
   user_id: number;
@@ -119,6 +121,7 @@ export type Result = {
   createdAt?: Date;
   updatedAt?: Date;
 };
+
 export type PlayerLoginLogs = {
   serial_number: string;
   account_no: string;
@@ -128,6 +131,7 @@ export type PlayerLoginLogs = {
   browser: string;
   ip_location: string;
 };
+
 export type OnlinePlayers = {
   bet_slip: string;
   id: number;
@@ -137,6 +141,7 @@ export type OnlinePlayers = {
   general_agent: string;
   memeber_balance: number;
 };
+
 export type UsersSearch = {
   serial_number: string;
   identity: string;
@@ -151,7 +156,8 @@ export type UsersSearch = {
   updated_at: string;
   transfer: string;
 };
-export type Account = {
+
+export type Agent = {
   id: number;
   name: string;
   nickname: string;
@@ -162,6 +168,7 @@ export type Account = {
   ratio: string;
   status: string;
 };
+
 export type DailyReport = {
   date: string;
   total_amount: number;

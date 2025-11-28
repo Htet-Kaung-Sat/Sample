@@ -16,15 +16,15 @@ module.exports = (sequelize, DataTypes) => {
       });
       User.hasMany(models.LoginInfo, {
         foreignKey: "user_id",
-        as: "loginInfos"
+        as: "loginInfos",
       });
       User.hasMany(models.GameSession, {
         foreignKey: "user_id",
-        as: "gameSessions"
+        as: "gameSessions",
       });
       User.hasMany(models.Bet, {
         foreignKey: "user_id",
-        as: "bet"
+        as: "bet",
       });
     }
 
@@ -45,6 +45,7 @@ module.exports = (sequelize, DataTypes) => {
       balance: DataTypes.INTEGER,
       share: DataTypes.DECIMAL(10, 2),
       commission: DataTypes.DECIMAL(10, 2),
+      creator_account: DataTypes.STRING,
       role_id: DataTypes.INTEGER,
     },
     {

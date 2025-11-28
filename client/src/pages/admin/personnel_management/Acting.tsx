@@ -1,177 +1,61 @@
-import ActionDropdown from "@/components/shared/ActionDropdown";
+import { useEffect, useState } from "react";
 import BasePagination from "@/components/shared/BasePagination";
-import DataTable from "@/components/shared/DataTable";
-import DeleteDialog from "@/components/shared/DeleteDialog";
+import AgentTree from "@/components/shared/AgentTree ";
 import { Button } from "@/components/ui/button";
-import { Account } from "@/types";
-import { ColumnDef } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { Agent } from "@/types";
+import DataTable from "@/components/shared/DataTable";
+import ActionDropdown from "@/components/shared/ActionDropdown";
+import { useLoading } from "@/contexts/LoadingContext";
+import DeleteDialog from "@/components/shared/DeleteDialog";
 import { toast } from "sonner";
+import { ColumnDef } from "@tanstack/react-table";
+import { getAgents } from "@/api/admin/user";
+interface User {
+  id: number;
+  account: string;
+  password?: string;
+}
 
 const Acting = () => {
+  const stored = localStorage.getItem("loginUser");
+  const loginUser: User | null = stored ? JSON.parse(stored) : null;
+  const [account, setAccount] = useState(loginUser ? loginUser.account : "");
   const [openDialog, setOpenDialog] = useState(false);
-  const accounts = useMemo<Account[]>(
-    () => [
-      {
-        id: 1,
-        name: "代理A",
-        nickname: "小明",
-        limit: "10-5000",
-        account_for: "10%",
-        remain_amount: 1200,
-        total_balance: 5000,
-        ratio: "0.9%",
-        status: "Active",
-      },
-      {
-        id: 2,
-        name: "代理B",
-        nickname: "小红",
-        limit: "20-10000",
-        account_for: "15%",
-        remain_amount: 3000,
-        total_balance: 12000,
-        ratio: "1%",
-        status: "Inactive",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-      {
-        id: 3,
-        name: "代理C",
-        nickname: "小刚",
-        limit: "50-20000",
-        account_for: "12%",
-        remain_amount: 8000,
-        total_balance: 25000,
-        ratio: "0.8%",
-        status: "Active",
-      },
-    ],
-    []
-  );
+  const [agents, setAgents] = useState<Agent[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const { setIsLoading } = useLoading();
+  
+  useEffect(() => {
+    if (account) fetchAgents();
+  },  [pageSize, currentPage, account]);
 
-  const pageSize = 5;
-  const totalItems = accounts.length;
-  const start = (currentPage - 1) * pageSize;
-  const end = start + pageSize;
-  const paginatedData = accounts.slice(start, end);
+  const fetchAgents = async () => {
+    try {
+      setIsLoading(true);
+      if (loginUser) {
+        const res = await getAgents({
+            page: currentPage,
+            limit: pageSize,
+            account: account,
+          });
+        setAgents(res.data.users);
+        setTotalItems(res.data.pagination.total);
+      }
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleConfirmDelete = async () => {
     toast.success("Successfully deleted.");
     setOpenDialog(false);
   };
 
-  const columns: ColumnDef<Account>[] = [
+  const columns: ColumnDef<Agent>[] = [
     {
       accessorKey: "name",
       header: "代理名称",
@@ -220,20 +104,26 @@ const Acting = () => {
   ];
 
   return (
-    <div className="space-y-4 mt-3">
+    <div className="relative min-h-[400px]">
       <Button variant="info"> 导出 Excel </Button>
-      <DataTable columns={columns} data={paginatedData} />
+      <div className="overflow-x-auto max-h-[500px]">
+        <DataTable columns={columns} data={agents} />
+      </div>
       <DeleteDialog
         open={openDialog}
         onOpenChange={setOpenDialog}
         onConfirm={handleConfirmDelete}
       />
-      <BasePagination
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={setCurrentPage}
-      />
+      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+        <BasePagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          initialLimit={pageSize}
+          onPageChange={(page) => setCurrentPage(page)}
+          onLimitChange={(limit) => setPageSize(limit)}
+        />
+      </div>
+      <AgentTree />
     </div>
   );
 };

@@ -46,7 +46,7 @@ const DataTable = <TData, TValue>({
                   <TableHead
                     key={header.id}
                     style={{ width: header.getSize() }}
-                    className="text-center"
+                    className={title !== "" ? "text-center" : "text-center text-white"}
                   >
                     {header.isPlaceholder
                       ? null

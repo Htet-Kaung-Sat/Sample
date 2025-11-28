@@ -33,7 +33,6 @@ module.exports = {
       code_type: {
         type: Sequelize.STRING,
       },
-
       min_bet: {
         type: Sequelize.INTEGER,
       },
@@ -49,6 +48,10 @@ module.exports = {
       },
       commission: {
         type: Sequelize.DECIMAL(10, 2),
+      },
+      creator_account: {
+        allowNull: true,
+        type: Sequelize.STRING,
       },
       role_id: {
         type: Sequelize.INTEGER,

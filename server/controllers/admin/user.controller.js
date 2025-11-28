@@ -91,10 +91,42 @@ const deleteUser = async (req, res) => {
   }
 };
 
+const getAgents = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 25;
+    const account = req.query.account;
+    const offset = (page - 1) * limit;
+    const users = await User.findAndCountAll({
+      where: {
+        creator_account: account,
+        role_id: 6,
+      },
+      limit,
+      offset,
+      order: [["id", "DESC"]],
+      include: [{ model: Role, as: "role" }],
+    });
+
+    response(res, 200, true, "Users fetched successfully", {
+      users: users.rows,
+      pagination: {
+        total: users.count,
+        page,
+        limit,
+        totalPages: Math.ceil(users.count / limit),
+      },
+    });
+  } catch (error) {
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+};
+
 module.exports = {
   createUser,
   getUsers,
   getUser,
   updateUser,
   deleteUser,
+  getAgents,
 };
