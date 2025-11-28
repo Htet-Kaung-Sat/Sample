@@ -5,6 +5,18 @@ a.active {
   background-color: rgba(109, 67, 19, 0.5);
   color: white;
 }
+a[data-slot="tabs-trigger"][data-state="active"],
+a[data-slot="tabs-trigger"].active,
+a[data-slot="tabs-trigger"][aria-selected="true"] {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+a[data-slot="tabs-trigger"][data-state="inactive"],
+a[data-slot="tabs-trigger"].inactive,
+a[data-slot="tabs-trigger"][aria-selected="false"] {
+  background-color: grey !important;
+  color: #fff !important;
+}
 .bg-sidebar {
   background-color: #000000;
 }

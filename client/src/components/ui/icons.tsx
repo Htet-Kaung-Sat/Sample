@@ -16,6 +16,7 @@ import {
   Save,
   Undo2,
   User,
+  X,
 } from "lucide-react";
 
 export const Icons = {
@@ -36,4 +37,5 @@ export const Icons = {
   moreHorizontal: MoreHorizontal,
   question: HelpCircle,
   circleArrowRight: CircleArrowRight,
+  cross: X,
 };

@@ -115,83 +115,100 @@ const ChangePassword = () => {
     <div>
       {!errorDialogOpen && !successDialogOpen ? (
         <fieldset disabled={isLoading}>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="w-1/3">
-              <InputField
-                id="account"
-                label="管理员帐号"
-                type="text"
-                defaultValue={user?.account || ""} 
-                disabled={true}
-                required={false}
-                registerProps={register("account")}
-              />
-            </div>
-            <div className="w-1/3">
-              <InputField
-                id="name"
-                label="管理员名称"
-                type="text"
-                required={false}
-                registerProps={register("name")}
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-1/3">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="flex flex-col gap-4">
+              <div className="w-full max-w-[500px]">
                 <InputField
-                  id="password"
-                  label="管理员密码"
-                  type="password"
+                  id="account"
+                  label="管理员帐号"
+                  type="text"
+                  defaultValue={user?.account || ""}
+                  disabled={true}
                   required={false}
-                  defaultValue={user?.password || ""} 
-                  registerProps={register("password")}
+                  horizontal={true}
+                  registerProps={register("account")}
                 />
               </div>
-              <Icons.question size={20} className="mt-4" />
-              <span className="text-lg mt-4 text-black">
-                变更数据请输入後台登录密码。
-              </span>
+              <div className="w-full max-w-[500px]">
+                <InputField
+                  id="name"
+                  label="管理员名称"
+                  type="text"
+                  required={false}
+                  horizontal={true}
+                  placeholder="管理员名称"
+                  registerProps={register("name")}
+                />
+              </div>
+              <div className="flex items-center gap-4 flex-wrap">
+                <div className="flex-1 min-w-[200px] max-w-[500px]">
+                  <InputField
+                    id="password"
+                    label="管理员密码"
+                    type="password"
+                    required={false}
+                    horizontal={true}
+                    placeholder="管理员密码"
+                    defaultValue={user?.password || ""}
+                    registerProps={register("password")}
+                  />
+                </div>
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <Icons.question size={20} />
+                  <span className="text-base text-black">
+                    变更数据请输入後台登录密码。
+                  </span>
+                </div>
+              </div>
+              <div className="w-full max-w-[500px]">
+                <InputField
+                  id="new_password"
+                  label="新管理员密码"
+                  type="password"
+                  required={false}
+                  horizontal={true}
+                  placeholder="新管理员密码"
+                  registerProps={register("new_password")}
+                />
+              </div>
+
+              <div className="w-full max-w-[500px]">
+                <InputField
+                  id="confirm_password"
+                  label="再次确认密码"
+                  type="password"
+                  required={false}
+                  horizontal={true}
+                  placeholder="再次确认密码"
+                  registerProps={register("confirm_password")}
+                />
+              </div>
             </div>
-            <div className="w-1/3">
-              <InputField
-                id="new_password"
-                label="新管理员密码"
-                type="password"
-                required={false}
-                registerProps={register("new_password")}
-              />
-            </div>
-            <div className="w-1/3">
-              <InputField
-                id="confirm_password"
-                label="再次确认密码"
-                type="password"
-                required={false}
-                registerProps={register("confirm_password")}
-              />
-            </div>
-            <div className="w-full flex gap-1 mt-2">
+            <div className="flex justify-end gap-2 mt-4">
               <Button
-                variant="ghost"
-                type="button"
-                onClick={() => navigate("/admin/password")}
+                variant="info"
+                type="submit"
+                disabled={isLoading}
               >
-                <Icons.arrowLeft />
-                Back
-              </Button>
-              <Button variant="info" type="submit" disabled={isLoading}>
                 {isLoading ? (
                   <Icons.loader2 className="animate-spin" />
                 ) : (
                   <Icons.save />
                 )}
-                Save
+                确认送出
+              </Button>
+              <Button
+                variant="destructive"
+                type="button"
+                onClick={() => navigate("/admin")}
+              >
+                <Icons.cross />
+                取消返回
               </Button>
             </div>
           </form>
         </fieldset>
-      ) :
-      ( 
+      ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
             errorDialogOpen || successDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
@@ -201,6 +218,10 @@ const ChangePassword = () => {
           <ConfirmDialog
             open={errorDialogOpen}
             onClose={() => setErrorDialogOpen(false)}
+            onConfirm={() => {
+              console.log("Confirmed unlock action");
+              setErrorDialogOpen(false);
+            }}
             status="error"
             title="错误消息"
             message={errorMessage ?? ""}
@@ -211,6 +232,10 @@ const ChangePassword = () => {
             onClose={() => {
               setSuccessDialogOpen(false);
               navigate("/admin");
+            }}
+            onConfirm={() => {
+              console.log("Confirmed unlock action");
+              setErrorDialogOpen(false);
             }}
             status="success"
             title="确认消息"

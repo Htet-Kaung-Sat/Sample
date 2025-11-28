@@ -1,4 +1,4 @@
-import { Response, User } from "@/types";
+import { Response, User, Agent } from "@/types";
 import API from "../axios";
 
 export const getUsers = async (
@@ -22,5 +22,29 @@ export interface updateUserPayload {
 
 export const updateUser = async (id: number, payload: updateUserPayload) => {
   const { data } = await API.put(`/admin/users/${id}`, payload);
+  return data;
+};
+
+interface GetAgentsParams {
+  page: number;
+  limit: number;
+  account: string;
+}
+interface ResponseData {
+  data: {
+    users: Agent[];
+    pagination: {
+      total: number;
+    };
+  };
+}
+export const getAgents = async ({
+  page,
+  limit,
+  account,
+}: GetAgentsParams): Promise<ResponseData> => {
+  const { data } = await API.get("/admin/users/user_management/acting", {
+    params: { page, limit, account },
+  });
   return data;
 };
