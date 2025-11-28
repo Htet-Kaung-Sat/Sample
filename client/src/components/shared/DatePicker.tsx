@@ -17,36 +17,43 @@ interface DateTimePickerProps {
   dateLabel?: string;
   timeLabel?: string;
   className?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
 
-export function DatePicker() {
+interface DatePicker {
+  label: string;
+  value?: string;
+  onChange: (value: string) => void;
+}
+export function DatePicker({ label, value, onChange }: DatePicker) {
   const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>(undefined);
+  const dateValue = value ? new Date(value) : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
-      <Label htmlFor="date" className="px-1">
-        Date of birth
-      </Label>
+    <div className="flex flex-col gap-3 w-full">
+      <Label className="px-1">{label}</Label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
-            id="date"
-            className="w-48 justify-between font-normal"
+            className="w-full justify-between font-normal"
           >
-            {date ? date.toLocaleDateString() : "Select date"}
+            {dateValue ? dateValue.toLocaleDateString() : "Select date"}
             <ChevronDownIcon />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+        <PopoverContent className="w-auto p-0">
           <Calendar
             mode="single"
-            selected={date}
-            locale={zhCN}
             captionLayout="dropdown"
+            locale={zhCN}
+            selected={dateValue}
             onSelect={(date) => {
-              setDate(date);
+              if (date) {
+                const formatted = date.toISOString().split("T")[0];
+                onChange(formatted);
+              }
               setOpen(false);
             }}
           />

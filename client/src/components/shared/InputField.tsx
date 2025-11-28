@@ -38,7 +38,7 @@ const InputField = ({
     >
       <Label
         htmlFor={id}
-        className={cn("flex items-center gap-2 w-16", labelSize)}
+        className={cn("flex items-center gap-2 w-50", labelSize)}
       >
         {label}
         {required && (
@@ -47,7 +47,6 @@ const InputField = ({
           </span>
         )}
       </Label>
-
       <div className="flex-1">
         <Input
           id={id}
