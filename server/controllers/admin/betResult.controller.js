@@ -104,16 +104,20 @@ const deleteBetResult = async (req, res) => {
 
 const getBetResultsByUserId = async (req, res) => {
   try {
-    const { account, startDate, endDate } = req.query;
+    const { startDate, endDate, customerAccount, page, pageSize } = req.query;
+    const limit = parseInt(pageSize) || 20;
+    const offset = ((parseInt(page) || 1) - 1) * limit;
     let whereClauses = [];
     let replacements = {};
+    replacements.limit = limit;
+    replacements.offset = offset;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
       replacements.startDate = startDate + " 00:00:00";
       replacements.endDate = endDate + " 23:59:59";
     }
-    if (account) {
-      const user = await User.findOne({ where: { account } });
+    if (customerAccount) {
+      const user = await User.findOne({ where: { account: customerAccount } });
       if (!user) return response(res, 404, false, "User not found");
       whereClauses.push(`b.user_id = :userId`);
       replacements.userId = user.id;
@@ -143,7 +147,15 @@ const getBetResultsByUserId = async (req, res) => {
       `,
       { replacements }
     );
-    response(res, 200, true, "Bet Result fetched successfully", { dailyReports });
+    const totals = dailyReports[0] || {};
+    const totalRows = totals.total_rows || 0;
+    response(res, 200, true, "Bet Result fetched successfully", { dailyReports ,  
+      pagination: {
+        total: totalRows,
+        page: parseInt(page) || 1,
+        limit: limit,
+        totalPages: Math.ceil(totalRows / limit),
+      } });
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
   }
@@ -197,16 +209,20 @@ const getUserBetResultsbyDate  = async (req, res) => {
 const getAgentsAndSubAgentbyDate  = async (req, res) => {
   try {
     try {
-    const { account, startDate, endDate } = req.query;
+    const { startDate, endDate, customerAccount, page, pageSize } = req.query;
+    const limit = parseInt(pageSize) || 20;
+    const offset = ((parseInt(page) || 1) - 1) * limit;
     let whereClauses = [];
     let replacements = {};
+    replacements.limit = limit;
+    replacements.offset = offset;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
       replacements.startDate = startDate + " 00:00:00";
       replacements.endDate = endDate + " 23:59:59";
     }
-    if (account) {
-      const user = await User.findOne({ where: { account } });
+    if (customerAccount) {
+      const user = await User.findOne({ where: { account: customerAccount } });
       if (!user) return response(res, 404, false, "User not found");
       replacements.creatorAccount = user.account;
     }
@@ -240,11 +256,21 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
                   LEFT JOIN bets b ON b.user_id = mb.member_id
                   LEFT JOIN betresults br ON br.bet_id = b.id
                    ${whereSQL}
-                  GROUP BY mg.account;
+                  GROUP BY mg.account
+                  LIMIT :limit 
+                  OFFSET :offset;
       `,
       { replacements }
     );
-    response(res, 200, true, "Bet Result Summary fetched successfully", { agentSubAngentResults });
+    const totals = agentSubAngentResults[0] || {};
+    const totalRows = totals.total_rows || 0;
+    response(res, 200, true, "Bet Result Summary fetched successfully", { agentSubAngentResults,  
+      pagination: {
+        total: totalRows,
+        page: parseInt(page) || 1,
+        limit: limit,
+        totalPages: Math.ceil(totalRows / limit),
+      } });
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
   }
@@ -255,16 +281,20 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
 
 const getMembersBetsbyDate  = async (req, res) => {
   try {
-    const { account, startDate, endDate } = req.query;
+    const {  startDate, endDate, customerAccount, page, pageSize } = req.query;
+    const limit = parseInt(pageSize) || 20;
+    const offset = ((parseInt(page) || 1) - 1) * limit;
     let whereClauses = [];
     let replacements = {};
+    replacements.limit = limit;
+    replacements.offset = offset;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
       replacements.startDate = startDate + " 00:00:00";
       replacements.endDate = endDate + " 23:59:59";
     }
-    if (account) {
-      const user = await User.findOne({ where: { account } });
+    if (customerAccount) {
+      const user = await User.findOne({ where: { account: customerAccount } });
       if (!user) return response(res, 404, false, "User not found");
       whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id IN (5, 6)`);
       replacements.creatorAccount = user.account;
@@ -292,11 +322,21 @@ const getMembersBetsbyDate  = async (req, res) => {
             LeFt JOIN users u ON b.user_id = u.id 
             ${whereSQL}
             GROUP BY u.account, u.name
-            ORDER BY u.account;
+            ORDER BY u.account
+            LIMIT :limit 
+            OFFSET :offset;
       `,
       { replacements }
     );
-    response(res, 200, true, "Bet Result Summary fetched successfully", { membersBets });
+    const totals = membersBets[0] || {};
+    const totalRows = totals.total_rows || 0;
+    response(res, 200, true, "Bet Result Summary fetched successfully", { membersBets, 
+      pagination: {
+        total: totalRows,
+        page: parseInt(page) || 1,
+        limit: limit,
+        totalPages: Math.ceil(totalRows / limit),
+      } });
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
   }

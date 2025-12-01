@@ -7,7 +7,10 @@ export const getBetResultsByUserId = async (
   const params = {
     ...filters,
   };
-  const { data } = await API.get("/admin/bet_results/by_id", { params });
+  const { data } = await API.get(
+    "/admin/bet_results/report_mamnagement/by_id",
+    { params }
+  );
   return data;
 };
 
@@ -18,8 +21,10 @@ export const getUserBetResultsbyDate = async (
     ...filters,
   };
   const { data } = await API.get(
-    "/admin/bet_results/user_bet_results_by_date",
-    { params }
+    "/admin/bet_results/report_mamnagement/user_bet_results",
+    {
+      params,
+    }
   );
   return data;
 };
@@ -31,8 +36,10 @@ export const getAgentsAndSubAgentbyDate = async (
     ...filters,
   };
   const { data } = await API.get(
-    "/admin/bet_results/agent_subagent_info_by_date",
-    { params }
+    "/admin/bet_results/report_mamnagement/agent_subagent_info",
+    {
+      params,
+    }
   );
   return data;
 };
@@ -41,9 +48,12 @@ export const getMembersBetsbyDate = async (filters = {}): Promise<Response> => {
   const params = {
     ...filters,
   };
-  const { data } = await API.get("/admin/bet_results/get_member_bets", {
-    params,
-  });
+  const { data } = await API.get(
+    "/admin/bet_results/report_mamnagement/get_member_bets",
+    {
+      params,
+    }
+  );
   return data;
 };
 

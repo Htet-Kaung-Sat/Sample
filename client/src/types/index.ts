@@ -5,10 +5,11 @@ export type ResponseData = {
   tableTops: tableTops[];
   bootSummaries: BootSummary[];
   desks: Desk[];
-  pagination?: {
+  pagination: {
     total: number;
     page: number;
     limit: number;
+    totalPages: number;
   };
   games: Game[];
   roles: Role[];

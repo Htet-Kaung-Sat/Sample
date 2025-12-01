@@ -3,64 +3,41 @@ import {
   getMembersBetsbyDate,
   getUserBetResultsbyDate,
 } from "@/api/admin/betResult";
+import BasePagination from "@/components/shared/BasePagination";
+import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
-import { DatePicker } from "@/components/shared/DatePicker";
-import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import type {
   AgentMemberResult,
   AgentSubAngentResults,
   MembersBets,
 } from "@/types";
-import { Tabs, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
 import { ColumnDef } from "@tanstack/react-table";
-import { AxiosError } from "axios";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-const format = (d: Date) => d.toISOString().split("T")[0];
-const today = () => format(new Date());
-const yesterday = () => format(new Date(Date.now() - 86400000));
-const startOfWeek = () =>
-  format(new Date(Date.now() - (new Date().getDay() - 1) * 86400000));
-const startOfLastWeek = () =>
-  format(new Date(Date.now() - (new Date().getDay() + 6) * 86400000));
-const endOfLastWeek = () =>
-  format(new Date(Date.now() - new Date().getDay() * 86400000));
-const startOfMonth = () =>
-  format(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-
 const SummaryReport = () => {
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const [codePage, setCodePage] = useState(1);
+  const [customerAccount, setCustomerAccount] = useState("");
+  const [membersBetsResult, setMembersBetsResult] = useState<MembersBets[]>([]);
   const [agentMemberResults, setAgentMemberResults] = useState<
     AgentMemberResult[]
   >([]);
   const [agentSubAgentResult, setAgentSubAgentResult] = useState<
     AgentSubAngentResults[]
   >([]);
-  const [membersBetsResult, setMembersBetsResult] = useState<MembersBets[]>([]);
-  const { isLoading, setIsLoading } = useLoading();
+  const { setIsLoading } = useLoading();
   type FormValues = {
-    account: string;
+    customerAccount: string;
     startDate: string;
     endDate: string;
   };
-  const {
-    register,
-    setValue,
-    watch,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({
-    defaultValues: {
-      startDate: "",
-      endDate: "",
-      account: "",
-    },
-  });
+
   const fetchUserBetResultsbyDate = async (payload: FormValues) => {
     try {
       setIsLoading(true);
@@ -78,6 +55,8 @@ const SummaryReport = () => {
       setIsLoading(true);
       const result = await getAgentsAndSubAgentbyDate(payload);
       setAgentSubAgentResult(result.data.agentSubAngentResults ?? []);
+      setCodePage(result.data.pagination.page);
+      setTotalItems(result.data.pagination.total);
     } catch (error) {
       console.error("Error fetching Agents And SubAgent byDate", error);
       toast.error("Something went wrong.");
@@ -90,6 +69,8 @@ const SummaryReport = () => {
       setIsLoading(true);
       const result = await getMembersBetsbyDate(payload);
       setMembersBetsResult(result.data.membersBets ?? []);
+      setCodePage(result.data.pagination.page);
+      setTotalItems(result.data.pagination.total);
     } catch (error) {
       console.error("Error fetching Members Bets byDate", error);
       toast.error("Something went wrong.");
@@ -97,28 +78,46 @@ const SummaryReport = () => {
       setIsLoading(false);
     }
   };
-  const onSubmit = async (data: FormValues) => {
-    try {
-      await fetchUserBetResultsbyDate(data);
-      await fetchAgentsAndSubAgentbyDate(data);
-      await fetchMembersBetsbyDate(data);
-    } catch (err) {
-      const error = err as AxiosError;
-      console.error("Error", error);
-      toast.error("Please review the errors.");
-      setIsLoading(false);
+
+  const handleSearch = async (
+    startDate: string,
+    endDate: string,
+    commonPage: number | undefined,
+    commonPageSize: number | undefined
+  ) => {
+    setStartDate(startDate);
+    setEndDate(endDate);
+    let parseVal;
+    if (customerAccount === "") {
+      const value = localStorage.getItem("loginUser");
+      parseVal = value ? JSON.parse(value).account : null;
+      setCustomerAccount(parseVal);
     }
-  };
-  const handleViewSubAgent = (account: string) => {
-    const startDate = watch("startDate");
-    const endDate = watch("endDate");
-    setValue("account", account);
-    onSubmit({
-      account,
+    const filters = {
       startDate,
       endDate,
-    });
+      customerAccount: customerAccount === "" ? parseVal : customerAccount,
+      page: commonPage,
+      pageSize: commonPageSize,
+    };
+    await fetchUserBetResultsbyDate(filters);
+    await fetchAgentsAndSubAgentbyDate(filters);
+    await fetchMembersBetsbyDate(filters);
   };
+  const handlePageChange = async (page: number) => {
+    setCodePage(page);
+    const finalStartStr = startDate;
+    const finalEndStr = endDate;
+    await handleSearch(finalStartStr, finalEndStr, page, pageSize);
+  };
+  const handleLimitChange = async (limit: number) => {
+    setPageSize(limit);
+    setCodePage(1);
+    const finalStartStr = startDate;
+    const finalEndStr = endDate;
+    await handleSearch(finalStartStr, finalEndStr, 1, limit);
+  };
+  const handleExport = () => console.log("Excel Export Function.");
 
   const agentMemberColumns: ColumnDef<AgentMemberResult>[] = [
     { accessorKey: "total_amount", header: "总投注额" },
@@ -178,15 +177,20 @@ const SummaryReport = () => {
       header: "下级查看",
       cell: ({ row }) => {
         const account = row.original.manager_account;
-        return (
-          <Button
-            variant="success"
-            size="sm"
-            onClick={() => handleViewSubAgent(account)}
-          >
-            下级代理
-          </Button>
-        );
+        if (account !== customerAccount) {
+          return (
+            <Button
+              variant="success"
+              size="sm"
+              onClick={() => {
+                setCustomerAccount(account);
+                handleSearch(startDate, endDate, 1, pageSize);
+              }}
+            >
+              下级代理
+            </Button>
+          );
+        }
       },
     },
   ];
@@ -216,114 +220,24 @@ const SummaryReport = () => {
   ];
   return (
     <div>
-      <Card className="max-w-4xl w-full p-4">
-        <CardContent>
-          <div className="max-w-sm flex justify-center mb-1">
-            <Tabs defaultValue="none">
-              <TabsList className="flex gap-2 bg-gray-100 p-1 rounded-lg">
-                <TabsTrigger
-                  value="yesterday"
-                  onClick={() => {
-                    setValue("startDate", yesterday());
-                    setValue("endDate", yesterday());
-                  }}
-                  className="px-4 py-2 text-base font-medium rounded-md
-                 data-[state=active]:bg-blue-600 data-[state=active]:text-white
-                 hover:bg-blue-100 transition"
-                >
-                  昨天
-                </TabsTrigger>
-                <TabsTrigger
-                  value="today"
-                  onClick={() => {
-                    setValue("startDate", today());
-                    setValue("endDate", today());
-                  }}
-                  className="px-4 py-2 text-base font-medium rounded-md
-                 data-[state=active]:bg-blue-600 data-[state=active]:text-white
-                 hover:bg-blue-100 transition"
-                >
-                  今天
-                </TabsTrigger>
-                <TabsTrigger
-                  value="lastweek"
-                  onClick={() => {
-                    setValue("startDate", startOfLastWeek());
-                    setValue("endDate", endOfLastWeek());
-                  }}
-                  className="px-4 py-2 text-base font-medium rounded-md
-                 data-[state=active]:bg-blue-600 data-[state=active]:text-white
-                 hover:bg-blue-100 transition"
-                >
-                  上周
-                </TabsTrigger>
-                <TabsTrigger
-                  value="thisweek"
-                  onClick={() => {
-                    setValue("startDate", startOfWeek());
-                    setValue("endDate", today());
-                  }}
-                  className="px-4 py-2 text-base font-medium rounded-md
-                 data-[state=active]:bg-blue-600 data-[state=active]:text-white
-                 hover:bg-blue-100 transition"
-                >
-                  本周
-                </TabsTrigger>
-                <TabsTrigger
-                  value="thismonth"
-                  onClick={() => {
-                    setValue("startDate", startOfMonth());
-                    setValue("endDate", today());
-                  }}
-                  className="px-4 py-2 text-base font-medium rounded-md
-                 data-[state=active]:bg-blue-600 data-[state=active]:text-white
-                 hover:bg-blue-100 transition"
-                >
-                  本月
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+      <div>
+        <CommonSearchPanel
+          onSearch={handleSearch}
+          onExport={handleExport}
+          initFlg={true}
+          commonPage={codePage}
+          commonPageSize={pageSize}
+        >
+          <div className="filter-item">
+            <label className="filter-label">代理帐号</label>
+            <input
+              className="filter-input"
+              value={customerAccount}
+              onChange={(e) => setCustomerAccount(e.target.value)}
+            />
           </div>
-          <fieldset disabled={isLoading}>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-              <div className="flex gap-4 items-center">
-                <div className="w-full">
-                  <DatePicker
-                    label="从"
-                    value={watch("startDate")}
-                    onChange={(v) => setValue("startDate", v)}
-                  />
-                </div>
-                <div>
-                  <Icons.circleArrowRight className="mt-5" />
-                </div>
-                <div className="w-full">
-                  <DatePicker
-                    label="到"
-                    value={watch("endDate")}
-                    onChange={(v) => setValue("endDate", v)}
-                  />
-                </div>
-                <div className="w-full">
-                  <InputField
-                    id="account"
-                    label="代理帐号"
-                    type="text"
-                    registerProps={register("account", {
-                      required: "Account is required",
-                    })}
-                    error={errors.account?.message}
-                  />
-                </div>
-              </div>
-              <Button variant="info" type="submit">
-                <Icons.save />
-                查找
-              </Button>
-            </form>
-          </fieldset>
-        </CardContent>
-      </Card>
+        </CommonSearchPanel>
+      </div>
       <div className="mt-3">
         <DataTable
           columns={agentMemberColumns}
@@ -338,11 +252,29 @@ const SummaryReport = () => {
           title="汇总报表"
         />
       </div>
+      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+        <BasePagination
+          currentPage={codePage}
+          totalItems={totalItems}
+          initialLimit={pageSize}
+          onPageChange={handlePageChange}
+          onLimitChange={handleLimitChange}
+        />
+      </div>
       <div className="mt-3">
         <DataTable
           columns={membersBetsColumns}
           data={membersBetsResult}
           title="直系下级会员"
+        />
+      </div>
+      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+        <BasePagination
+          currentPage={codePage}
+          totalItems={totalItems}
+          initialLimit={pageSize}
+          onPageChange={handlePageChange}
+          onLimitChange={handleLimitChange}
         />
       </div>
     </div>
