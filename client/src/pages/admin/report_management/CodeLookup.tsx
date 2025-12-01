@@ -169,7 +169,9 @@ const CodeLookup = () => {
       header: "输赢金额",
       cell: ({ getValue }) => {
         const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
     {
@@ -213,7 +215,7 @@ const CodeLookup = () => {
       cell: ({ row }) => {
         const settle_flg = row.original.bet_state;
         return (
-          <span>
+          <span className={!row.original.win_loss_result ? "font-red" : ""}>
             {!settle_flg ? "" : row.original.win_loss_result ? "赢" : "输"}
           </span>
         );
