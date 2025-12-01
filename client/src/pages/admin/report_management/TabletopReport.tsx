@@ -1,4 +1,5 @@
 import { getTableTops } from "@/api/admin/desk";
+import "@/assets/css/TableTop.css";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import { useLoading } from "@/contexts/LoadingContext";
@@ -11,7 +12,19 @@ const TabletopReport = () => {
   const { setIsLoading } = useLoading();
   const columns: ColumnDef<tableTops>[] = [
     { accessorKey: "desk_no", header: "台号" },
-    { accessorKey: "name", header: "台名" },
+    {
+      accessorKey: "name",
+      header: "台名",
+      cell: ({ row }) => {
+        const content = row.original.name;
+        const isTotalsRow = row.original.desk_no === "";
+        return (
+          <div className={isTotalsRow ? "merged-content-wrapper" : ""}>
+            {content}
+          </div>
+        );
+      },
+    },
     { accessorKey: "total_amount", header: "下注" },
     { accessorKey: "valid_total_amount", header: "有效投注" },
     {
@@ -21,9 +34,7 @@ const TabletopReport = () => {
           Number(row.original.win_total_amount || 0) -
           Number(row.original.lose_total_amount || 0);
         return (
-          <span className={total >= 0 ? "text-green-600" : "text-red-600"}>
-            {total}
-          </span>
+          <span className={total >= 0 ? "" : "text-red-600"}>{total}</span>
         );
       },
     },
@@ -79,7 +90,7 @@ const TabletopReport = () => {
         commonPageSize={0}
       ></CommonSearchPanel>
       <div className="mt-2">
-        <DataTable columns={columns} data={tableTopTotals} />
+        <DataTable columns={columns} data={tableTopTotals} title={"台面报表"} />
       </div>
     </div>
   );
