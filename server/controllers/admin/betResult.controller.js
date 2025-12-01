@@ -163,7 +163,7 @@ const getBetResultsByUserId = async (req, res) => {
 
 const getUserBetResultsbyDate  = async (req, res) => {
   try {
-    const { account, startDate, endDate } = req.query;
+    const { customerAccount, startDate, endDate } = req.query;
     let whereClauses = [];
     let replacements = {};
     if (startDate && endDate) {
@@ -171,8 +171,8 @@ const getUserBetResultsbyDate  = async (req, res) => {
       replacements.startDate = startDate + " 00:00:00";
       replacements.endDate = endDate + " 23:59:59";
     }
-    if (account) {
-      const user = await User.findOne({ where: { account } });
+    if (customerAccount) {
+      const user = await User.findOne({ where: { account: customerAccount  } });
       if (!user) return response(res, 404, false, "User not found");
       whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id IN (5, 6)`);
       replacements.creatorAccount = user.account;
@@ -232,7 +232,7 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
     const [agentSubAngentResults] = await sequelize.query(
       `
                   WITH managers AS (
-                      SELECT id, account, name
+                      SELECT id, account, name, creator_account
                       FROM users
                       WHERE account = :creatorAccount OR creator_account = :creatorAccount
                         AND role_id = 3
@@ -246,7 +246,7 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
                         ))
                   )
                   SELECT
-                      mg.account AS manager_account, mg.name AS manager_name,
+                      mg.account AS manager_account, mg.name AS manager_name, mg.creator_account AS creator_account,
                       COALESCE(SUM(br.amount), 0) AS total_amount,
                       COALESCE(SUM(CASE WHEN br.isBetted = 1 THEN br.amount ELSE 0 END), 0) AS valid_amount,
                       COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 1 THEN br.amount ELSE 0 END), 0) AS win_total_amount,

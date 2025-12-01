@@ -177,20 +177,18 @@ const SummaryReport = () => {
       header: "下级查看",
       cell: ({ row }) => {
         const account = row.original.manager_account;
-        if (account !== customerAccount) {
-          return (
-            <Button
-              variant="success"
-              size="sm"
-              onClick={() => {
-                setCustomerAccount(account);
-                handleSearch(startDate, endDate, 1, pageSize);
-              }}
-            >
-              下级代理
-            </Button>
-          );
-        }
+        return (
+          <Button
+            variant="success"
+            size="sm"
+            onClick={() => {
+              setCustomerAccount(account);
+              handleSearch(startDate, endDate, 1, pageSize);
+            }}
+          >
+            下级代理
+          </Button>
+        );
       },
     },
   ];

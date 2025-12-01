@@ -213,6 +213,7 @@ export type AgentMemberResult = {
 export type AgentSubAngentResults = {
   manager_account: string;
   manager_name: string;
+  creator_account: string;
   total_amount: number;
   valid_amount: number;
   wash_code_amount: number;
