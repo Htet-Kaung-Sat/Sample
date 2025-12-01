@@ -22,7 +22,7 @@ const BasePagination = ({
   totalItems,
   onPageChange,
   onLimitChange,
-  initialLimit = 10,
+  initialLimit = 20,
 }: AppPaginationProps) => {
   const [pageSize, setPageSize] = useState(initialLimit);
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -37,7 +37,7 @@ const BasePagination = ({
   };
 
   const pageNumbers = getPageNumbers();
-  const limits = [10, 25, 50, 100];
+  const limits = [10, 20, 50, 100];
 
   const handleLimitChange = (value: number) => {
     setPageSize(value);
@@ -76,6 +76,7 @@ const BasePagination = ({
           {pageNumbers.map((num) => (
             <PaginationItem key={num}>
               <PaginationLink
+                href="#"
                 isActive={currentPage === num}
                 onClick={() => onPageChange(num)}
               >

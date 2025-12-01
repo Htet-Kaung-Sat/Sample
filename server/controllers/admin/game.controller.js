@@ -43,7 +43,6 @@ const getGames = async (req, res) => {
     const games = await Game.findAndCountAll({
       limit,
       offset,
-      order: [["id", "DESC"]],
     });
 
     response(res, 200, true, "Games fetched successfully", {

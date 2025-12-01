@@ -94,7 +94,7 @@ const deleteUser = async (req, res) => {
 const getAgents = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 25;
+    const limit = parseInt(req.query.limit) || 20;
     const account = req.query.account;
     const offset = (page - 1) * limit;
     const users = await User.findAndCountAll({

@@ -34,6 +34,11 @@ module.exports = {
         createdAt: new Date(),
         updatedAt: new Date(),
       },
+      {
+        name: "SubAccount",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
     ]);
   },
 

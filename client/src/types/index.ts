@@ -228,3 +228,33 @@ export type MembersBets = {
   win_total_amount: number;
   lose_total_amount: number;
 };
+
+export type CodeLookups = {
+  id: number;
+  order_number: number;
+  account_number: string;
+  real_name: string;
+  desk_name: string;
+  bureau: number;
+  bet_name: string;
+  betting_amount: number;
+  valid_amount: number;
+  commission: number;
+  win_loss_amount: number;
+  remaining_amount: number;
+  win_loss_result: boolean;
+  actual_round_results: string;
+  betting_time: Date;
+  payment_time: Date;
+  ip_address: string;
+  bet_state: boolean;
+  not_cancel: boolean;
+};
+
+export type SummaryResults = {
+  total_betting_amount: number;
+  total_valid_amount: number;
+  total_win_loss_amount: number;
+  total_rows: number;
+  total_commission: number;
+};

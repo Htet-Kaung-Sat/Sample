@@ -302,6 +302,168 @@ const getMembersBetsbyDate  = async (req, res) => {
   }
 }
 
+const getCodeLookUpData  = async (req, res) => {
+  try{
+    const {
+      startDate, endDate, customerAccount, shoeSize, numberOfMouths, gameType, 
+      deskNo, stateFlg, cancelFlg, recalculationFlg, settlementFlg, page, pageSize
+    } = req.query;
+    const limit = parseInt(pageSize) || 20;
+    const offset = ((parseInt(page) || 1) - 1) * limit;
+    let whereClauses = [];
+    let replacements = {};
+    replacements.limit = limit;
+    replacements.offset = offset;
+    creatorAccount = req.user.role_id === 7 ? req.user.creator_account : req.user.account;
+    replacements.creatorAccount = creatorAccount;
+    if (startDate && endDate) {
+      whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
+      replacements.startDate = startDate;
+      replacements.endDate = endDate;
+    }
+    if(customerAccount) {
+      replacements.customerAccount = customerAccount;
+    }
+    if(shoeSize) {
+      replacements.shoeSize = shoeSize;
+    }
+    if(numberOfMouths) {
+      replacements.numberOfMouths = numberOfMouths;
+    }
+    if(!isNaN(gameType)) {
+      whereClauses.push(`g.id = :gameType`);
+      replacements.gameType = gameType;
+    }
+    if(!isNaN(deskNo)) {
+      whereClauses.push(`d.id = :deskNo`);
+      replacements.deskNo = deskNo;
+    }
+    if(!isNaN(stateFlg)) {
+      replacements.stateFlg = stateFlg;
+    }
+    if(!isNaN(cancelFlg)) {
+      const isBettedFlg = cancelFlg !== '1';
+      whereClauses.push(`br.isBetted = :isBettedFlg`);
+      replacements.isBettedFlg = isBettedFlg;
+    }
+    if(!isNaN(recalculationFlg)) {
+      replacements.recalculationFlg = recalculationFlg;
+    }
+    if(!isNaN(settlementFlg)) {
+      whereClauses.push(`br.settle_flg = :settlementFlg`);
+      replacements.settlementFlg = settlementFlg;
+    }
+    whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id = 5`);
+    const whereSQL = whereClauses.length
+      ? "WHERE " + whereClauses.join(" AND ")
+      : "";
+
+    const [summaryResult] = await sequelize.query(
+        `SELECT 
+          SUM(br.amount) AS total_betting_amount,
+          SUM(CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END) AS total_valid_amount,
+          SUM(CASE 
+              WHEN br.isBetted = 1 
+              THEN CASE 
+                      WHEN br.isWin = 1 THEN br.amount
+                      ELSE -br.amount 
+                  END
+              ELSE 0
+          END) AS total_win_loss_amount,
+          COUNT(DISTINCT br.id) AS total_rows,
+          SUM(0) AS total_commission
+        FROM 
+          BetResults br
+          LEFT JOIN Bets b ON br.bet_id = b.id
+          LEFT JOIN GameRounds gr ON b.round_id = gr.id
+          LEFT JOIN GameSessions gs ON gr.session_id = gs.id
+          LEFT JOIN Desks d ON gs.desk_id = d.id
+          LEFT JOIN Games g ON d.game_id = g.id
+          LEFT JOIN Users u ON b.user_id = u.id 
+        ${whereSQL}`,
+        { replacements }
+    );
+    const totals = summaryResult[0] || {};
+    const totalRows = totals.total_rows || 0;
+    const [codeLookUps] = await sequelize.query(
+      ` SELECT
+          br.order_number AS order_number,
+          u.account AS account_number,
+          u.name AS real_name,
+          d.name AS desk_name,
+          0 AS bureau,
+          r_bet.name AS bet_name,
+          br.amount AS betting_amount,
+          (CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END) AS valid_amount,
+          0 AS commission,
+          (CASE 
+              WHEN br.isBetted = 1 
+              THEN CASE 
+                      WHEN br.isWin = 1 THEN br.amount
+                      ELSE -br.amount 
+                  END
+              ELSE 0
+          END) AS win_loss_amount,
+          0 AS remaining_amount,
+          br.isWin AS win_loss_result,
+          r_agg.round_results AS actual_round_results,
+          br.createdAt AS betting_time,
+          br.createdAt AS payment_time,
+          br.ip_address AS ip_address,
+          br.settle_flg AS bet_state,
+          br.isBetted AS not_cancel
+        FROM 
+          BetResults br
+          LEFT JOIN 
+            Bets b ON br.bet_id = b.id
+          LEFT JOIN 
+            GameRounds gr ON b.round_id = gr.id
+          LEFT JOIN 
+            GameSessions gs ON gr.session_id = gs.id
+          LEFT JOIN 
+            Desks d ON gs.desk_id = d.id
+          LEFT JOIN 
+            Games g ON d.game_id = g.id
+          LEFT JOIN 
+            Results r_bet ON br.result_id = r_bet.id
+          LEFT JOIN (
+            SELECT
+              rr.round_id,
+              GROUP_CONCAT(r.name ORDER BY r.position SEPARATOR ', ') AS round_results
+            FROM
+              RoundResults rr
+              JOIN
+                Results r ON rr.result_id = r.id
+            GROUP BY
+              rr.round_id
+          ) AS r_agg ON gr.id = r_agg.round_id
+          LEFT JOIN 
+            Users u ON b.user_id = u.id 
+        ${whereSQL}
+        GROUP BY 
+          br.id
+        ORDER BY 
+          br.order_number DESC
+        LIMIT :limit 
+        OFFSET :offset;
+      `,
+      { replacements }
+    );
+    response(res, 200, true, "Bet Result Summary fetched successfully", { 
+      code_look_up: codeLookUps,
+      pagination: {
+        total: totalRows,
+        page: parseInt(page) || 1,
+        limit: limit,
+        totalPages: Math.ceil(totalRows / limit),
+      },
+      summary_result: summaryResult
+    });
+  } catch (error) {
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+}
+
 module.exports = {
   createBetResult,
   updateBetResult,
@@ -311,5 +473,6 @@ module.exports = {
   getBetResultsByUserId,
   getUserBetResultsbyDate,
   getAgentsAndSubAgentbyDate,
-  getMembersBetsbyDate
+  getMembersBetsbyDate,
+  getCodeLookUpData
 };
