@@ -1,45 +1,27 @@
 import { getBootSummary, getDesks } from "@/api/admin/desk";
+import "@/assets/css/CodeLookup.css";
+import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
-import { DateTimePicker } from "@/components/shared/DateTimePicker";
 import SelectField from "@/components/shared/SelectField";
-import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
-import { BootSummary, Desk, FilterField, FilterValues } from "@/types";
+import { BootSummary, Desk } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-const filterFields: FilterField[] = [
-  { key: "yesterday", type: "date", name: "昨天" },
-  { key: "today", type: "date", name: "今天" },
-  { key: "lastweek", type: "date", name: "上周" },
-  { key: "thisweek", type: "date", name: "本周" },
-  { key: "lastmonth", type: "date", name: "上月" },
-  { key: "thismonth", type: "date", name: "本月" },
-];
-
 const BootReport = () => {
-  const { setIsLoading } = useLoading();
-  const navigate = useNavigate();
-
-  const [activePreset, setActivePreset] = useState<keyof FilterValues>("today");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [boots, setBoots] = useState<BootSummary[]>([]);
   const [desks, setDesks] = useState<Desk[]>([]);
   const [selectedDesk, setSelectedDesk] = useState<string>("");
-  const [isValidRange, setIsValidRange] = useState(true);
-  const [boots, setBoots] = useState<BootSummary[]>([]);
-
-  const [start, setStart] = useState(dayjs().startOf("day").hour(7));
-  const [end, setEnd] = useState(
-    dayjs().add(1, "day").hour(6).minute(0).second(0)
-  );
+  const { setIsLoading } = useLoading();
 
   useEffect(() => {
     if (selectedDesk) {
-      fetchDeskSummary(Number(selectedDesk), start, end);
+      fetchDeskSummary(Number(selectedDesk), startDate, endDate);
     }
-  }, [selectedDesk, start, end]);
+  }, [selectedDesk, startDate, endDate]);
 
   useEffect(() => {
     const fetchDeskList = async () => {
@@ -56,23 +38,15 @@ const BootReport = () => {
     fetchDeskList();
   }, []);
 
-  const fetchDeskSummary = async (
-    deskId: number,
-    s: dayjs.Dayjs,
-    e: dayjs.Dayjs
-  ) => {
+  const fetchDeskSummary = async (deskId: number, s: string, e: string) => {
     try {
       setIsLoading(true);
       const filters = {
-        startDate: s.format("YYYY-MM-DD HH:mm:ss"),
-        endDate: e.format("YYYY-MM-DD HH:mm:ss"),
+        startDate: s,
+        endDate: e,
       };
-      console.log("Fetching with filters:", filters);
-      console.log("Desk ID:", deskId);
       const result = await getBootSummary(deskId, filters);
-      console.log(result.data.bootSummaries);
       setBoots(result.data.bootSummaries);
-      console.log("Boot summaries:", boots);
     } catch (err) {
       console.error(err);
       toast.error("Something went wrong.");
@@ -81,147 +55,78 @@ const BootReport = () => {
     }
   };
 
-  const validateRange = (s: dayjs.Dayjs, e: dayjs.Dayjs) => {
-    const valid = !s.isAfter(e);
-    setIsValidRange(valid);
-    return valid;
-  };
-
-  const setPreset = (type: string) => {
-    const now = dayjs();
-    let newStart = start;
-    let newEnd = end;
-
-    const setHours = (d: dayjs.Dayjs) => d.hour(7).minute(0).second(0);
-    const endOfDay = (d: dayjs.Dayjs) => d.hour(6).minute(59).second(59);
-
-    switch (type) {
-      case "yesterday":
-        newStart = setHours(now.subtract(1, "day"));
-        newEnd = endOfDay(now);
-        break;
-      case "today":
-        newStart = setHours(now);
-        newEnd = endOfDay(now.add(1, "day"));
-        break;
-      case "lastweek":
-        newStart = setHours(now.subtract(1, "week").startOf("week"));
-        newEnd = endOfDay(now.subtract(1, "week").endOf("week"));
-        break;
-      case "thisweek":
-        newStart = setHours(now.startOf("week"));
-        newEnd = endOfDay(now.endOf("week"));
-        break;
-      case "lastmonth":
-        newStart = setHours(now.subtract(1, "month").startOf("month"));
-        newEnd = endOfDay(now.subtract(1, "month").endOf("month"));
-        break;
-      case "thismonth":
-        newStart = setHours(now.startOf("month"));
-        newEnd = endOfDay(now.endOf("month"));
-        break;
+  const handleSearch = async (
+    startDate: string,
+    endDate: string,
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
+  ) => {
+    setStartDate(startDate);
+    setEndDate(endDate);
+    const filters = {
+      startDate,
+      endDate,
+      page: commonPage,
+      pageSize: commonPageSize,
+    };
+    try {
+      setIsLoading(true);
+      const result = await getBootSummary(Number(selectedDesk), filters);
+      setBoots(result.data.bootSummaries);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setIsLoading(false);
     }
-
-    setStart(newStart);
-    setEnd(newEnd);
-    if (selectedDesk) fetchDeskSummary(Number(selectedDesk), newStart, newEnd);
   };
+  const handleExport = () => console.log("Image 2 Export");
 
   const columns: ColumnDef<BootSummary>[] = [
-    { accessorKey: "total_sessions", header: "Total Session" },
-    { accessorKey: "total_amount", header: "Betting" },
-    { accessorKey: "valid_total_amount", header: "Valid Bets" },
-    { accessorKey: "winOrLose", header: "Win / Lose" },
+    { accessorKey: "total_sessions", header: "靴号" },
+    { accessorKey: "total_amount", header: "下注" },
+    { accessorKey: "valid_total_amount", header: "有效投注" },
+    {
+      accessorKey: "winOrLose",
+      header: "输赢",
+      cell: ({ row }) => {
+        const win_lose =
+          Number(row.original.win_total_amount) -
+          Number(row.original.lose_total_amount);
+        return win_lose;
+      },
+    },
     { accessorKey: "wash_code_volume", header: "洗码量" },
-    { accessorKey: "commission_fee", header: "Commission Fee" },
+    { accessorKey: "commission_fee", header: "洗码费" },
   ];
 
   return (
-    <div className="space-y-4">
-      <form className="space-y-3">
-        <div className="flex gap-2 mb-2">
-          {filterFields.map((filter) => (
-            <Button
-              key={filter.key}
-              size="sm"
-              className={
-                activePreset === filter.key
-                  ? "bg-emerald-400 text-white"
-                  : "bg-black text-white"
-              }
-              onClick={(e) => {
-                e.preventDefault();
-                setActivePreset(filter.key as keyof FilterValues);
-                setPreset(filter.key);
-              }}
-            >
-              {filter.name}
-            </Button>
-          ))}
+    <div>
+      <CommonSearchPanel
+        onSearch={handleSearch}
+        onExport={handleExport}
+        initFlg={true}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+          <div className="filter-item">
+            <label className="filter-label">桌台</label>
+            <SelectField
+              id="desk_id"
+              required={false}
+              value={selectedDesk}
+              onChange={(newValue) => setSelectedDesk(newValue)}
+              options={desks.map((d) => ({
+                value: String(d.id),
+                label: d.name,
+              }))}
+              selectWidth="w-full"
+              placeholder="桌台"
+            />
+          </div>
         </div>
-
-        <div className="flex gap-2 items-center">
-          <DateTimePicker
-            value={start.toDate()}
-            onChange={(date) => {
-              if (!date) return;
-              const newStart = dayjs(date);
-              if (newStart.isAfter(end)) setEnd(newStart);
-              validateRange(newStart, end);
-              setStart(newStart);
-            }}
-            className={!isValidRange ? "border-red-500" : ""}
-          />
-          ~
-          <DateTimePicker
-            value={end.toDate()}
-            onChange={(date) => {
-              if (!date) return;
-              const newEnd = dayjs(date);
-              if (newEnd.isBefore(start)) setStart(newEnd);
-              validateRange(start, newEnd);
-              setEnd(newEnd);
-            }}
-            className={!isValidRange ? "border-red-500" : ""}
-          />
-        </div>
-      </form>
-      <SelectField
-        id="desk_id"
-        label="Desk Type"
-        required={false}
-        value={selectedDesk}
-        className="max-w-xs"
-        onChange={(value) => {
-          setSelectedDesk(value);
-          fetchDeskSummary(Number(value), start, end);
-        }}
-        options={desks.map((d) => ({ value: String(d.id), label: d.name }))}
-      />
-
-      <div className="mb-2">
-        <Button
-          variant="info"
-          disabled={!isValidRange || !selectedDesk}
-          onClick={() => {
-            if (!validateRange(start, end)) {
-              return toast.error("开始时间不能大于结束时间！");
-            }
-            if (selectedDesk)
-              fetchDeskSummary(Number(selectedDesk), start, end);
-          }}
-        >
-          查找
-        </Button>
+      </CommonSearchPanel>
+      <div className="mt-2">
+        <DataTable columns={columns} data={boots} title="靴报表" />
       </div>
-
-      <div className="mb-4">
-        <Button variant="info" onClick={() => navigate("create")}>
-          导出 Excel
-        </Button>
-      </div>
-
-      <DataTable columns={columns} data={boots} title="Boot Report" />
     </div>
   );
 };
