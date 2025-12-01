@@ -69,6 +69,8 @@ const getBootSummary = async (req, res) => {
         COALESCE(SUM(br.amount), 0) AS total_amount,
         COALESCE(SUM(br.amount), 0) -
         COALESCE(SUM(CASE WHEN br.isBetted = FALSE THEN br.amount ELSE 0 END), 0) AS valid_total_amount,
+        COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = TRUE THEN br.amount ELSE 0 END), 0) AS win_total_amount,
+        COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = FALSE THEN br.amount ELSE 0 END), 0) AS lose_total_amount,
         COALESCE(SUM(br.amount), 0) AS wash_code_volume,
         COALESCE(SUM(br.amount) * 0.008, 0) AS commission_fee
       FROM Desks d
