@@ -1,4 +1,4 @@
-import { CodeLookups, Response, SummaryResults } from "@/types";
+import { CodeLookupData, Response } from "@/types";
 import API from "../axios";
 
 export const getBetResultsByUserId = async (
@@ -57,18 +57,6 @@ export const getMembersBetsbyDate = async (filters = {}): Promise<Response> => {
   return data;
 };
 
-interface CodeLookupData {
-  data: {
-    code_look_up: CodeLookups[];
-    pagination: {
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-    };
-    summary_result: SummaryResults[];
-  };
-}
 export const getCodeLookUpData = async (
   filters = {}
 ): Promise<CodeLookupData> => {

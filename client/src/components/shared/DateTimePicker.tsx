@@ -20,43 +20,7 @@ interface DateTimePickerProps {
   value?: Date;
   onChange?: (date: Date | null) => void;
   includeTime?: boolean;
-}
-
-export function DatePicker() {
-  const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>(undefined);
-
-  return (
-    <div className="flex flex-col gap-3">
-      <Label htmlFor="date" className="px-1">
-        Date of birth
-      </Label>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            id="date"
-            className="w-48 justify-between font-normal"
-          >
-            {date ? date.toLocaleDateString() : "Select date"}
-            <ChevronDownIcon />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={date}
-            locale={zhCN}
-            captionLayout="dropdown"
-            onSelect={(date) => {
-              setDate(date);
-              setOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
+  disableDate?: (date: Date) => boolean;
 }
 
 export function DateTimePicker({
@@ -66,12 +30,25 @@ export function DateTimePicker({
   className = "",
   value,
   onChange,
-  includeTime = true, // <--- SET DEFAULT TO TRUE
+  disableDate,
+  includeTime = true,
 }: DateTimePickerProps) {
   const [open, setOpen] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(
     value
   );
+  const currentYear = new Date().getFullYear();
+  const START_YEAR = currentYear - 7;
+  const END_YEAR = currentYear + 7;
+  const [month, setMonth] = React.useState<Date | undefined>(
+    value || new Date()
+  );
+  React.useEffect(() => {
+    setSelectedDate(value);
+    if (value) {
+      setMonth(value);
+    }
+  }, [value]);
 
   React.useEffect(() => {
     setSelectedDate(value);
@@ -82,14 +59,12 @@ export function DateTimePicker({
       if (onChange) onChange(null);
       return;
     }
-
     const dateWithPreservedTime = value ? new Date(value) : new Date();
     dateWithPreservedTime.setFullYear(
       newDate.getFullYear(),
       newDate.getMonth(),
       newDate.getDate()
     );
-
     setSelectedDate(dateWithPreservedTime);
     if (onChange) onChange(dateWithPreservedTime);
     setOpen(false);
@@ -97,8 +72,11 @@ export function DateTimePicker({
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedDate) return;
+    const parts = e.target.value.split(":");
+    const hours = Number(parts[0]);
+    const minutes = Number(parts[1]);
+    const seconds = parts.length > 2 ? Number(parts[2]) : 0;
 
-    const [hours, minutes, seconds] = e.target.value.split(":").map(Number);
     const newDate = new Date(selectedDate);
     newDate.setHours(hours, minutes, seconds);
 
@@ -117,7 +95,6 @@ export function DateTimePicker({
               {dateLabel}
             </Label>
           )}
-
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <Button
@@ -131,7 +108,6 @@ export function DateTimePicker({
                 <ChevronDownIcon className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
-
             <PopoverContent
               className="w-auto overflow-hidden p-0"
               align="start"
@@ -139,14 +115,23 @@ export function DateTimePicker({
               <Calendar
                 mode="single"
                 selected={selectedDate}
+                month={month}
+                onMonthChange={setMonth}
                 locale={zhCN}
                 captionLayout="dropdown"
-                onSelect={handleDateSelect}
+                onSelect={(date) => {
+                  handleDateSelect(date);
+                  if (date) {
+                    setMonth(date);
+                  }
+                }}
+                disabled={disableDate}
+                fromYear={START_YEAR}
+                toYear={END_YEAR}
               />
             </PopoverContent>
           </Popover>
         </div>
-
         {includeTime && (
           <div className="flex flex-col gap-1">
             {timeLabel && (
@@ -154,7 +139,6 @@ export function DateTimePicker({
                 {timeLabel}
               </Label>
             )}
-
             <Input
               type="time"
               id="time-picker"
@@ -162,7 +146,7 @@ export function DateTimePicker({
               value={
                 selectedDate ? format(selectedDate, "HH:mm:ss") : "00:00:00"
               }
-              onChange={handleTimeChange} // Call new handler
+              onChange={handleTimeChange}
               className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />
           </div>

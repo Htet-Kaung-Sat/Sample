@@ -281,7 +281,7 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
 
 const getMembersBetsbyDate  = async (req, res) => {
   try {
-    const {  startDate, endDate, customerAccount, page, pageSize } = req.query;
+    const { startDate, endDate, customerAccount, page, pageSize } = req.query;
     const limit = parseInt(pageSize) || 20;
     const offset = ((parseInt(page) || 1) - 1) * limit;
     let whereClauses = [];
@@ -401,15 +401,21 @@ const getCodeLookUpData  = async (req, res) => {
     const [summaryResult] = await sequelize.query(
         `SELECT 
           SUM(br.amount) AS total_betting_amount,
-          SUM(CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END) AS total_valid_amount,
           SUM(CASE 
-              WHEN br.isBetted = 1 
+            WHEN br.isBetted = 1 && br.settle_flg = 1 
+              THEN br.amount 
+              ELSE 0 
+            END
+          ) AS total_valid_amount,
+          SUM(CASE 
+            WHEN br.isBetted = 1 && br.settle_flg = 1 
               THEN CASE 
-                      WHEN br.isWin = 1 THEN br.amount
-                      ELSE -br.amount 
-                  END
+                WHEN br.isWin = 1 THEN br.actual_win_lose_amount
+                ELSE -br.actual_win_lose_amount 
+                END
               ELSE 0
-          END) AS total_win_loss_amount,
+            END
+          ) AS total_win_loss_amount,
           COUNT(DISTINCT br.id) AS total_rows,
           SUM(0) AS total_commission
         FROM 
@@ -435,16 +441,23 @@ const getCodeLookUpData  = async (req, res) => {
           0 AS bureau,
           r_bet.name AS bet_name,
           br.amount AS betting_amount,
-          (CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END) AS valid_amount,
+          (CASE 
+            WHEN br.isBetted = 1 && br.settle_flg = 1 
+              THEN br.amount 
+              ELSE 0 
+            END
+          ) AS valid_amount,
           0 AS commission,
           (CASE 
-              WHEN br.isBetted = 1 
+            WHEN br.isBetted = 1 && br.settle_flg = 1
               THEN CASE 
-                      WHEN br.isWin = 1 THEN br.amount
-                      ELSE -br.amount 
-                  END
+                WHEN br.isWin = 1 
+                  THEN br.actual_win_lose_amount
+                  ELSE -br.actual_win_lose_amount 
+                END
               ELSE 0
-          END) AS win_loss_amount,
+            END
+          ) AS win_loss_amount,
           t.before_amount AS remaining_amount,
           br.isWin AS win_loss_result,
           r_agg.round_results AS actual_round_results,

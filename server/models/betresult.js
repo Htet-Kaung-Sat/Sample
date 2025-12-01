@@ -30,6 +30,7 @@ module.exports = (sequelize, DataTypes) => {
         unique: true,
       },
       amount: DataTypes.INTEGER,
+      actual_win_lose_amount: DataTypes.INTEGER,
       isWin: DataTypes.BOOLEAN,
       isBetted: DataTypes.BOOLEAN,
       settle_flg: DataTypes.BOOLEAN,

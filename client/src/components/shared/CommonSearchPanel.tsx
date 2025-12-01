@@ -263,6 +263,16 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
           dateLabel={""}
           timeLabel={""}
           className=""
+          /* disableDate={(d) => {
+            const tomorrow = new Date();
+            if (endDateObj) {
+              tomorrow.setDate(endDateObj.getDate() + 1);
+              tomorrow.setHours(0, 0, 0, 0);
+              return d >= tomorrow;
+            } else {
+              return false;
+            }
+          }} */
         />
         <span className="date-separator text-sm">~</span>
         <DateTimePicker

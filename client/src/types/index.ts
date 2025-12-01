@@ -257,6 +257,19 @@ export type CodeLookups = {
   not_cancel: boolean;
 };
 
+export type CodeLookupData = {
+  data: {
+    code_look_up: CodeLookups[];
+    pagination: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+    summary_result: SummaryResults[];
+  };
+};
+
 export type SummaryResults = {
   total_betting_amount: number;
   total_valid_amount: number;
