@@ -8,6 +8,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { Desk, GameRound, Result } from "@/types";
+import { formatResultDisplay } from "@/utils/formatResultDisplay";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -101,6 +102,8 @@ export default function Home() {
     setConfirmDialogOpen(false);
     await fetchDesk();
     setStatus("finished");
+    socket.emit(`desk:${desk?.id}:status`, "finished");
+    socket.emit(`desk:${desk?.id}:result`, selectedResult.key);
     setProgressTimer(5);
 
     const interval = setInterval(() => {
@@ -108,6 +111,7 @@ export default function Home() {
         if (prev <= 1) {
           clearInterval(interval);
           setStatus("active");
+          socket.emit(`desk:${desk?.id}:status`, "active");
           return 0;
         }
         return prev - 1;
@@ -121,22 +125,24 @@ export default function Home() {
 
   const startBetting = () => {
     setStatus("betting");
+    socket.emit(`desk:${desk?.id}:status`, "betting");
     if (timer > 0) {
       stopBetting();
       return;
     }
 
     setTimer(30);
-    socket.emit("desk:startTimer", 30);
+    socket.emit(`desk:${desk?.id}:startTimer`, 30);
 
     intervalRef.current = setInterval(() => {
       setTimer((prev) => {
         const newTime = prev - 1;
 
-        socket.emit("desk:startTimer", newTime <= 0 ? 0 : newTime);
+        socket.emit(`desk:${desk?.id}:startTimer`, newTime <= 0 ? 0 : newTime);
 
         if (newTime <= 0) {
           setStatus("dealing");
+          socket.emit(`desk:${desk?.id}:status`, "dealing");
           clearInterval(intervalRef.current!);
           return 0;
         }
@@ -147,8 +153,9 @@ export default function Home() {
 
   const stopBetting = () => {
     setStatus("dealing");
+    socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
-    socket.emit("desk:startTimer", 0);
+    socket.emit(`desk:${desk?.id}:startTimer`, 0);
     if (intervalRef.current) clearInterval(intervalRef.current);
   };
 
@@ -157,32 +164,6 @@ export default function Home() {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, []);
-
-  const formatResultDisplay = (result: Result) => {
-    const key = result?.key || "";
-
-    let displayName = "";
-    let colorClasses = "";
-
-    if (key.includes("supertwoSix") || key.includes("superthreeSix")) {
-      displayName = "6";
-      colorClasses = "border-red-600 text-red-600";
-    } else if (key.split("|").includes("banker")) {
-      displayName = "庄";
-      colorClasses = "border-red-600 text-red-600";
-    } else if (key.split("|").includes("player")) {
-      displayName = "闲";
-      colorClasses = "border-blue-600 text-blue-600";
-    } else if (key.split("|").includes("tie")) {
-      displayName = "和";
-      colorClasses = "border-green-600 text-green-600";
-    }
-
-    const isBankerPair = result?.key?.includes("bankerPair");
-    const isPlayerPair = result?.key?.includes("playerPair");
-
-    return { displayName, colorClasses, isBankerPair, isPlayerPair };
-  };
 
   return (
     <div className="flex flex-col h-screen ">
@@ -266,9 +247,9 @@ export default function Home() {
 
                     const {
                       displayName,
-                      colorClasses,
                       isBankerPair,
                       isPlayerPair,
+                      operatorClass,
                     } = formatResultDisplay(result);
 
                     return (
@@ -279,7 +260,7 @@ export default function Home() {
                         <div
                           className={cn(
                             "relative flex justify-center items-center w-[28px] h-[28px] border-2 rounded-full text-lg font-bold",
-                            colorClasses
+                            operatorClass
                           )}
                         >
                           {isBankerPair && (
@@ -367,12 +348,14 @@ export default function Home() {
         </div>
       </div>
 
-      <ConfirmResultDialog
-        open={confirmDialogOpen}
-        onConfirm={confirmResult}
-        onCancel={() => setConfirmDialogOpen(false)}
-        result={selectedResult}
-      />
+      {selectedResult && (
+        <ConfirmResultDialog
+          open={confirmDialogOpen}
+          onConfirm={confirmResult}
+          onCancel={() => setConfirmDialogOpen(false)}
+          result={selectedResult}
+        />
+      )}
 
       <ChangeDialog
         open={changeDialogOpen}

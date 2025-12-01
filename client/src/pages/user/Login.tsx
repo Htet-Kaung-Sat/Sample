@@ -32,7 +32,8 @@ const Login = () => {
       localStorage.setItem("token", data.token);
       localStorage.setItem("account", data.account);
       localStorage.setItem("name", data.name);
-      localStorage.setItem("playerID", data._id);
+      localStorage.setItem("balance", data.balance);
+      localStorage.setItem("playerID", data.id);
       navigate("/");
     } catch (error: unknown) {
       if (error instanceof AxiosError) {

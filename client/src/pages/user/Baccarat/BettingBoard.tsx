@@ -1,0 +1,546 @@
+import { cancelBetResult, createBetResult, updateBetResult } from "@/api/user";
+import { getResultsByDesk } from "@/api/user";
+import { Button } from "@/components/ui/button";
+import { Icons } from "@/components/ui/icons";
+import { useGameContext } from "@/contexts/GameContext";
+import { getSocket } from "@/lib/socket";
+import { cn } from "@/lib/utils";
+import { Desk, Result } from "@/types";
+import { Icon } from "@iconify/react";
+import { useEffect, useRef, useState } from "react";
+
+interface GamePlayerProps {
+  desk: Desk;
+}
+
+const coins = [
+  { value: 5, image: "/images/coins/5chip.png" },
+  { value: 10, image: "/images/coins/10chip.png" },
+  { value: 50, image: "/images/coins/50chip.png" },
+  { value: 100, image: "/images/coins/100chip.png" },
+  { value: 500, image: "/images/coins/500chip.png" },
+  { value: 1000, image: "/images/coins/1000chip.png" },
+  { value: 5000, image: "/images/coins/5000chip.png" },
+  { value: 10000, image: "/images/coins/10000chip.png" },
+];
+
+const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
+  const [selectedCoin, setSelectedCoin] = useState<{
+    value: number;
+    image: string;
+  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
+  const [showKeypad, setShowKeypad] = useState(false);
+  const [amount, setAmount] = useState("0");
+  const [results, setResults] = useState<Result[]>([]);
+  const [pendingBets, setPendingBets] = useState<
+    Record<string, { id: number; amount: number; image: string }>
+  >({});
+  const [gameResult, setGameResult] = useState<string>("");
+  const winners = gameResult ? gameResult.split("|") : [];
+  const [changeResult, setChangeResult] = useState(0);
+
+  const [confirmedBets, setConfirmedBets] = useState<
+    Record<string, { id: number; amount: number; image: string }>
+  >({});
+  const {
+    status,
+    betBalance,
+    setBetBalance,
+    player,
+    lastRound,
+    triggerRefresh,
+  } = useGameContext();
+
+  const hasPendingBets = Object.keys(pendingBets).length > 0;
+  const hasConfirmedBets = Object.keys(confirmedBets).length > 0;
+
+  useEffect(() => {
+    const socket = getSocket();
+
+    const resultEvent = `desk:${desk.id}:updateResult`;
+
+    socket.on(resultEvent, (s: string) => {
+      setGameResult(s);
+      setChangeResult((prev) => prev + 1);
+    });
+
+    return () => {
+      socket.off(resultEvent);
+    };
+  }, [desk]);
+
+  useEffect(() => {
+    calculateFinalResult();
+  }, [changeResult]);
+
+  const calculateFinalResult = async () => {
+    if (!gameResult || !lastRound) {
+      return { totalWin: 0, totalLose: 0, net: 0 };
+    }
+
+    const winners = gameResult.split("|");
+    let totalWin = 0;
+    let totalLose = 0;
+
+    for (const betKey of Object.keys(confirmedBets)) {
+      const bet = confirmedBets[betKey];
+      if (!bet || typeof bet.amount !== "number") continue;
+
+      const winResult = results.find((r) => r.key === betKey);
+      const isWinner = winners.includes(betKey);
+
+      const ratio = winResult?.ratio ? winResult.ratio : 1;
+      let amount = 0;
+
+      if (isWinner) {
+        totalWin += bet.amount * ratio;
+        amount = bet.amount * ratio;
+      } else {
+        totalLose += bet.amount;
+        amount = bet.amount;
+      }
+
+      try {
+        await updateBetResult({
+          last_round: lastRound.id,
+          result_id: bet.id,
+          is_win: isWinner,
+          amount,
+        });
+      } catch (error) {
+        console.error("Failed to update bet result:", error);
+      } finally {
+        triggerRefresh();
+      }
+    }
+
+    const net = totalWin - totalLose;
+
+    setPendingBets({});
+    setConfirmedBets({});
+    setBetBalance(0);
+    setAmount("0");
+
+    return { totalWin, totalLose, net };
+  };
+
+  useEffect(() => {
+    if (status !== "betting") {
+      setPendingBets({});
+    }
+  }, [status]);
+
+  useEffect(() => {
+    fetchResults();
+  }, []);
+
+  const fetchResults = async () => {
+    if (!desk.id) return;
+    try {
+      const result = await getResultsByDesk(desk.id);
+      setResults(result.data.results);
+    } catch (err) {
+      console.error("Failed to fetch Baccarat results:", err);
+    }
+  };
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollLeft = () => {
+    scrollRef.current?.scrollBy({
+      left: -150,
+      behavior: "smooth",
+    });
+  };
+
+  const scrollRight = () => {
+    scrollRef.current?.scrollBy({
+      left: 150,
+      behavior: "smooth",
+    });
+  };
+
+  const handleKeyPress = (key: string) => {
+    if (key === "C") return setAmount("0");
+    if (key === "OK") return setShowKeypad(false);
+
+    if ((key === "0" || key === "00" || key === "000") && amount === "0")
+      return;
+
+    if (amount === "0") setAmount(key);
+    else setAmount(amount + key);
+  };
+
+  const handleBetClick = (result_id: number, key: string) => {
+    if (status !== "betting") return setErrorMessage("非下注时间内");
+    if (!selectedCoin) return setErrorMessage("尚未选择筹码");
+
+    const numericAmount = parseInt(amount || "0");
+    const betAmount =
+      numericAmount > 0
+        ? numericAmount * selectedCoin.value
+        : selectedCoin.value;
+
+    const newPending = {
+      ...pendingBets,
+      [key]: {
+        id: result_id,
+        amount: (pendingBets[key]?.amount || 0) + betAmount,
+        image: selectedCoin.image,
+      },
+    };
+
+    const totalPending = Object.values(newPending).reduce(
+      (sum, b) => sum + b.amount,
+      0
+    );
+
+    const balance = player?.balance || 0;
+
+    if (totalPending > balance) {
+      setErrorMessage("余额不足");
+      return;
+    }
+
+    setPendingBets(newPending);
+  };
+
+  const handleCancel = () => {
+    setPendingBets({});
+  };
+
+  const handleConfirm = async () => {
+    if (!hasPendingBets || !lastRound) return;
+    setConfirmMessage("pending");
+
+    try {
+      const ip = await getIpAddress();
+      const promises = Object.keys(pendingBets).map((key) => {
+        const bet = pendingBets[key];
+        return createBetResult({
+          result_id: bet.id,
+          amount: bet.amount,
+          last_round: lastRound.id,
+          ip_address: ip,
+        });
+      });
+
+      await Promise.all(promises);
+      const newConfirmedBets = { ...confirmedBets };
+
+      Object.keys(pendingBets).forEach((key) => {
+        if (newConfirmedBets[key]) {
+          newConfirmedBets[key] = {
+            id: pendingBets[key].id,
+            amount: newConfirmedBets[key].amount + pendingBets[key].amount,
+            image: pendingBets[key].image,
+          };
+        } else {
+          newConfirmedBets[key] = { ...pendingBets[key] };
+        }
+      });
+
+      const totalAmount = Object.values(pendingBets).reduce(
+        (sum, bet) => sum + bet.amount,
+        0
+      );
+
+      if (player) {
+        player.balance = player.balance - totalAmount;
+      }
+
+      const totalConfirmed = Object.values(newConfirmedBets).reduce(
+        (sum, bet) => sum + bet.amount,
+        0
+      );
+
+      setConfirmedBets(newConfirmedBets);
+      setPendingBets({});
+      setAmount("0");
+      setBetBalance(totalConfirmed);
+      setConfirmMessage("success");
+    } catch (err) {
+      console.error("Failed to confirm bets:", err);
+      setErrorMessage("投注失败");
+      setConfirmMessage(null);
+    }
+  };
+
+  const handleRemove = async () => {
+    if (!lastRound) return;
+
+    setConfirmMessage("pending");
+
+    try {
+      if (player) {
+        player.balance = player.balance + betBalance;
+      }
+
+      await cancelBetResult({
+        last_round: lastRound.id,
+      });
+
+      setConfirmedBets({});
+      setBetBalance(0);
+      setAmount("0");
+
+      setConfirmMessage("cancelled");
+    } catch (error) {
+      console.error("Failed to remove bets:", error);
+    }
+  };
+
+  const getIpAddress = async (): Promise<string> => {
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const data = await res.json();
+      return data.ip;
+    } catch (err) {
+      console.error("Failed to get IP:", err);
+      return "0.0.0.0";
+    }
+  };
+
+  useEffect(() => {
+    if (errorMessage) {
+      const timer = setTimeout(() => setErrorMessage(null), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [errorMessage]);
+
+  useEffect(() => {
+    if (confirmMessage) {
+      const timer = setTimeout(() => setConfirmMessage(null), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [confirmMessage]);
+
+  return (
+    <>
+      <div className="flex justify-center gap-3 p-1 w-full">
+        <div className="flex justify-center items-stretch bg-[#0b2c0b]/80 border-2 border-gray-600 rounded-lg overflow-hidden">
+          {results.map((result) => (
+            <div
+              key={result.id + "-" + changeResult}
+              onClick={() => result.id && handleBetClick(result.id, result.key)}
+              className={cn(
+                "relative flex flex-col justify-center items-center w-[120px] h-[100px] border",
+                "border-gray-500 cursor-pointer transition-transform duration-150 hover:scale-105",
+                winners.includes(result.key) && "flash-win"
+              )}
+            >
+              <span className="text-sm text-white">1:{result.ratio}</span>
+              <span
+                className={`text-3xl font-bold ${
+                  result.key === "player" || result.key === "playerPair"
+                    ? "text-blue-400"
+                    : result.key === "banker" || result.key === "bankerPair"
+                      ? "text-red-500"
+                      : result.key === "supertwoSix" ||
+                          result.key === "superthreeSix"
+                        ? "text-white"
+                        : result.key === "tie"
+                          ? "text-green-400"
+                          : "text-white"
+                }`}
+              >
+                {result.name}
+              </span>
+              {(confirmedBets[result.key] || pendingBets[result.key]) && (
+                <div className="absolute top-1 right-1">
+                  <span className="bg-green-700 text-white px-2 rounded-sm">
+                    {(
+                      (confirmedBets[result.key]?.amount || 0) +
+                      (pendingBets[result.key]?.amount || 0)
+                    ).toLocaleString()}
+                  </span>
+
+                  <img
+                    src={
+                      pendingBets[result.key]?.image ||
+                      confirmedBets[result.key]?.image
+                    }
+                    alt="coin"
+                    className="w-10 h-10 rounded-full rotate-swing"
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {confirmMessage && (
+          <div className="absolute w-full p-3 flex items-center justify-center bg-black/60 backdrop-blur-sm z-20">
+            <div className="p-6 text-center animate-fadeIn">
+              <div className="flex justify-center">
+                {confirmMessage !== "pending" && (
+                  <Icons.circleCheck size={40} className="text-yellow-500" />
+                )}
+              </div>
+              <p className="mb-4 text-white text-5xl font-semibold">
+                {confirmMessage === "pending" && "等待中"}
+                {confirmMessage === "cancelled" && "已取消投注"}
+                {confirmMessage === "success" && "成功投注"}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {errorMessage && (
+          <div className="absolute w-full p-3 flex items-center justify-center bg-black/60 backdrop-blur-sm z-20">
+            <div className="p-6 text-center animate-fadeIn">
+              <div className="flex justify-center">
+                <Icons.circleAlert size={40} className="text-yellow-500" />
+              </div>
+              <p className="mb-4 text-white text-5xl font-semibold">
+                {errorMessage}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-center items-center gap-2">
+        {hasConfirmedBets && status === "betting" && (
+          <Button variant="danger" className="w-20" onClick={handleRemove}>
+            撤销
+          </Button>
+        )}
+        {hasPendingBets && status === "betting" && (
+          <>
+            <Button variant="success" className="w-20" onClick={handleConfirm}>
+              <Icon icon="mingcute:check-fill" />
+            </Button>
+
+            <Button variant="secondary" className="w-20" onClick={handleCancel}>
+              <Icon icon="maki:cross" />
+            </Button>
+          </>
+        )}
+      </div>
+
+      <div className="flex items-center justify-center gap-8 absolute right-0">
+        <div
+          className="relative cursor-pointer"
+          onClick={() => setShowKeypad(true)}
+        >
+          <img
+            src="/images/calculator.png"
+            alt="calculator"
+            className="w-18 object-contain"
+          />
+          <span
+            className={cn(
+              "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xl",
+              "text-white font-bold border-2 border-yellow-500 py-1 rounded-md bg-black"
+            )}
+          >
+            {amount}
+          </span>
+        </div>
+        <div className="flex w-130 items-center justify-center bg-black right-0 rounded-sm">
+          <Icons.chevronLeft
+            onClick={scrollLeft}
+            className="text-yellow-500 cursor-pointer hover:text-gray-300 flex-shrink-0"
+            size={28}
+          />
+
+          <div
+            ref={scrollRef}
+            className="flex items-center justify-start gap-3 overflow-x-auto overflow-y-hidden p-2 scrollbar-hide scroll-smooth w-110"
+          >
+            {coins.map((coin) => (
+              <div
+                key={coin.value}
+                onClick={() => setSelectedCoin(coin)}
+                className={`relative w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-full border-2 border-gray-400 transition-transform duration-200 transform-gpu will-change-transform cursor-pointer
+                  ${selectedCoin?.value === coin.value ? "scale-130" : "hover:scale-130"}`}
+              >
+                <img
+                  src={coin.image}
+                  alt={`coin-${coin.value}`}
+                  className={`w-full h-full object-cover rounded-full transition-all duration-200 ${
+                    selectedCoin?.value === coin.value
+                      ? "opacity-100"
+                      : "opacity-70"
+                  }`}
+                />
+              </div>
+            ))}
+          </div>
+
+          <Icons.chevronRight
+            onClick={scrollRight}
+            className="text-yellow-500 cursor-pointer hover:text-gray-300 flex-shrink-0"
+            size={28}
+          />
+        </div>
+
+        {showKeypad && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="relative bg-[#3b2c1a] p-1 rounded-lg shadow-lg text-white w-100">
+              <button
+                onClick={() => setShowKeypad(false)}
+                className="absolute top-[-15px] right-[-15px] text-white bg-[#3b2c1a] border-1 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center"
+              >
+                <Icons.x
+                  className="text-white cursor-pointer hover:text-gray-300"
+                  size={28}
+                />
+              </button>
+
+              <div className="text-2xl font-bold mb-3 text-center bg-black p-5">
+                {amount}
+              </div>
+
+              <div className="grid grid-cols-4 gap-1">
+                <div className="col-span-3 grid grid-cols-3 gap-1">
+                  {[
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "0",
+                    "00",
+                    "000",
+                  ].map((key, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => key && handleKeyPress(key)}
+                      className="py-3 rounded-md text-lg font-semibold bg-[#5a4631]"
+                    >
+                      {key}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 gap-1">
+                  <button
+                    onClick={() => handleKeyPress("C")}
+                    className="py-3 rounded-md text-lg font-semibold bg-[#4b3b28]"
+                  >
+                    C
+                  </button>
+                  <button
+                    onClick={() => handleKeyPress("OK")}
+                    className="py-3 rounded-md text-lg font-semibold bg-green-600"
+                  >
+                    OK
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default BettingBoard;

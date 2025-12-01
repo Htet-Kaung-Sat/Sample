@@ -10,8 +10,10 @@ const { Sequelize } = require("sequelize");
 const db = require("./models/index.js");
 const adminRoute = require("./routes/admin/index.js");
 const operatorRoute = require("./routes/operator/index.js");
+const userRoute = require("./routes/user/index.js");
 const authRoute = require("./routes/auth.routes.js");
 const operatorAuthRoute = require("./routes/operator/auth.routes.js");
+const userAuthRoute = require("./routes/user/auth.routes.js");
 const authMiddleware = require("./middleware/auth.middleware.js");
 const { Server } = require("socket.io");
 
@@ -50,8 +52,10 @@ app.use("/api/auth", authLimiter);
 // Routes
 app.use("/api/auth", authRoute);
 app.use("/api/auth", operatorAuthRoute);
+app.use("/api/auth", userAuthRoute);
 app.use("/api/admin", authMiddleware, adminRoute);
 app.use("/api/operator", authMiddleware, operatorRoute);
+app.use("/api/user", authMiddleware, userRoute);
 
 db.sequelize
   .authenticate()
@@ -73,7 +77,26 @@ const io = new Server(server, {
 io.on("connection", (socket) => {
   console.log(`Socket connected: ${socket.id}`.bgCyan.black);
 
-  socket.on("desk:startTimer", (t) => {
-    io.emit("user:updateTimer", t);
+  socket.onAny((event, payload) => {
+    if (event.startsWith("desk:") && event.endsWith(":startTimer")) {
+      // Extract desk ID from event name
+      const deskId = event.split(":")[1];
+      console.log(`Start timer for desk ${deskId}:`, payload);
+
+      // Emit update only for this desk
+      io.emit(`desk:${deskId}:updateTimer`, payload);
+    }
+
+    if (event.startsWith("desk:") && event.endsWith(":status")) {
+      const deskId = event.split(":")[1];
+      console.log(`Desk ${deskId} status changed:`, payload);
+      io.emit(`desk:${deskId}:updateStatus`, payload);
+    }
+
+    if (event.startsWith("desk:") && event.endsWith(":result")) {
+      const deskId = event.split(":")[1];
+      console.log(`Desk ${deskId} result changed:`, payload);
+      io.emit(`desk:${deskId}:updateResult`, payload);
+    }
   });
 });

@@ -1,0 +1,221 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Icon } from "@iconify/react";
+import { Icons } from "@/components/ui/icons";
+import { Desk } from "@/types";
+import { getGameInfos } from "@/api/user";
+import ResultTable from "./Baccarat/ResultTable";
+import { getSocket } from "@/lib/socket";
+import { getUser } from "@/api/admin/user";
+import { useGameContext } from "@/contexts/GameContext";
+
+interface GamePlayerProps {
+  desk: Desk;
+  onBack: () => void;
+}
+
+const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
+  const [showInfo, setShowInfo] = useState(true);
+  const [sessionCount, setSessionCount] = useState<number>();
+  const [deskTimer, setDeskTimer] = useState(0);
+  const playerID = Number(localStorage.getItem("playerID"));
+  const {
+    status,
+    setStatus,
+    betBalance,
+    player,
+    setPlayer,
+    lastRound,
+    setLastRound,
+    refreshKey,
+  } = useGameContext();
+
+  useEffect(() => {
+    if (!playerID) return;
+    fetchPlayer(playerID);
+  }, [playerID, refreshKey]);
+
+  const fetchPlayer = async (playerID: number) => {
+    try {
+      const data = await getUser(playerID);
+      setPlayer(data);
+    } catch (error) {
+      console.error("Error fetching player", error);
+      toast.error("Something went wrong.");
+    }
+  };
+
+  useEffect(() => {
+    const fetchGameInfos = async () => {
+      if (!desk.desk_no) return;
+      try {
+        const result = await getGameInfos(desk.id);
+        setSessionCount(result.data.sessionCount);
+        setLastRound(result.data.lastRound);
+        setStatus(result.data.lastRound.status);
+      } catch (error) {
+        console.error("Error fetching game info", error);
+        toast.error("Something went wrong.");
+      }
+    };
+    fetchGameInfos();
+  }, [desk, refreshKey]);
+
+  useEffect(() => {
+    const socket = getSocket();
+
+    const timerEvent = `desk:${desk.id}:updateTimer`;
+    const statusEvent = `desk:${desk.id}:updateStatus`;
+
+    socket.on(timerEvent, (t: number) => {
+      setDeskTimer(t);
+    });
+
+    socket.on(statusEvent, (s: string) => {
+      setStatus(s);
+    });
+
+    return () => {
+      socket.off(timerEvent);
+      socket.off(statusEvent);
+    };
+  }, [desk]);
+
+  const statusName = () => {
+    if (status === "betting") return deskTimer;
+    if (status === "dealing") return "开牌";
+    if (status === "finished") return "派彩";
+    if (status === "active") return "派彩";
+  };
+
+  return (
+    <>
+      <div className="fixed top-15 left-100 transform -translate-x-1/2 w-28 h-28 z-50">
+        {status === "betting" ? (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <svg className="w-full h-full -rotate-90">
+              <circle
+                cx="50%"
+                cy="50%"
+                r="48"
+                stroke="rgba(0,0,0,0.8)"
+                strokeWidth="6"
+                fill="rgba(0,0,0,0.6)"
+              />
+              <circle
+                cx="50%"
+                cy="50%"
+                r="48"
+                stroke={`url(#gradientStroke)`}
+                strokeWidth="6"
+                fill="transparent"
+                strokeDasharray="301"
+                strokeDashoffset={301 - (deskTimer / 30) * 301}
+                strokeLinecap="round"
+                style={{ transition: "stroke-dashoffset 1s linear" }}
+              />
+              <defs>
+                <linearGradient id="gradientStroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#FFD700" />
+                  <stop offset="100%" stopColor="#FF0000" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span className="absolute text-white text-3xl font-bold">
+              {deskTimer}
+            </span>
+          </div>
+        ) : (
+          <div className="w-28 h-28 rounded-full bg-black/70 text-white flex items-center justify-center border border-black text-xl font-bold">
+            {statusName()}
+          </div>
+        )}
+      </div>
+      <div className="relative w-full h-full bg-black overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden bg-black">
+          <iframe
+            src="https://cctv.yarchang.net/5efd5130-e4ef-499f-9c88-a153dfc9cf76.html?controls=0&autoplay=1&mute=1"
+            allow="autoplay; encrypted-media"
+            allowFullScreen={false}
+            className="absolute top-1/2 left-1/2 w-[120%] h-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          />
+        </div>
+
+        <div className="absolute top-1 gap-5 right-2 flex items-center justify-between px-4 bg-gradient-to-b from-[#8b5e34]/90 to-[#4a362a]/70 z-10">
+          <div className="flex gap-2">
+            {showInfo ? (
+              <button
+                onClick={() => setShowInfo(false)}
+                className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1"
+              >
+                <Icon icon="mdi:arrow-down-drop-circle" width="28" />
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowInfo(true)}
+                className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1"
+              >
+                <Icon icon="mdi:arrow-up-drop-circle" width="28" />
+              </button>
+            )}
+            <button className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1">
+              <Icon icon="solar:question-circle-bold" width="28" />
+            </button>
+            <button className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1">
+              <Icon icon="bx:expand" width="28" />
+            </button>
+            <button className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1">
+              <Icon icon="lsicon:setting-filled" width="28" />
+            </button>
+            <button
+              onClick={() => onBack()}
+              className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1"
+            >
+              <Icon icon="ion:arrow-redo" width="28" />
+            </button>
+          </div>
+        </div>
+
+        {showInfo && (
+          <div className="absolute top-8 right-2 bg-[#3b2c1a]/95 text-yellow-100 text-sm p-3 rounded-bl-xl w-48 mt-1 shadow-lg border border-yellow-700">
+            <div className="flex">
+              <span>房间：</span>
+              <span className="font-semibold">{desk.name}</span>
+            </div>
+            <div className="flex">
+              <span>场次：</span>
+              <span className="font-semibold">
+                第{sessionCount}-{lastRound?.round_no}局
+              </span>
+            </div>
+            <div className="flex items-center">
+              <span>限红：</span>
+              <span className="font-semibold flex items-center gap-1">
+                <Icons.circleAlert size={14} className="text-yellow-400" />
+                10-5000
+              </span>
+            </div>
+            <div className="flex">
+              <span>余额：</span>
+              <span className="font-semibold">{player?.balance}</span>
+            </div>
+            <div className="flex">
+              <span>已下注：</span>
+              <span className="font-semibold">{betBalance}</span>
+            </div>
+          </div>
+        )}
+
+        {desk.game.type === "BACCARAT" && (
+          <>
+            <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
+              <ResultTable desk={desk} />
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default GamePlayer;

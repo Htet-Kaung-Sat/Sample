@@ -4,6 +4,6 @@ export const playerLogin = async (payload: {
   account: string;
   password: string;
 }) => {
-  const { data } = await API.post("/auth/login", payload);
+  const { data } = await API.post("/auth/user_login", payload);
   return data;
 };

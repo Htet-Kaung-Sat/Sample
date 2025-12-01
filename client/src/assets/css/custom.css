@@ -33,3 +33,49 @@ a[data-slot="tabs-trigger"][aria-selected="false"] {
   display: inline-block;
   animation: marquee 15s linear infinite;
 }
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes rotate-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.rotate-swing {
+  animation: rotate-swing 1.3s ease-in-out infinite;
+}
+
+@keyframes flashWin {
+  0%,
+  100% {
+    background-color: rgba(0, 255, 0, 0);
+    box-shadow: 0 0 0px rgba(0, 255, 0, 0);
+  }
+  50% {
+    background-color: rgba(244, 246, 244, 0.6);
+    box-shadow: 0 0 15px rgba(244, 246, 244, 0.6);
+  }
+}
+
+.flash-win {
+  animation: flashWin 1s ease-in-out 3;
+}

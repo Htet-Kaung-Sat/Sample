@@ -106,6 +106,7 @@ export type User = {
   id: number;
   account: string;
   name: string;
+  balance: number;
   createdAt: string | null;
   updatedAt: string | null;
   code_type?: string;
@@ -133,6 +134,9 @@ export type Result = {
   id?: number;
   key: string;
   name: string;
+  ratio?: number;
+  position?: number;
+  tieCount?: number;
   createdAt?: Date;
   updatedAt?: Date;
 };
