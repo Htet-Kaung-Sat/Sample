@@ -99,36 +99,92 @@ const CodeLookup = () => {
   };
 
   const columns: ColumnDef<CodeLookups>[] = [
-    { accessorKey: "order_number", header: "注单号" },
-    { accessorKey: "account_number", header: "帐号" },
-    { accessorKey: "real_name", header: "真实姓名" },
-    { accessorKey: "desk_name", header: "台号" },
+    {
+      accessorKey: "order_number",
+      header: "注单号",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{data ? data : ""}</span>;
+      },
+    },
+    {
+      accessorKey: "account_number",
+      header: "帐号",
+      cell: ({ getValue }) => {
+        if (getValue() == null) return "";
+        return <span>{String(getValue())}</span>;
+      },
+    },
+    {
+      accessorKey: "real_name",
+      header: "真实姓名",
+      cell: ({ getValue }) => {
+        if (getValue() == null) return "";
+        return <span>{String(getValue())}</span>;
+      },
+    },
+    {
+      accessorKey: "desk_name",
+      header: "台号",
+      cell: ({ getValue }) => {
+        if (getValue() == null) return "";
+        return <span>{String(getValue())}</span>;
+      },
+    },
     { accessorKey: "bureau", header: "靴局" },
     {
       accessorKey: "bet_name",
       header: "类型",
-      cell: ({ getValue }) => (
-        <span className="font-green">{String(getValue())}</span>
-      ),
+      cell: ({ getValue }) => {
+        if (getValue() == null) return "";
+        return <span className="font-green">{String(getValue())}</span>;
+      },
     },
-    { accessorKey: "betting_amount", header: "投注" },
-    { accessorKey: "valid_amount", header: "有效投注" },
-    { accessorKey: "commission", header: "佣金" },
+    {
+      accessorKey: "betting_amount",
+      header: "投注",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{data ? data : 0}</span>;
+      },
+    },
+    {
+      accessorKey: "valid_amount",
+      header: "有效投注",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{data ? data : 0}</span>;
+      },
+    },
+    {
+      accessorKey: "commission",
+      header: "佣金",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{data ? data : 0}</span>;
+      },
+    },
     {
       accessorKey: "win_loss_amount",
       header: "输赢金额",
       cell: ({ getValue }) => {
         const data = getValue() as number;
-        return (
-          <span className={data < 0 ? "font-red" : ""}>{String(data)}</span>
-        );
+        return <span>{data ? data : 0}</span>;
       },
     },
-    { accessorKey: "remaining_amount", header: "馀额" },
+    {
+      accessorKey: "remaining_amount",
+      header: "馀额",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{data ? data : ""}</span>;
+      },
+    },
     {
       accessorKey: "actual_round_results",
       header: "开奖结果",
       cell: ({ getValue }) => {
+        if (getValue() == null) return "";
         const rawString = String(getValue());
         const items = rawString
           .split(/\s*,\s*/)
@@ -154,11 +210,11 @@ const CodeLookup = () => {
     {
       accessorKey: "win_loss_result",
       header: "输赢",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
+      cell: ({ row }) => {
+        const settle_flg = row.original.bet_state;
         return (
-          <span className={data !== 1 ? "font-red" : ""}>
-            {data === 1 ? "赢" : "输"}
+          <span>
+            {!settle_flg ? "" : row.original.win_loss_result ? "赢" : "输"}
           </span>
         );
       },
@@ -187,8 +243,11 @@ const CodeLookup = () => {
     {
       accessorKey: "payment_time",
       header: "派彩时间",
-      cell: ({ getValue }) => {
-        const rawString = String(getValue());
+      cell: ({ row }) => {
+        const payment_time = row.original.payment_time;
+        const betting_time = row.original.betting_time;
+        const rawString =
+          payment_time == null ? String(betting_time) : String(payment_time);
         const parts = rawString.split("T");
         if (parts.length < 2) {
           return <span>{rawString}</span>;

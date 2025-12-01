@@ -38,6 +38,10 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: true
       },
+      actual_win_lose_amount: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
       isWin: {
         type: Sequelize.BOOLEAN,
         allowNull: true
