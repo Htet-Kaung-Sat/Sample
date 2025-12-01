@@ -1,5 +1,5 @@
+import "@/assets/css/AgentTree.css";
 import { useState } from "react";
-import "./AgentTree.css";
 
 // Agent interface
 interface Agent {

@@ -29,6 +29,10 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
+      order_number: {
+        type: Sequelize.STRING,
+        allowNull: false
+      },
       amount: {
         type: Sequelize.INTEGER,
         allowNull: true
@@ -40,6 +44,13 @@ module.exports = {
       isBetted: {
         type: Sequelize.BOOLEAN,
         allowNull: false,
+      },
+      settle_flg: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+      },
+      ip_address: {
+        type: Sequelize.STRING
       },
       createdAt: {
         allowNull: false,

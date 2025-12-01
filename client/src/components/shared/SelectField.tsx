@@ -8,7 +8,7 @@ type Option = {
 
 type SelectFieldProps = {
   id: string;
-  label: string;
+  label?: string;
   value?: string | number;
   options: Option[];
   error?: string;
@@ -20,6 +20,7 @@ type SelectFieldProps = {
   className?: string;
   labelClassName?: string;
   selectClassName?: string;
+  selectWidth?: string;
 };
 
 const SelectField = ({
@@ -36,6 +37,7 @@ const SelectField = ({
   className = "",
   labelClassName = "",
   selectClassName = "",
+  selectWidth = "px-3",
 }: SelectFieldProps) => {
   const finalPlaceholder =
     placeholder && placeholder.trim() !== ""
@@ -48,15 +50,16 @@ const SelectField = ({
 
   return (
     <div className={`${className}`}>
-      <Label htmlFor={id} className={`mb-1 block ${labelClassName}`}>
-        {required && (
-          <span className="bg-red-500 px-1 rounded text-white mr-1">
-            Required
-          </span>
-        )}
-        {label}:
-      </Label>
-
+      {label && (
+        <Label htmlFor={id} className={`mb-1 block ${labelClassName}`}>
+          {required && (
+            <span className="bg-red-500 px-1 rounded text-white mr-1">
+              Required
+            </span>
+          )}
+          {label}:
+        </Label>
+      )}
       <select
         id={id}
         {...(register ?? {})}
@@ -65,7 +68,7 @@ const SelectField = ({
           register?.onChange?.(e);
           onChange?.(e.target.value);
         }}
-        className={`border rounded px-3 py-2 mt-1 text-sm ${
+        className={`border rounded ${selectWidth} py-1 mt-1 text-sm ${
           error ? "border-red-500" : ""
         } ${selectClassName}`}
       >

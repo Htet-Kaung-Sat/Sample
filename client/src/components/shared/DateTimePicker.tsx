@@ -18,7 +18,8 @@ interface DateTimePickerProps {
   timeLabel?: string;
   className?: string;
   value?: Date;
-  onChange?: (date: Date | undefined) => void;
+  onChange?: (date: Date | null) => void;
+  includeTime?: boolean;
 }
 
 export function DatePicker() {
@@ -65,9 +66,45 @@ export function DateTimePicker({
   className = "",
   value,
   onChange,
+  includeTime = true, // <--- SET DEFAULT TO TRUE
 }: DateTimePickerProps) {
   const [open, setOpen] = React.useState(false);
-  const date = value; // controlled from parent
+  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(
+    value
+  );
+
+  React.useEffect(() => {
+    setSelectedDate(value);
+  }, [value]);
+
+  const handleDateSelect = (newDate: Date | undefined) => {
+    if (!newDate) {
+      if (onChange) onChange(null);
+      return;
+    }
+
+    const dateWithPreservedTime = value ? new Date(value) : new Date();
+    dateWithPreservedTime.setFullYear(
+      newDate.getFullYear(),
+      newDate.getMonth(),
+      newDate.getDate()
+    );
+
+    setSelectedDate(dateWithPreservedTime);
+    if (onChange) onChange(dateWithPreservedTime);
+    setOpen(false);
+  };
+
+  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!selectedDate) return;
+
+    const [hours, minutes, seconds] = e.target.value.split(":").map(Number);
+    const newDate = new Date(selectedDate);
+    newDate.setHours(hours, minutes, seconds);
+
+    setSelectedDate(newDate);
+    if (onChange) onChange(newDate);
+  };
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -88,8 +125,8 @@ export function DateTimePicker({
                 id="date-picker"
                 className="w-40 justify-between font-normal"
               >
-                {date
-                  ? format(date, "yyyy年MM月dd日", { locale: zhCN })
+                {selectedDate
+                  ? format(selectedDate, "yyyy年MM月dd日", { locale: zhCN })
                   : "选择日期"}
                 <ChevronDownIcon className="w-4 h-4" />
               </Button>
@@ -101,42 +138,35 @@ export function DateTimePicker({
             >
               <Calendar
                 mode="single"
-                selected={date}
+                selected={selectedDate}
                 locale={zhCN}
                 captionLayout="dropdown"
-                onSelect={(d) => {
-                  if (onChange) onChange(d);
-                  setOpen(false);
-                }}
+                onSelect={handleDateSelect}
               />
             </PopoverContent>
           </Popover>
         </div>
 
-        <div className="flex flex-col gap-1">
-          {timeLabel && (
-            <Label htmlFor="time-picker" className="px-1">
-              {timeLabel}
-            </Label>
-          )}
+        {includeTime && (
+          <div className="flex flex-col gap-1">
+            {timeLabel && (
+              <Label htmlFor="time-picker" className="px-1">
+                {timeLabel}
+              </Label>
+            )}
 
-          <Input
-            type="time"
-            id="time-picker"
-            step="1"
-            value={date ? format(date, "HH:mm:ss") : "00:00:00"}
-            onChange={(e) => {
-              if (!date) return;
-              const [hours, minutes, seconds] = e.target.value
-                .split(":")
-                .map(Number);
-              const newDate = new Date(date);
-              newDate.setHours(hours, minutes, seconds);
-              if (onChange) onChange(newDate);
-            }}
-            className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-          />
-        </div>
+            <Input
+              type="time"
+              id="time-picker"
+              step="1"
+              value={
+                selectedDate ? format(selectedDate, "HH:mm:ss") : "00:00:00"
+              }
+              onChange={handleTimeChange} // Call new handler
+              className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+            />
+          </div>
+        )}
       </div>
     </div>
   );
