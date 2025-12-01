@@ -374,12 +374,13 @@ const getCodeLookUpData  = async (req, res) => {
           SUM(0) AS total_commission
         FROM 
           BetResults br
+          LEFT JOIN Transactions t ON t.bet_result_id = br.id
           LEFT JOIN Bets b ON br.bet_id = b.id
           LEFT JOIN GameRounds gr ON b.round_id = gr.id
           LEFT JOIN GameSessions gs ON gr.session_id = gs.id
           LEFT JOIN Desks d ON gs.desk_id = d.id
           LEFT JOIN Games g ON d.game_id = g.id
-          LEFT JOIN Users u ON b.user_id = u.id 
+          LEFT JOIN Users u ON b.user_id = u.id
         ${whereSQL}`,
         { replacements }
     );
@@ -404,16 +405,18 @@ const getCodeLookUpData  = async (req, res) => {
                   END
               ELSE 0
           END) AS win_loss_amount,
-          0 AS remaining_amount,
+          t.before_amount AS remaining_amount,
           br.isWin AS win_loss_result,
           r_agg.round_results AS actual_round_results,
           br.createdAt AS betting_time,
-          br.createdAt AS payment_time,
-          br.ip_address AS ip_address,
+          t.createdAt AS payment_time,
+          b.ip_address AS ip_address,
           br.settle_flg AS bet_state,
           br.isBetted AS not_cancel
         FROM 
           BetResults br
+          LEFT JOIN 
+            Transactions t ON t.bet_result_id = br.id
           LEFT JOIN 
             Bets b ON br.bet_id = b.id
           LEFT JOIN 

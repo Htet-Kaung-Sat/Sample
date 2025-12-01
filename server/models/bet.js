@@ -27,6 +27,7 @@ module.exports = (sequelize, DataTypes) => {
   Bet.init({
     round_id: DataTypes.INTEGER,
     user_id: DataTypes.INTEGER,
+    ip_address: DataTypes.STRING,
   }, {
     sequelize,
     modelName: 'Bet',

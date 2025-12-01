@@ -30,8 +30,9 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       order_number: {
-        type: Sequelize.STRING,
-        allowNull: false
+        type: Sequelize.STRING(8),
+        allowNull: false,
+        unique: true,  
       },
       amount: {
         type: Sequelize.INTEGER,
@@ -48,9 +49,6 @@ module.exports = {
       settle_flg: {
         type: Sequelize.BOOLEAN,
         allowNull: false,
-      },
-      ip_address: {
-        type: Sequelize.STRING
       },
       createdAt: {
         allowNull: false,
