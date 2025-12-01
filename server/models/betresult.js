@@ -1,7 +1,6 @@
-'use strict';
-const {
-  Model
-} = require('sequelize');
+"use strict";
+const { Model } = require("sequelize");
+
 module.exports = (sequelize, DataTypes) => {
   class BetResult extends Model {
     /**
@@ -11,44 +10,53 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       BetResult.belongsTo(models.Result, {
-        foreignKey: 'result_id',
-        as: 'result'
+        foreignKey: "result_id",
+        as: "result",
       });
       BetResult.belongsTo(models.Bet, {
-        foreignKey: 'bet_id',
-        as: 'bet'
+        foreignKey: "bet_id",
+        as: "bet",
       });
     }
   }
-  BetResult.init({
-    result_id: DataTypes.INTEGER,
-    bet_id: DataTypes.INTEGER,
-    order_number: {
-      type: DataTypes.STRING(8),
-      allowNull: false,
-      unique: true,
+
+  BetResult.init(
+    {
+      result_id: DataTypes.INTEGER,
+      bet_id: DataTypes.INTEGER,
+      order_number: {
+        type: DataTypes.STRING(8),
+        allowNull: false,
+        unique: true,
+      },
+      amount: DataTypes.INTEGER,
+      isWin: DataTypes.BOOLEAN,
+      isBetted: DataTypes.BOOLEAN,
+      settle_flg: DataTypes.BOOLEAN,
     },
-    amount: DataTypes.INTEGER,
-    isWin: DataTypes.BOOLEAN,
-    isBetted: DataTypes.BOOLEAN,
-    settle_flg: DataTypes.BOOLEAN,
-  }, {
-    sequelize,
-    modelName: 'BetResult',
-    hooks: {
-      beforeCreate: async (betResult, options) => {
-        const maxOrderNumberResult = await betResult.constructor.findOne({ // Use betResult.constructor for self-reference
-          attributes: [
-            [sequelize.fn('MAX', sequelize.cast(sequelize.col('order_number'), 'SIGNED')), 'maxOrder']
-          ],
-          raw: true,
-          transaction: options.transaction
+    {
+      sequelize,
+      modelName: "BetResult",
+    }
+  );
+
+  BetResult.beforeValidate(async (betResult, options) => {
+    if (!betResult.order_number) {
+      const last = await BetResult.findOne({
+        order: [["createdAt", "DESC"]],
       });
-      const nextNumericValue = (maxOrderNumberResult.maxOrder || 0) + 1;
-      const paddedOrderNumber = String(nextNumericValue).padStart(8, '0');
-      betResult.order_number = paddedOrderNumber;
-    },
-  }
+
+      let nextNumber = "00000001";
+
+      if (last && last.order_number) {
+        const lastNumber = parseInt(last.order_number, 10);
+        const newNumber = lastNumber + 1;
+        nextNumber = newNumber.toString().padStart(8, "0");
+      }
+
+      betResult.order_number = nextNumber;
+    }
   });
+
   return BetResult;
 };

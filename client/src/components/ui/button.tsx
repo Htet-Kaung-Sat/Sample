@@ -25,6 +25,8 @@ const buttonVariants = cva(
         warning:
           "bg-yellow-500 text-white shadow-xs hover:bg-yellow-600 focus-visible:ring-yellow-300 dark:focus-visible:ring-yellow-700",
         info: "bg-blue-500 text-white shadow-xs hover:bg-blue-600 focus-visible:ring-blue-300 dark:focus-visible:ring-blue-700",
+        danger:
+          "bg-red-500 text-white shadow-xs hover:bg-red-600 focus-visible:ring-red-300 dark:focus-visible:ring-red-700",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

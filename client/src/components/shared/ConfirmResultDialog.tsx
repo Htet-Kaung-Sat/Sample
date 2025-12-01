@@ -8,12 +8,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Result } from "@/types";
+import { formatResultDisplay } from "@/utils/formatResultDisplay";
 
 interface Props {
   open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
-  result: Result | null;
+  result: Result;
 }
 
 export function ConfirmResultDialog({
@@ -22,23 +23,8 @@ export function ConfirmResultDialog({
   onCancel,
   result,
 }: Props) {
-  const firstKey = result?.key?.split("|")[0];
-  const rawDisplayName = result?.name?.split("|")[0];
-  const displayName = rawDisplayName?.includes("6") ? "6" : rawDisplayName;
-
-  const colorClasses =
-    firstKey === "banker" ||
-    firstKey === "supertwoSix" ||
-    firstKey === "superthreeSix"
-      ? "border-red-600 text-red-600"
-      : firstKey === "player"
-        ? "border-blue-600 text-blue-600"
-        : firstKey === "tie"
-          ? "border-green-600 text-green-600"
-          : "border-gray-400 text-gray-400";
-
-  const isBankerPair = result?.key?.includes("bankerPair");
-  const isPlayerPair = result?.key?.includes("playerPair");
+  const { displayName, operatorClass, isBankerPair, isPlayerPair } =
+    formatResultDisplay(result);
 
   return (
     <Dialog open={open} onOpenChange={onCancel}>
@@ -71,7 +57,7 @@ export function ConfirmResultDialog({
             <div
               className={cn(
                 "w-28 h-28 flex justify-center items-center text-6xl border-4 rounded-full font-bold",
-                colorClasses
+                operatorClass
               )}
             >
               {displayName}
