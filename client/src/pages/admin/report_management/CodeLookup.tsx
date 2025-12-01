@@ -6,6 +6,7 @@ import BasePagination from "@/components/shared/BasePagination";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import SelectField from "@/components/shared/SelectField";
+import { useLoading } from "@/contexts/LoadingContext";
 import { CodeLookups, Desk, Game, SummaryResults } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import React, { useEffect, useState } from "react";
@@ -38,6 +39,7 @@ const CodeLookup = () => {
   const [codePage, setCodePage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
+  const { setIsLoading } = useLoading();
 
   useEffect(() => {
     const fetchDeskList = async () => {
@@ -267,8 +269,8 @@ const CodeLookup = () => {
   const handleSearch = async (
     startDate: string,
     endDate: string,
-    commonPage: number,
-    commonPageSize: number
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
   ) => {
     setStartDate(startDate);
     setEndDate(endDate);
@@ -288,11 +290,18 @@ const CodeLookup = () => {
       page: commonPage,
       pageSize: commonPageSize,
     };
-    const result = await getCodeLookUpData(filters);
-    setCodeLookUps(result.data.code_look_up);
-    setSummaryResults(result.data.summary_result);
-    setCodePage(result.data.pagination.page);
-    setTotalItems(result.data.pagination.total);
+    try {
+      setIsLoading(true);
+      const result = await getCodeLookUpData(filters);
+      setCodeLookUps(result.data.code_look_up);
+      setSummaryResults(result.data.summary_result);
+      setCodePage(result.data.pagination.page);
+      setTotalItems(result.data.pagination.total);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
   const handleExport = () => console.log("Image 2 Export");
 

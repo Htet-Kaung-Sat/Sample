@@ -6,7 +6,7 @@ const {
   updateDeskSchema,
 } = require("../../validations/desk.validation.js");
 
-const getDeskSummary = async (req, res) => {
+const getTableTops = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
 
@@ -19,7 +19,7 @@ const getDeskSummary = async (req, res) => {
       replacements.endDate = endDate;
     }
 
-    const [deskSummaries] = await sequelize.query(`
+    const [tableTops] = await sequelize.query(`
       SELECT 
           d.id,
           d.name,
@@ -38,8 +38,7 @@ const getDeskSummary = async (req, res) => {
       GROUP BY d.id
       ORDER BY d.id;
     `, { replacements });
-
-    response(res, 200, true, "Desk Summary fetched successfully", { deskSummaries });
+    response(res, 200, true, "Desk Summary fetched successfully", { tableTops });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Server error" });
@@ -185,6 +184,6 @@ module.exports = {
   getDesks,
   getDesk,
   deleteDesk,
-  getDeskSummary,
+  getTableTops,
   getBootSummary
 };

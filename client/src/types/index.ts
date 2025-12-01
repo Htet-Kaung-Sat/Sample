@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 
 export type ResponseData = {
   desk: Desk;
-  deskSummaries: DeskSummary[];
+  tableTops: tableTops[];
   bootSummaries: BootSummary[];
   desks: Desk[];
   pagination?: {
@@ -73,7 +73,7 @@ export type Desk = {
   updatedAt: Date;
 };
 
-export type DeskSummary = {
+export type tableTops = {
   id: number;
   desk_no: number | string;
   name: string;

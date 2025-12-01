@@ -17,15 +17,15 @@ interface CommonSearchPanelProps {
   onSearch: (
     startDate: string,
     endDate: string,
-    commonPage: number,
-    commonPageSize: number
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
   ) => void;
   onExport?: (startDate: string, endDate: string) => void;
   initialRange?: Exclude<QuickDateRange, null>;
   includeTime?: boolean;
   initFlg: boolean;
-  commonPage: number;
-  commonPageSize: number;
+  commonPage?: number | undefined;
+  commonPageSize?: number | undefined;
 }
 
 const formatForOutput = (date: Date | null, includeTime: boolean): string => {
