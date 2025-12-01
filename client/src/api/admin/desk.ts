@@ -6,12 +6,12 @@ export const getDesks = async (): Promise<Response> => {
   return data;
 };
 
-export const getDeskSummary = async (filters = {}): Promise<Response> => {
+export const getTableTops = async (filters = {}): Promise<Response> => {
   const params = {
     ...filters,
   };
 
-  const { data } = await API.get("/admin/desks/summary", { params });
+  const { data } = await API.get("/admin/desks/get_table_top", { params });
   return data;
 };
 
