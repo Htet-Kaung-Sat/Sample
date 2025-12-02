@@ -12,8 +12,6 @@ const Navbar = () => {
   const userName = localStorage.getItem("userName");
   const handleLogout = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    localStorage.removeItem("token");
-    localStorage.removeItem("userName");
     setSuccessDialogOpen(true);
   };
 
@@ -81,11 +79,17 @@ const Navbar = () => {
         open={successDialogOpen}
         onClose={() => {
           setSuccessDialogOpen(false);
+        }}
+        onConfirm={() => {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userName");
+          setSuccessDialogOpen(false);
           navigate("/admin/login");
         }}
-        status="success"
         title="确认消息"
-        message="登出成功"
+        message="确定要登出吗？"
+        status="question"
+        type="confirm"
       />
     </>
   );
