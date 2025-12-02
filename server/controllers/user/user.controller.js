@@ -104,6 +104,7 @@ const updateBetResult = async (req, res) => {
       });
     }
 
+    bet_result.actual_win_lose_amount = amount;
     bet_result.isWin = is_win;
     bet_result.settle_flg = true;
     await bet_result.save({ transaction: t });
