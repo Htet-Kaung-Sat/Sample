@@ -132,11 +132,11 @@ const getBetResultsByUserId = async (req, res) => {
           COALESCE(SUM(CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END), 0) 
               AS valid_amount,
           COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 1 THEN br.amount
+              WHEN br.isBetted = 1 AND br.isWin = 1 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
               ELSE 0
             END), 0) AS win_total_amount,
             COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 0 THEN br.amount
+              WHEN br.isBetted = 1 AND br.isWin = 0 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
               ELSE 0
             END), 0) AS lose_total_amount
             FROM BetResults br
@@ -186,11 +186,11 @@ const getUserBetResultsbyDate  = async (req, res) => {
           COALESCE(SUM(CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END), 0) 
               AS valid_amount,
           COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 1 THEN br.amount
+              WHEN br.isBetted = 1 AND br.isWin = 1 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
               ELSE 0
             END), 0) AS win_total_amount,
             COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 0 THEN br.amount
+              WHEN br.isBetted = 1 AND br.isWin = 0 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
               ELSE 0
             END), 0) AS lose_total_amount
             FROM BetResults br
@@ -235,12 +235,12 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
                       SELECT id, account, name, creator_account
                       FROM users
                       WHERE account = :creatorAccount OR creator_account = :creatorAccount
-                        AND role_id = 3
+                        AND role_id = 6
                   ),
                   members AS (
                       SELECT m.id AS member_id, m.creator_account AS manager_account
                       FROM users m
-                      WHERE m.role_id != 3
+                      WHERE m.role_id != 6
                         AND (m.creator_account = :creatorAccount OR m.creator_account IN (
                             SELECT account FROM managers WHERE account != :creatorAccount
                         ))
@@ -249,8 +249,8 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
                       mg.account AS manager_account, mg.name AS manager_name, mg.creator_account AS creator_account,
                       COALESCE(SUM(br.amount), 0) AS total_amount,
                       COALESCE(SUM(CASE WHEN br.isBetted = 1 THEN br.amount ELSE 0 END), 0) AS valid_amount,
-                      COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 1 THEN br.amount ELSE 0 END), 0) AS win_total_amount,
-                      COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 0 THEN br.amount ELSE 0 END), 0) AS lose_total_amount
+                      COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 1 AND br.settle_flg = 1 THEN br.actual_win_lose_amount ELSE 0 END), 0) AS win_total_amount,
+                      COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 0 AND br.settle_flg = 1 THEN br.actual_win_lose_amount ELSE 0 END), 0) AS lose_total_amount
                   FROM managers mg
                   LEFT JOIN members mb ON mb.manager_account = mg.account
                   LEFT JOIN bets b ON b.user_id = mb.member_id
@@ -310,11 +310,11 @@ const getMembersBetsbyDate  = async (req, res) => {
           COALESCE(SUM(CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END), 0) 
               AS valid_amount,
           COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 1 THEN br.amount
+              WHEN br.isBetted = 1 AND br.isWin = 1 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
               ELSE 0
             END), 0) AS win_total_amount,
             COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 0 THEN br.amount
+              WHEN br.isBetted = 1 AND br.isWin = 0 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
               ELSE 0
             END), 0) AS lose_total_amount
             FROM BetResults br
