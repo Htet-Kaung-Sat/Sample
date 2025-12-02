@@ -29,7 +29,7 @@ const Login = () => {
       const payload = {
         user_id: Number(data.id),
         site: "admin",
-      }
+      };
       await createLoginInfo(payload);
       setSuccessDialogOpen(true);
     } catch (error: unknown) {
@@ -116,9 +116,10 @@ const Login = () => {
       <ConfirmDialog
         open={errorDialogOpen}
         onClose={() => setErrorDialogOpen(false)}
-        status="error"
+        status="fail"
         title="错误消息"
         message={errorMessage ?? ""}
+        type="ok"
       />
 
       {/* Success Dialog */}
@@ -131,6 +132,8 @@ const Login = () => {
         status="success"
         title="确认消息"
         message="登录成功"
+        type="ok"
+        onConfirm={() => {}}
       />
     </div>
   );
