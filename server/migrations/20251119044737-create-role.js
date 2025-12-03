@@ -14,6 +14,10 @@ module.exports = {
         unique: true,
         type: Sequelize.STRING,
       },
+      chinese_name: {
+        allowNull: false,
+        type: Sequelize.STRING,
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,

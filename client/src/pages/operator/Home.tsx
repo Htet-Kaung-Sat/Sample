@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Desk, GameRound, Result } from "@/types";
 import { formatResultDisplay } from "@/utils/formatResultDisplay";
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const showResults = [
@@ -36,6 +37,14 @@ const showResults = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
+  const desk_id = localStorage.getItem("desk_id");
+  useEffect(() => {
+    if (!desk_id) {
+      navigate("/operator/login");
+    }
+  }, [desk_id, navigate]);
+
   const socket = getSocket();
   const [timer, setTimer] = useState(0);
   const [progressTimer, setProgressTimer] = useState(0);
@@ -51,7 +60,6 @@ export default function Home() {
   const [gameResults, setGameResults] = useState<Result[]>([]);
   const [sessionCount, setSessionCount] = useState<number>();
   const { setIsLoading } = useLoading();
-  const desk_id = localStorage.getItem("desk_id");
   const [status, setStatus] = useState<
     "active" | "betting" | "dealing" | "finished"
   >("active");
