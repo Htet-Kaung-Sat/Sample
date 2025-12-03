@@ -26,10 +26,15 @@ API.interceptors.response.use(
       error.response?.status === 401 &&
       error.response?.data.error === "TOKEN_INVALID"
     ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("userName");
-      const isAdminRoute = window.location.pathname.includes("/admin");
-      window.location.href = isAdminRoute ? "/admin/login" : "/login";
+      localStorage.clear();
+      const path = window.location.pathname;
+      if (path.includes("/admin")) {
+        window.location.href = "/admin/login";
+      } else if (path.includes("/operator")) {
+        window.location.href = "/operator/login";
+      } else {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }

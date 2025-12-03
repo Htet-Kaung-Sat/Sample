@@ -5,37 +5,44 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.bulkInsert("Roles", [
       {
-        name: "Developer",
+        name: "developer",
+        chinese_name: "开发者",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
-        name: "Admin",
+        name: "admin",
+        chinese_name: "管理员",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
-        name: "Manager",
+        name: "manager",
+        chinese_name: "经理",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
-        name: "Staff",
+        name: "staff",
+        chinese_name: "员工",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
-        name: "Player",
+        name: "member",
+        chinese_name: "会员",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
-        name: "Agent",
+        name: "agent",
+        chinese_name: "代理",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
-        name: "SubAccount",
+        name: "sub_account",
+        chinese_name: "子帐号",
         createdAt: new Date(),
         updatedAt: new Date(),
       },

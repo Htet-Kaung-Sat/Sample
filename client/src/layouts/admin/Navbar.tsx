@@ -9,7 +9,7 @@ const Navbar = () => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const { open: isSidebarOpen } = useSidebar();
   const navigate = useNavigate();
-  const userName = localStorage.getItem("userName");
+  const account = localStorage.getItem("account");
   const handleLogout = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setSuccessDialogOpen(true);
@@ -52,7 +52,7 @@ const Navbar = () => {
           <div className="relative group">
             <button className="flex items-center gap-2 text-white hover:text-[#388a95] p-1 rounded-sm bg-[#29666e]">
               <Icons.user size={20} />
-              <span>{userName}</span>
+              <span>{account}</span>
             </button>
 
             <div
@@ -81,8 +81,7 @@ const Navbar = () => {
           setSuccessDialogOpen(false);
         }}
         onConfirm={() => {
-          localStorage.removeItem("token");
-          localStorage.removeItem("userName");
+          localStorage.clear();
           setSuccessDialogOpen(false);
           navigate("/admin/login");
         }}

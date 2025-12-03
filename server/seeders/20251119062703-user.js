@@ -12,32 +12,48 @@ module.exports = {
       {
         account: "dev",
         name: "Developer User",
-        roleName: "Developer",
+        roleName: "developer",
         password: "dev12345",
       },
       {
         account: "admin",
         name: "Admin User",
-        roleName: "Admin",
+        roleName: "admin",
         password: "admin123",
       },
       {
         account: "manager",
         name: "Manager User",
-        roleName: "Manager",
+        roleName: "manager",
         password: "manager123",
       },
       {
         account: "staff",
         name: "Staff User",
-        roleName: "Staff",
+        roleName: "staff",
         password: "staff123",
       },
       {
-        account: "player",
-        name: "Player User",
-        roleName: "Player",
-        password: "player123",
+        account: "agent1",
+        name: "Agent User1",
+        roleName: "agent",
+        password: "agent123",
+        creator_account: "admin",
+      },
+      {
+        account: "agent2",
+        name: "Agent User2",
+        roleName: "agent",
+        password: "agent123",
+        creator_account: "admin",
+      },
+
+      {
+        account: "member",
+        name: "Member User",
+        roleName: "member",
+        password: "member123",
+        creator_account: "agent1",
       },
     ];
 
@@ -59,6 +75,7 @@ module.exports = {
         password: hashedPassword,
         state: "online",
         role_id: role.id,
+        creator_account: u.creator_account || null,
         createdAt: timestamp,
         updatedAt: timestamp,
       });

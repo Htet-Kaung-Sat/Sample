@@ -1,12 +1,14 @@
-import { userLogin } from "@/api/admin/auth";
-import { createLoginInfo } from "@/api/admin/logininfo";
+import { adminLogin } from "@/api/admin/auth";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { TypographyH1 } from "@/components/ui/typographyH1";
+import { getDeviceInfo } from "@/utils/deviceInfo";
+import { getPublicIp } from "@/utils/publicIp";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AxiosError } from "axios";
 
 const Login = () => {
   const [account, setAccount] = useState("");
@@ -22,20 +24,29 @@ const Login = () => {
     e.preventDefault();
     setErrorMessage(null);
 
+    const { equipment, browser } = getDeviceInfo();
+    const ip_address = await getPublicIp();
+
     try {
-      const data = await userLogin({ account, password });
+      const data = await adminLogin({
+        account,
+        password,
+        equipment,
+        browser,
+        ip_address,
+      });
       localStorage.setItem("token", data.token);
+      localStorage.setItem("account", data.account);
       localStorage.setItem("loginUser", JSON.stringify(data));
-      const payload = {
-        user_id: Number(data.id),
-        site: "admin",
-      };
-      await createLoginInfo(payload);
       setSuccessDialogOpen(true);
     } catch (error: unknown) {
-      console.error(error);
-      setErrorMessage("帐号密码错误");
-      setErrorDialogOpen(true);
+      if (error instanceof AxiosError) {
+        setErrorMessage(error.response?.data?.message || "Login failed");
+        setErrorDialogOpen(true);
+      } else {
+        setErrorMessage("帐号密码错误");
+        setErrorDialogOpen(true);
+      }
     }
   };
 

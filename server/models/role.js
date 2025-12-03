@@ -14,6 +14,7 @@ module.exports = (sequelize, DataTypes) => {
   Role.init(
     {
       name: DataTypes.STRING,
+      chinese_name: DataTypes.STRING,
     },
     {
       sequelize,

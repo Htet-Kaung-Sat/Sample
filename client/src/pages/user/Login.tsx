@@ -1,3 +1,5 @@
+import { getDeviceInfo } from "@/utils/deviceInfo";
+import { getPublicIp } from "@/utils/publicIp";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { playerLogin } from "@/api/user/playerAuth";
@@ -24,15 +26,22 @@ const Login = () => {
       setErrorMessage("请勾选《我同意》");
       return;
     }
-
     setErrorMessage(null);
 
+    const { equipment, browser } = getDeviceInfo();
+    const ip_address = await getPublicIp();
+
     try {
-      const data = await playerLogin({ account, password });
+      const data = await playerLogin({
+        account,
+        password,
+        equipment,
+        browser,
+        ip_address,
+      });
       localStorage.setItem("token", data.token);
       localStorage.setItem("account", data.account);
       localStorage.setItem("name", data.name);
-      localStorage.setItem("balance", data.balance);
       localStorage.setItem("playerID", data.id);
       navigate("/");
     } catch (error: unknown) {

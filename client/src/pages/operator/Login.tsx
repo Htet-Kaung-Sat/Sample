@@ -1,9 +1,11 @@
-import { deskLogin } from "@/api/operator/deskAuth";
+import { operatorLogin } from "@/api/operator/operatorAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { TypographyH3 } from "@/components/ui/typographyH3";
+import { getDeviceInfo } from "@/utils/deviceInfo";
+import { getPublicIp } from "@/utils/publicIp";
 import { AxiosError } from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -20,8 +22,18 @@ const Login = () => {
     e.preventDefault();
     setErrorMessage(null);
 
+    const { equipment, browser } = getDeviceInfo();
+    const ip_address = await getPublicIp();
+
     try {
-      const data = await deskLogin({ account, password, desk_no: deskNo });
+      const data = await operatorLogin({
+        account,
+        password,
+        equipment,
+        browser,
+        ip_address,
+        desk_no: deskNo,
+      });
       localStorage.setItem("token", data.token);
       localStorage.setItem("name", data.name);
       localStorage.setItem("desk_id", data.desk_id);

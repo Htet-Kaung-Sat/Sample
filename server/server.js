@@ -9,10 +9,10 @@ const colors = require("colors");
 const { Sequelize } = require("sequelize");
 const db = require("./models/index.js");
 const adminRoute = require("./routes/admin/index.js");
+const adminAuthRoute = require("./routes/admin/auth.routes.js");
 const operatorRoute = require("./routes/operator/index.js");
-const userRoute = require("./routes/user/index.js");
-const authRoute = require("./routes/auth.routes.js");
 const operatorAuthRoute = require("./routes/operator/auth.routes.js");
+const userRoute = require("./routes/user/index.js");
 const userAuthRoute = require("./routes/user/auth.routes.js");
 const authMiddleware = require("./middleware/auth.middleware.js");
 const { Server } = require("socket.io");
@@ -50,7 +50,7 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter);
 
 // Routes
-app.use("/api/auth", authRoute);
+app.use("/api/auth", adminAuthRoute);
 app.use("/api/auth", operatorAuthRoute);
 app.use("/api/auth", userAuthRoute);
 app.use("/api/admin", authMiddleware, adminRoute);
