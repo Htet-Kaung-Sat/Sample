@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { TypographyH1 } from "@/components/ui/typographyH1";
 import { getDeviceInfo } from "@/utils/deviceInfo";
 import { getPublicIp } from "@/utils/publicIp";
+import { AxiosError } from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AxiosError } from "axios";
 
 const Login = () => {
   const [account, setAccount] = useState("");
@@ -127,10 +127,9 @@ const Login = () => {
       <ConfirmDialog
         open={errorDialogOpen}
         onClose={() => setErrorDialogOpen(false)}
-        status="fail"
         title="错误消息"
-        message={errorMessage ?? ""}
-        type="ok"
+        message={errorMessage ?? "发生错误，请稍后再试"}
+        status="fail"
       />
 
       {/* Success Dialog */}
@@ -140,11 +139,9 @@ const Login = () => {
           setSuccessDialogOpen(false);
           navigate("/admin");
         }}
-        status="success"
         title="确认消息"
         message="登录成功"
-        type="ok"
-        onConfirm={() => {}}
+        status="success"
       />
     </div>
   );

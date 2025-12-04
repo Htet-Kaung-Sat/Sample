@@ -183,12 +183,12 @@ export default function Home() {
             {status === "active"
               ? 4
               : status === "betting"
-                ? 0
-                : status === "dealing"
-                  ? 1
-                  : status === "finished"
-                    ? 4
-                    : "-"}
+              ? 0
+              : status === "dealing"
+              ? 1
+              : status === "finished"
+              ? 4
+              : "-"}
           </span>
         </div>
         <div className="flex gap-10">

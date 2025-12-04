@@ -5,20 +5,17 @@ import { useState } from "react";
 
 const BasicInformation = () => {
   const [openDialog, setOpenDialog] = useState(false);
-  const [status, setStatus] = useState("");
   const [title, setTitle] = useState("");
   const [dialogMessage, setDialogMessage] = useState("");
 
   const handleConfirmUnlock = () => {
-    setDialogMessage("是否解锁下级所有用户与代理");
-    setTitle("解锁");
-    setStatus("question");
+    setDialogMessage("是否锁定下级所有用户与代理");
+    setTitle("锁定");
     setOpenDialog(true);
   };
   const handleConfirmLock = () => {
-    setDialogMessage("是否锁定下级所有用户与代理");
-    setTitle("锁定");
-    setStatus("question");
+    setDialogMessage("是否解锁下级所有用户与代理");
+    setTitle("解锁");
     setOpenDialog(true);
   };
 
@@ -36,7 +33,7 @@ const BasicInformation = () => {
         <Button
           variant="info"
           className="bg-blue-400 sm:px-4 sm:py-2"
-          onClick={handleConfirmUnlock}
+          onClick={handleConfirmLock}
         >
           解锁
         </Button>
@@ -104,9 +101,9 @@ const BasicInformation = () => {
           console.log("Confirmed unlock action");
           setOpenDialog(false);
         }}
+        status="confirm"
         title={title}
         message={dialogMessage}
-        status={status}
       />
     </div>
   );

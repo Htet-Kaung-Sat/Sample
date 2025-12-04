@@ -18,6 +18,7 @@ export type ResponseData = {
   sessionCount: number;
   lastRound: GameRound;
   results: Result[];
+  member: Member[];
   dailyReports: DailyReport[];
   memberAgentResults: AgentMemberResult[];
   agentSubAngentResults: AgentSubAngentResults[];
@@ -186,6 +187,15 @@ export type Agent = {
   remain_amount: number;
   total_balance: number;
   ratio: string;
+  status: string;
+};
+export type Member = {
+  id: number;
+  name: string;
+  account: string;
+  balance: number;
+  state: string;
+  code_type: string | null;
   status: string;
 };
 
