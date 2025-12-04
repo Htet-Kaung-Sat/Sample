@@ -79,6 +79,20 @@ const SummaryReport = () => {
     }
   };
 
+  const handleSearchWithAccount = async (acc: string) => {
+    const filters = {
+      startDate,
+      endDate,
+      customerAccount: acc,
+      page: 1,
+      pageSize,
+    };
+
+    await fetchUserBetResultsbyDate(filters);
+    await fetchAgentsAndSubAgentbyDate(filters);
+    await fetchMembersBetsbyDate(filters);
+  };
+
   const handleSearch = async (
     startDate: string,
     endDate: string,
@@ -177,13 +191,17 @@ const SummaryReport = () => {
       header: "下级查看",
       cell: ({ row }) => {
         const account = row.original.manager_account;
+        const inputAccount = (customerAccount || "").trim();
+        if (inputAccount !== "" && account === inputAccount) {
+          return null;
+        }
         return (
           <Button
             variant="success"
             size="sm"
             onClick={() => {
               setCustomerAccount(account);
-              handleSearch(startDate, endDate, 1, pageSize);
+              handleSearchWithAccount(account);
             }}
           >
             下级代理
@@ -231,7 +249,9 @@ const SummaryReport = () => {
             <input
               className="filter-input"
               value={customerAccount}
-              onChange={(e) => setCustomerAccount(e.target.value)}
+              onChange={(e) => {
+                setCustomerAccount(e.target.value);
+              }}
             />
           </div>
         </CommonSearchPanel>
