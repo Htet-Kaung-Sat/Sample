@@ -30,7 +30,7 @@ const SelectField = ({
   options,
   error,
   required = true,
-  placeholder = "",
+  placeholder = undefined,
   autoSelectFirst = false,
   register,
   onChange,
@@ -39,14 +39,11 @@ const SelectField = ({
   selectClassName = "",
   selectWidth = "px-3",
 }: SelectFieldProps) => {
-  const finalPlaceholder =
-    placeholder && placeholder.trim() !== ""
-      ? placeholder
-      : `-- Select ${label} --`;
-  const safeValue =
+  const autoValue =
     autoSelectFirst && !value && options.length > 0
       ? options[0].value
       : value ?? "";
+  const effectiveValue = register ? undefined : autoValue;
 
   return (
     <div className={`${className}`}>
@@ -63,7 +60,7 @@ const SelectField = ({
       <select
         id={id}
         {...(register ?? {})}
-        value={register ? undefined : safeValue}
+        {...(register ? {} : { value: effectiveValue })}
         onChange={(e) => {
           register?.onChange?.(e);
           onChange?.(e.target.value);
@@ -72,7 +69,7 @@ const SelectField = ({
           error ? "border-red-500" : ""
         } ${selectClassName}`}
       >
-        <option value="">{finalPlaceholder}</option>
+        {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}

@@ -27,7 +27,7 @@ const Index = () => {
   const fetchDesks = async () => {
     try {
       setIsLoading(true);
-      const result = await getDesks();
+      const result = await getDesks({ include: "game" });
       setDesks(result.data.desks);
     } catch (error) {
       console.error("Error fetching desks", error);

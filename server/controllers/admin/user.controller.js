@@ -6,46 +6,86 @@ const {
   updateUserSchema,
 } = require("../../validations/user.validation.js");
 
-const createUser = async (req, res) => {
-  try {
-    const { error, value } = createUserSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-
-    // Check if account already exists
-    const exists = await User.findOne({ where: { account: value.account } });
-    if (exists) return response(res, 400, false, "Account already exists");
-
-    const user = await User.create(value);
-    response(res, 201, true, "User created successfully", { user });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
-
 const getUsers = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 25;
-    const offset = (page - 1) * limit;
-
-    const users = await User.findAndCountAll({
-      limit,
-      offset,
-      order: [["id", "DESC"]],
-      include: [{ model: Role, as: "role" }],
-    });
-
-    response(res, 200, true, "Users fetched successfully", {
-      users: users.rows,
-      pagination: {
-        total: users.count,
-        page,
-        limit,
-        totalPages: Math.ceil(users.count / limit),
-      },
-    });
+    const page = req.query.page ? parseInt(req.query.page, 10) : null;
+    const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
+    const usePagination = Number.isInteger(page) && Number.isInteger(limit);
+    const rawOrder = req.query.order;
+    const allowedSortFields = ["id", "role_id", "account", "creator_account", "name", "nick_name","password", "state",
+      "status", "baccarat_flg", "dragon_tiger_flg", "niu_niu_flg","balance", "code_type", "upper_lower_type","share",
+      "createdAt", "updatedAt"];
+    const allowedDirections = ["ASC", "DESC"];
+    let order;
+    if (rawOrder && typeof rawOrder === "string") {
+      const parts = rawOrder.split(",")
+        .map(p => p.trim())
+        .filter(Boolean);
+      const parsed = [];
+      for (const part of parts) {
+        const [col, dirRaw] = part.split(":").map(s => s && s.trim());
+        if (!col) continue;
+        const dir = dirRaw ? dirRaw.toUpperCase() : "ASC";
+        if (!allowedSortFields.includes(col)) continue;
+        if (!allowedDirections.includes(dir)) continue;
+        parsed.push([col, dir]);
+      }
+      if (parsed.length) order = parsed;
+    }
+    const includeMap = {
+      role: { model: Role, as: "role" },
+    };
+    const rawInclude = req.query.include;
+    let include;
+    if (rawInclude && typeof rawInclude === "string") {
+      const keys = rawInclude.split(",").map(k => k.trim()).filter(Boolean);
+      const inc = [];
+      for (const k of keys) {
+        if (includeMap[k]) inc.push(includeMap[k]);
+      }
+      if (inc.length) include = inc;
+    }
+    const whereClause = {};
+    if (req.query.creator_account) {
+      whereClause.creator_account = req.query.creator_account;
+    }
+    const options = {};
+    if (Object.keys(whereClause).length) options.where = whereClause;
+    if (usePagination) {
+      options.limit = limit;
+      options.offset = (page - 1) * limit;
+    }
+    if (order) options.order = order;
+    if (include) options.include = include;
+    if (usePagination && include) options.distinct = true;
+    if (req.query.role_name) {
+      options.include = options.include || [];
+      options.include.push({
+        model: Role,
+        as: "role",
+        where: { name: req.query.role_name }
+      });
+      options.distinct = true;
+    }
+    if (usePagination) {
+      const users = await User.findAndCountAll(options);
+      return response(res, 200, true, "Users fetched successfully", {
+        users: users.rows,
+        pagination: {
+          total: users.count,
+          page,
+          limit,
+          totalPages: Math.ceil(users.count / limit),
+        },
+      });
+    } else {
+      const users = await User.findAll(options);
+      return response(res, 200, true, "Users fetched successfully", {
+        users
+      });
+    }
   } catch (error) {
-    response(res, 500, false, "Server error", { error: error.message });
+    return response(res, 500, false, "Server error", { error: error.message });
   }
 };
 
@@ -60,6 +100,22 @@ const getUser = async (req, res) => {
     response(res, 200, true, "User fetched successfully", { user });
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
+  }
+};
+
+const createUser = async (req, res) => {
+  try {
+    const { error, value } = createUserSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+
+    // Check if account already exists
+    const exists = await User.findOne({ where: { account: value.account } });
+    if (exists) return response(res, 400, false, "Account already exists");
+
+    const user = await User.create(value);
+    response(res, 201, true, "User created successfully", { user });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
   }
 };
 
@@ -160,9 +216,9 @@ const getMembers = async (req, res) => {
 
 
 module.exports = {
-  createUser,
   getUsers,
   getUser,
+  createUser,
   updateUser,
   deleteUser,
   getAgents,

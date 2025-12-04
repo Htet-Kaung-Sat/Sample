@@ -1,176 +1,349 @@
-//NewUser
+import { getRoles } from "@/api/admin/role";
+import { createUser } from "@/api/admin/user";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icons } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
-import {
-  RadioGroup,
-  RadioGroupItem,
-  RadioItemWithLabel,
-} from "@/components/ui/radio-group";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useLoading } from "@/contexts/LoadingContext";
+import { Role, User } from "@/types";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 type FormValues = {
-  role_id: number;
-};
-interface User {
-  id: number;
+  creator_account: string;
   account: string;
-  password?: string;
-}
+  name: string;
+  password: string;
+  password_confirmation: string;
+  role_id: string;
+  baccarat: boolean;
+  dragon_tiger: boolean;
+  niuniu: boolean;
+  code_washing: "0" | "1";
+  wash_code_value: number;
+  share?: number;
+};
+
 const NewUser = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
-  const [adminAccount, setAdminAccount] = useState(loginUser?.account || "");
-  const [value, setValue] = useState("");
+  const { isLoading, setIsLoading } = useLoading();
+  const [roles, setRoles] = useState<Role[]>([]);
 
-  const { register, watch } = useForm<FormValues>();
+  const [creatorAccount, setCreatorAccount] = useState(
+    loginUser?.account || ""
+  );
+  const [updownSubtype, setUpdownSubtype] = useState<string>("1");
+
+  useEffect(() => {
+    fetchRoles();
+  }, []);
+
+  const fetchRoles = async () => {
+    try {
+      const result = await getRoles({
+        roleNames: "agent, member",
+      });
+      setRoles(result.data.roles || []);
+    } catch (error) {
+      toast.error("Something went wrong.");
+      console.error("Failed to fetch roles", error);
+    }
+  };
+
+  const { register, handleSubmit, getValues, setValue, control } =
+    useForm<FormValues>({
+      defaultValues: {
+        creator_account: loginUser?.account,
+        account: "",
+        name: "",
+        password: "",
+        password_confirmation: "",
+        role_id: "",
+        baccarat: false,
+        dragon_tiger: false,
+        niuniu: false,
+        code_washing: "0",
+        wash_code_value: 0.9,
+        share: 10,
+      },
+    });
+
+  useEffect(() => {
+    if (roles.length > 0) {
+      const firstRoleId = String(roles[0].id);
+
+      if (getValues("role_id") === "") {
+        setValue("role_id", firstRoleId, { shouldValidate: true });
+      }
+    }
+  }, [roles, getValues, setValue]);
+
+  const handleRadioChange = (value: string) => {
+    setUpdownSubtype(value);
+  };
+
+  const onSubmit = async (data: FormValues) => {
+    setIsLoading(true);
+    try {
+      const finalData: User = {
+        account: data.account,
+        name: data.name,
+        password: data.password,
+        role_id: Number(data.role_id),
+        creator_account: data.creator_account,
+      };
+      if (updownSubtype === "1") {
+        const processedShare = data.share
+          ? Number(data.share) / 100
+          : undefined;
+        if (processedShare) {
+          finalData.share = processedShare;
+        }
+      }
+      const result = await createUser(finalData);
+      console.log(result);
+    } catch (error) {
+      console.error("Submission failed:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div>
-      <form className="flex flex-col gap-6">
-        <div className="flex flex-col lg:flex-row gap-6">
-          <div className="flex-1 flex flex-col gap-4">
-            <InputField
-              id="admin_account"
-              label="上级代理"
-              defaultValue={adminAccount || ""}
-              disabled={true}
-              required={false}
-              type="text"
-            />
-            <InputField
-              id="account"
-              label="帐号"
-              type="text"
-              required={false}
-              placeholder="至少4码"
-            />
-            <InputField
-              id="real_name"
-              label="真实姓名"
-              type="text"
-              required={false}
-            />
-            <InputField
-              id="password"
-              label="密码"
-              type="password"
-              required={false}
-              placeholder="至少6码"
-            />
-            <InputField
-              id="password_confirmation"
-              label="密码确认"
-              type="password"
-              required={false}
-            />
-            <SelectField
-              id="role_id"
-              label="身分"
-              value={watch("role_id")}
-              options={[
-                { value: 6, label: "代理" },
-                { value: 5, label: "会员" },
-              ]}
-              required={false}
-              register={register("role_id")}
-            />
-          </div>
-          <div className="flex-1 flex flex-col gap-6">
-            <div>
-              <h3 className="font-medium mb-2">投注区间</h3>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                  <Checkbox id="baccarat" />
-                  <Label htmlFor="baccarat">百家乐 10-5000</Label>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Checkbox id="dragon_tiger" />
-                  <Label htmlFor="dragon-tiger">龙虎 10-5000</Label>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Checkbox id="niuniu" />
-                  <Label htmlFor="niuniu">牛牛 10-5000</Label>
+      <fieldset disabled={isLoading}>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+          <div className="flex flex-col lg:flex-row gap-6">
+            <div className="flex-1 flex flex-col gap-4">
+              <InputField
+                id="creator_account"
+                label="上级代理"
+                defaultValue={creatorAccount || ""}
+                disabled={true}
+                required={false}
+                type="text"
+                registerProps={register("creator_account")}
+              />
+              <InputField
+                id="account"
+                label="帐号"
+                type="text"
+                required={false}
+                placeholder="至少4码"
+                registerProps={register("account")}
+              />
+              <InputField
+                id="name"
+                label="真实姓名"
+                type="text"
+                required={false}
+                registerProps={register("name")}
+              />
+              <InputField
+                id="password"
+                label="密码"
+                type="password"
+                required={false}
+                placeholder="至少6码"
+                registerProps={register("password")}
+              />
+              <InputField
+                id="password_confirmation"
+                label="密码确认"
+                type="password"
+                required={false}
+                registerProps={register("password_confirmation")}
+              />
+              <SelectField
+                id="role_id"
+                label="身分"
+                options={roles.map((d) => ({
+                  value: String(d.id),
+                  label: d.chinese_name ?? "",
+                }))}
+                required={false}
+                selectWidth="w-full"
+                className="mb-2"
+                register={register("role_id")}
+              />
+            </div>
+            <div className="flex-1 flex flex-col gap-6">
+              <div className="mb-4">
+                <h3 className="font-medium mb-4">投注区间</h3>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <Controller
+                      name="baccarat"
+                      control={control}
+                      render={({ field }) => (
+                        <Checkbox
+                          id="baccarat"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
+                      )}
+                    />
+                    <Label htmlFor="baccarat">百家乐 10-5000</Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Controller
+                      name="dragon_tiger"
+                      control={control}
+                      render={({ field }) => (
+                        <Checkbox
+                          id="dragon_tiger"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
+                      )}
+                    />
+                    <Label htmlFor="dragon-tiger">龙虎 10-5000</Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Controller
+                      name="niuniu"
+                      control={control}
+                      render={({ field }) => (
+                        <Checkbox
+                          id="niuniu"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
+                      )}
+                    />
+                    <Label htmlFor="niuniu">牛牛 10-5000</Label>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div>
-              <Label className="block mb-1">洗码设置</Label>
-              <RadioGroup defaultValue="comfortable" orientation="horizontal">
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="default" id="r1" />
-                  <Label htmlFor="r1">Default</Label>
-                </div>
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="comfortable" id="r2" />
-                  <Label htmlFor="r2">Comfortable</Label>
-                </div>
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="compact" id="r3" />
-                  <Label htmlFor="r3">Compact</Label>
-                </div>
-              </RadioGroup>
-              <RadioGroup
-                value={value}
-                onValueChange={setValue}
-                orientation="horizontal"
+              <div>
+                <Label className="block mb-5">洗码设置</Label>
+                {/* <RadioGroup
+                  defaultValue="0"
+                  orientation="horizontal"
+                  id="code_washing"
+                >
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem
+                      value="0"
+                      id="unilateral"
+                      {...register("code_washing")}
+                    />
+                    <Label htmlFor="unilateral">单边洗码</Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem
+                      value="1"
+                      id="bilateral"
+                      {...register("code_washing")}
+                    />
+                    <Label htmlFor="bilateral">双边洗码</Label>
+                  </div>
+                </RadioGroup> */}
+                <Controller
+                  name="code_washing"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup
+                      {...field}
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      orientation="horizontal"
+                      id="code_washing"
+                    >
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="0" id="unilateral" />
+                        <Label htmlFor="unilateral">单边洗码</Label>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="1" id="bilateral" />
+                        <Label htmlFor="bilateral">双边洗码</Label>
+                      </div>
+                    </RadioGroup>
+                  )}
+                />
+              </div>
+              <div
+                className="flex items-center w-full gap-2"
+                style={{ marginTop: "2px" }}
               >
-                <RadioItemWithLabel
-                  value="a"
-                  label="Option A"
-                  labelPosition="right"
-                />
-                <RadioItemWithLabel
-                  value="b"
-                  label="Option B"
-                  labelPosition="right"
-                />
-                <RadioItemWithLabel
-                  value="c"
-                  label="Option C"
-                  labelPosition="right"
-                />
-              </RadioGroup>
-            </div>
-            {/* <div>
-              <Label className="block mb-1">洗码设置</Label>
-              <div className="flex gap-6">
-                <Radio name="wash_code" value="single" label="单边洗码" />
-                <Radio name="wash_code" value="double" label="双边洗码" />
+                <div className="flex-1">
+                  <InputField
+                    id="wash_code_value"
+                    label="洗码值"
+                    type="text"
+                    defaultValue="0.9"
+                    required={false}
+                    registerProps={register("wash_code_value")}
+                  />
+                </div>
+                <span className="text-sm text-gray-500 whitespace-nowrap pt-6">
+                  上级洗码值:0.9%
+                </span>
               </div>
-            </div>
-            <div>
-              <InputField id="wash_value" label="洗码值" type="text" required />
-              <span className="text-sm text-gray-500">上级洗码值:0.9%</span>
-            </div>
-            <div>
-              <Label className="block mb-1">上下分类型</Label>
-              <div className="flex gap-6">
-                <Radio name="deposit_type" value="actual" label="按实上分" />
-                <Radio name="deposit_type" value="ratio" label="比例上分" />
+              <div className="mt-n2">
+                <Label className="block mb-3">上下分类型</Label>
+                <RadioGroup
+                  defaultValue="1"
+                  orientation="horizontal"
+                  id="updown_subtype"
+                  value={updownSubtype}
+                  onValueChange={handleRadioChange}
+                >
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem value="0" id="realpoint" />
+                    <Label htmlFor="realpoint">按实上分</Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem value="1" id="proportional" />
+                    <Label htmlFor="proportional">比例上分</Label>
+                  </div>
+                </RadioGroup>
               </div>
-            </div> */}
-            <div>
-              <InputField id="share" label="占成" type="text" required />
-              <span className="text-sm text-gray-500">上级占成:10%</span>
+              {updownSubtype === "1" && (
+                <div className="flex items-center w-full gap-2">
+                  <div className="flex-1">
+                    <InputField
+                      id="share"
+                      label="占成"
+                      type="text"
+                      defaultValue="10"
+                      required={false}
+                      registerProps={register("share")}
+                    />
+                  </div>
+                  <span className="text-sm text-gray-500 whitespace-nowrap pt-6">
+                    上级占成:10%
+                  </span>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-        <div className="mt-4 flex justify-start gap-2">
-          <Button variant="secondary" type="button">
-            <Icons.undo2 />
-            Cancel
-          </Button>
-          <Button variant="info" type="submit">
-            <Icons.save />
-            Save
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2">
+            <Button variant="info" type="submit" disabled={isLoading}>
+              {isLoading ? (
+                <Icons.loader2 className="animate-spin" />
+              ) : (
+                <Icons.save />
+              )}
+              确认送出
+            </Button>
+          </div>
+        </form>
+      </fieldset>
     </div>
   );
 };

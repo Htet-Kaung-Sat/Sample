@@ -1,4 +1,4 @@
-import { CodeLookupData, Response } from "@/types";
+import { Response } from "@/types";
 import API from "../axios";
 
 export const getBetResultsByUserId = async (
@@ -57,9 +57,7 @@ export const getMembersBetsbyDate = async (filters = {}): Promise<Response> => {
   return data;
 };
 
-export const getCodeLookUpData = async (
-  filters = {}
-): Promise<CodeLookupData> => {
+export const getCodeLookUpData = async (filters = {}): Promise<Response> => {
   const params = {
     ...filters,
   };

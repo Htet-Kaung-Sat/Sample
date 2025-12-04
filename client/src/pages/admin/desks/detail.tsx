@@ -18,7 +18,7 @@ const Detail = () => {
     if (!id) return;
     try {
       setIsLoading(true);
-      const data = await getDesk(Number(id));
+      const data = await getDesk(Number(id), { include: "game" });
       setDesk(data);
     } catch (error) {
       console.error("Error fetching desk", error);
@@ -48,7 +48,7 @@ const Detail = () => {
           <div className="grid grid-cols-5">
             <span className="text-left col-span-2">Game Type</span>
             <span className="text-center">:</span>
-            <span className="text-left col-span-2">{desk.game.name}</span>
+            <span className="text-left col-span-2">{desk.game?.name}</span>
           </div>
           <div className="grid grid-cols-5">
             <span className="text-left col-span-2">Baccarat Type</span>

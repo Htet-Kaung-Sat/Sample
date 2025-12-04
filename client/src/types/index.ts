@@ -1,10 +1,181 @@
-import dayjs from "dayjs";
+// betresults table
+export type BetResult = {
+  id: number;
+  result_id: number;
+  bet_id: number;
+  order_number: string;
+  amount: number;
+  actual_win_lose_amount: number;
+  win_lose_flg: boolean;
+  cancel_flg: boolean;
+  settle_flg: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// bets table
+export type Bet = {
+  id: number;
+  round_id: number;
+  user_id: number;
+  ip_address: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// desks table
+export type Desk = {
+  id: number;
+  game_id: number;
+  name: string;
+  game?: Game;
+  baccarat_type: string;
+  desk_no: number;
+  position: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// gamerounds table
+export type GameRound = {
+  id: number;
+  session_id: number;
+  round_no: number;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// games table
+export type Game = {
+  id: number;
+  name: string;
+  type: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// gamesessions table
+export type GameSession = {
+  id: number;
+  desk_id: number;
+  user_id: number;
+  session_no: number;
+  status: string;
+  start_time: Date;
+  end_time: Date;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// logininfos table
+export type LoginInfo = {
+  id: number;
+  user_id: number;
+  state: number;
+  equipment: string;
+  browser: string;
+  ip_address: string;
+  site: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// results table
+export type Result = {
+  id: number;
+  game_id: number;
+  baccarat_type: string;
+  position: number;
+  key: string;
+  name: string;
+  ratio: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// roles table
+export type Role = {
+  id: number;
+  name: string;
+  chinese_name: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// roundresults table
+export type RoundResult = {
+  id: number;
+  round_id: number;
+  result_id: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// transactions table
+export type Transaction = {
+  id: number;
+  bet_result_id: number;
+  transaction_type: string;
+  before_amount: number;
+  after_amount: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// users table
+export type User = {
+  id: number;
+  role_id: number;
+  account: string;
+  creator_account: string;
+  name: string;
+  nick_name: string;
+  password: string;
+  state: string;
+  status: string;
+  baccarat_flg: boolean;
+  dragon_tiger_flg: boolean;
+  niu_niu_flg: boolean;
+  balance: number;
+  code_type: string;
+  commission: number;
+  upper_lower_type: string;
+  share: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// Common
+export type Response = {
+  success: boolean;
+  message: string;
+  data: ResponseData;
+};
 
 export type ResponseData = {
-  desk: Desk;
+  // common
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+
+  // desk.ts
+  desks: Desk[];
+
+  // role.ts
+  roles: Role[];
+
+  // user.ts
+  users: User[];
+
+  // betresult.ts
+
+  /* 
   tableTops: tableTops[];
   bootSummaries: BootSummary[];
-  desks: Desk[];
   pagination: {
     total: number;
     page: number;
@@ -12,26 +183,18 @@ export type ResponseData = {
     totalPages: number;
   };
   games: Game[];
-  roles: Role[];
   users: User[];
   logininfos: LoginInfo[];
   sessionCount: number;
   lastRound: GameRound;
   results: Result[];
-  member: Member[];
   dailyReports: DailyReport[];
   memberAgentResults: AgentMemberResult[];
   agentSubAngentResults: AgentSubAngentResults[];
-  membersBets: MembersBets[];
+  membersBets: MembersBets[]; */
 };
 
-export type Response = {
-  success: boolean;
-  message: string;
-  data: ResponseData;
-};
-
-export type FilterField = {
+/* export type FilterField = {
   key: keyof FilterValues;
   type: FieldType;
   name: string;
@@ -56,25 +219,6 @@ export type SetValuesFn = <K extends keyof FilterValues>(
   value: FilterValues[K]
 ) => void;
 
-export type Game = {
-  id: number;
-  name: string;
-  type: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-export type Desk = {
-  id: number;
-  name: string;
-  game_id: number;
-  game: Game;
-  baccarat_type: string;
-  desk_no: number;
-  position: number;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
 export type tableTops = {
   id: number;
   desk_no: number | string;
@@ -96,51 +240,6 @@ export type BootSummary = {
   valid_total_amount: number;
   wash_code_volume: number;
   commission_fee?: number;
-};
-
-export type Role = {
-  id: number;
-  name: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-export type User = {
-  id: number;
-  account: string;
-  name: string;
-  balance: number;
-  createdAt: string | null;
-  updatedAt: string | null;
-  code_type?: string;
-  status?: string;
-};
-
-export type LoginInfo = {
-  id: number;
-  user_id: number;
-  site: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type GameRound = {
-  id: number;
-  session_id: number;
-  round_no: number;
-  status: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type Result = {
-  id?: number;
-  key: string;
-  name: string;
-  ratio?: number;
-  position?: number;
-  tieCount?: number;
-  createdAt?: Date;
-  updatedAt?: Date;
 };
 
 export type PlayerLoginLogs = {
@@ -189,15 +288,6 @@ export type Agent = {
   ratio: string;
   status: string;
 };
-export type Member = {
-  id: number;
-  name: string;
-  account: string;
-  balance: number;
-  state: string;
-  code_type: string | null;
-  status: string;
-};
 
 export type DailyReport = {
   date: string;
@@ -233,6 +323,8 @@ export type AgentSubAngentResults = {
   lose_total_amount: number;
 };
 
+// betresult.ts
+// getMembersBetsbyDate()
 export type MembersBets = {
   member_account_name: string;
   member_name: string;
@@ -245,6 +337,7 @@ export type MembersBets = {
   lose_total_amount: number;
 };
 
+// getCodelookupbyDate()
 export type CodeLookups = {
   id: number;
   order_number: number;
@@ -266,7 +359,6 @@ export type CodeLookups = {
   bet_state: boolean;
   not_cancel: boolean;
 };
-
 export type CodeLookupData = {
   data: {
     code_look_up: CodeLookups[];
@@ -279,11 +371,10 @@ export type CodeLookupData = {
     summary_result: SummaryResults[];
   };
 };
-
 export type SummaryResults = {
   total_betting_amount: number;
   total_valid_amount: number;
   total_win_loss_amount: number;
   total_rows: number;
   total_commission: number;
-};
+}; */

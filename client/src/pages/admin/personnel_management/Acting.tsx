@@ -1,4 +1,4 @@
-import { getAgents } from "@/api/admin/user";
+import { getUsers } from "@/api/admin/user";
 import ActionDropdown from "@/components/shared/ActionDropdown";
 import AgentTree from "@/components/shared/AgentTree ";
 import BasePagination from "@/components/shared/BasePagination";
@@ -6,22 +6,17 @@ import DataTable from "@/components/shared/DataTable";
 import DeleteDialog from "@/components/shared/DeleteDialog";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
-import { Agent } from "@/types";
+import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-interface User {
-  id: number;
-  account: string;
-  password?: string;
-}
 
 const Acting = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const [account, setAccount] = useState(loginUser ? loginUser.account : "");
   const [openDialog, setOpenDialog] = useState(false);
-  const [agents, setAgents] = useState<Agent[]>([]);
+  const [agents, setAgents] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
@@ -35,10 +30,11 @@ const Acting = () => {
     try {
       setIsLoading(true);
       if (loginUser) {
-        const res = await getAgents({
+        const res = await getUsers({
           page: currentPage,
           limit: pageSize,
-          account: account,
+          creator_account: account,
+          role_name: "agent",
         });
         setAgents(res.data.users);
         setTotalItems(res.data.pagination.total);
@@ -55,13 +51,13 @@ const Acting = () => {
     setOpenDialog(false);
   };
 
-  const columns: ColumnDef<Agent>[] = [
+  const columns: ColumnDef<User>[] = [
     {
       accessorKey: "name",
       header: "代理名称",
     },
     {
-      accessorKey: "nickname",
+      accessorKey: "nick_name",
       header: "昵称",
     },
     {

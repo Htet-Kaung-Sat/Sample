@@ -5,6 +5,7 @@ const {
   updateRoleSchema,
 } = require("../../validations/role.validation.js");
 
+const { Op } = require("sequelize");
 const createRole = async (req, res) => {
   try {
     const { error, value } = createRoleSchema.validate(req.body);
@@ -22,7 +23,18 @@ const createRole = async (req, res) => {
 
 const getRoles = async (req, res) => {
   try {
+    let { roleNames } = req.query; 
+    if (roleNames && !Array.isArray(roleNames)) {
+        roleNames = roleNames.split(', ');
+    }
+    let whereClause = {};
+    if (roleNames && roleNames.length > 0) {
+      whereClause.name = {
+        [Op.in]: roleNames
+      };
+    }
     const roles = await Role.findAll({
+      where: whereClause,
       order: [["id", "DESC"]],
     });
 

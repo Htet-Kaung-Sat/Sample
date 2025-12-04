@@ -42,11 +42,11 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: true
       },
-      isWin: {
+      win_lose_flg: {
         type: Sequelize.BOOLEAN,
         allowNull: true
       },
-      isBetted: {
+      cancel_flg: {
         type: Sequelize.BOOLEAN,
         allowNull: false,
       },

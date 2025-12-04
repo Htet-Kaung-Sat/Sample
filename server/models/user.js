@@ -34,19 +34,22 @@ module.exports = (sequelize, DataTypes) => {
   }
   User.init(
     {
+      role_id: DataTypes.INTEGER,
       account: DataTypes.STRING,
+      creator_account: DataTypes.STRING,
       name: DataTypes.STRING,
+      nick_name: DataTypes.STRING,
       password: DataTypes.STRING,
       state: DataTypes.STRING,
       status: DataTypes.STRING,
-      code_type: DataTypes.STRING,
-      min_bet: DataTypes.INTEGER,
-      max_bet: DataTypes.INTEGER,
+      baccarat_flg: DataTypes.BOOLEAN,
+      dragon_tiger_flg: DataTypes.BOOLEAN,
+      niu_niu_flg: DataTypes.BOOLEAN,
       balance: DataTypes.INTEGER,
-      share: DataTypes.DECIMAL(10, 2),
+      code_type: DataTypes.STRING,
       commission: DataTypes.DECIMAL(10, 2),
-      creator_account: DataTypes.STRING,
-      role_id: DataTypes.INTEGER,
+      upper_lower_type: DataTypes.STRING,
+      share: DataTypes.DECIMAL(10, 2),
     },
     {
       sequelize,
