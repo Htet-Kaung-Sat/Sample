@@ -1,5 +1,6 @@
-const { BetResult, Result, Bet, sequelize, User } = require("../../models");
+const { BetResult, Result, Bet, sequelize, User, Role } = require("../../models");
 const { response } = require("../../utils/response.js");
+const { Op } = require("sequelize");
 const {
   createBetResultSchema,
   updateBetResultSchema,
@@ -174,8 +175,16 @@ const getUserBetResultsbyDate  = async (req, res) => {
     if (customerAccount) {
       const user = await User.findOne({ where: { account: customerAccount  } });
       if (!user) return response(res, 404, false, "User not found");
-      whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id IN (5, 6)`);
+      const roles = await Role.findAll({
+        where: {
+          name: { [Op.in]: ["agent", "member"] },
+        },
+      });
+      if (!roles) return response(res, 404, false, "Role not found");
+      const roleIds = roles.map(role => role.id);
+      whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id IN (:roleIds)`);
       replacements.creatorAccount = user.account;
+      replacements.roleIds = roleIds;
     }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
@@ -214,6 +223,8 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
     const offset = ((parseInt(page) || 1) - 1) * limit;
     let whereClauses = [];
     let replacements = {};
+    let user_role;
+    let query;
     replacements.limit = limit;
     replacements.offset = offset;
     if (startDate && endDate) {
@@ -225,12 +236,28 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
       const user = await User.findOne({ where: { account: customerAccount } });
       if (!user) return response(res, 404, false, "User not found");
       replacements.creatorAccount = user.account;
+      user_role = user.role_id
     }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
       : "";
-    const [agentSubAngentResults] = await sequelize.query(
-      `
+      const role = await Role.findOne({ where: { name: "agent" } });
+    if(user_role != 6){
+      query = `SELECT
+                      mg.account AS manager_account, mg.name AS manager_name, mg.creator_account AS creator_account,
+                      COALESCE(SUM(br.amount), 0) AS total_amount,
+                      COALESCE(SUM(CASE WHEN br.isBetted = 1 THEN br.amount ELSE 0 END), 0) AS valid_amount,
+                      COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 1 AND br.settle_flg = 1 THEN br.actual_win_lose_amount ELSE 0 END), 0) AS win_total_amount,
+                      COALESCE(SUM(CASE WHEN br.isBetted = 1 AND br.isWin = 0 AND br.settle_flg = 1 THEN br.actual_win_lose_amount ELSE 0 END), 0) AS lose_total_amount
+                  FROM users mg
+                  LEFT JOIN bets b ON b.user_id = mg.id
+                  LEFT JOIN betresults br ON br.bet_id = b.id
+                   ${whereSQL} AND mg.account = :creatorAccount
+                  GROUP BY mg.account
+                  LIMIT :limit 
+                  OFFSET :offset;`
+    } else {
+      query = `
                   WITH managers AS (
                       SELECT id, account, name, creator_account
                       FROM users
@@ -258,10 +285,9 @@ const getAgentsAndSubAgentbyDate  = async (req, res) => {
                    ${whereSQL}
                   GROUP BY mg.account
                   LIMIT :limit 
-                  OFFSET :offset;
-      `,
-      { replacements }
-    );
+                  OFFSET :offset;`
+    }
+    const [agentSubAngentResults] = await sequelize.query(query,{ replacements });
     const totals = agentSubAngentResults[0] || {};
     const totalRows = totals.total_rows || 0;
     response(res, 200, true, "Bet Result Summary fetched successfully", { agentSubAngentResults,  
@@ -296,8 +322,16 @@ const getMembersBetsbyDate  = async (req, res) => {
     if (customerAccount) {
       const user = await User.findOne({ where: { account: customerAccount } });
       if (!user) return response(res, 404, false, "User not found");
-      whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id IN (5, 6)`);
+      const roles = await Role.findAll({
+        where: {
+          name: { [Op.in]: ["agent", "member"] },
+        },
+      });
+      if (!roles) return response(res, 404, false, "Role not found");
+      const roleIds = roles.map(role => role.id);
+      whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id IN (:roleIds)`);
       replacements.creatorAccount = user.account;
+      replacements.roleIds = roleIds;
     }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")

@@ -1,3 +1,4 @@
+import ErrorTooltip from "@/components/shared/ErrorTooltip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -49,20 +50,23 @@ const InputField = ({
         )}
       </Label>
       <div className="flex-1">
-        <Input
-          id={id}
-          type={type}
-          defaultValue={defaultValue}
-          placeholder={placeholder}
-          disabled={disabled}
-          readOnly={readOnly}
-          {...registerProps}
-          className={cn(
-            "w-full rounded-md border px-2 py-1 transition-shadow focus:outline-none focus:ring-2 focus:ring-blue-500",
-            error ? "border-red-500 shadow-red-100" : "shadow-sm"
-          )}
-        />
-        {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+        <ErrorTooltip error={error}>
+          <Input
+            id={id}
+            type={type}
+            defaultValue={defaultValue}
+            placeholder={placeholder}
+            disabled={disabled}
+            readOnly={readOnly}
+            {...registerProps}
+            className={cn(
+              "w-full rounded-md border px-2 py-1 transition-shadow",
+              error
+                ? "!border-red-300 !ring-red-300 !focus:ring-red-300 !focus-visible:ring-red-300"
+                : "!focus:ring-blue-500 !focus-visible:ring-blue-500"
+            )}
+          />
+        </ErrorTooltip>
       </div>
     </div>
   );

@@ -8,11 +8,14 @@ import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
+import { changePasswordSchema } from "@/validation";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { InferType } from "yup";
 
 interface User {
   id: number;
@@ -20,13 +23,7 @@ interface User {
   password?: string;
 }
 
-type FormValues = {
-  account: string;
-  name: string;
-  password?: string;
-  new_password?: string;
-  confirm_password?: string;
-};
+type FormValues = InferType<typeof changePasswordSchema>;
 
 const ChangePassword = () => {
   const stored = localStorage.getItem("loginUser");
@@ -36,15 +33,19 @@ const ChangePassword = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [formDataCache, setFormDataCache] = useState<FormValues | null>(null);
   const navigate = useNavigate();
+  const didFetch = useRef(false);
 
   const {
     register,
     handleSubmit,
     reset,
-    /* getValues,
-    formState: { errors }, */
+    formState: { errors },
   } = useForm<FormValues>({
+    resolver: yupResolver(changePasswordSchema),
+    mode: "onChange",
     defaultValues: {
       account: "",
       name: "",
@@ -55,7 +56,10 @@ const ChangePassword = () => {
   });
 
   useEffect(() => {
-    fetchUser();
+    if (!didFetch.current) {
+      fetchUser();
+      didFetch.current = true;
+    }
   }, []);
 
   const fetchUser = async () => {
@@ -78,29 +82,33 @@ const ChangePassword = () => {
     }
   };
 
-  const onSubmit = async (formData: FormValues) => {
-    console.log(formData);
-    if (!loginUser?.id) {
+  const onSubmitValidate = (data: FormValues) => {
+    setFormDataCache(data);
+    setConfirmDialogOpen(true);
+  };
+
+  const onSubmit = async () => {
+    if (!loginUser?.id || !formDataCache) {
       toast.error("Login user not found.");
       return;
     }
     if (
-      formData.new_password &&
-      formData.new_password !== formData.confirm_password
+      formDataCache.new_password &&
+      formDataCache.new_password !== formDataCache.confirm_password
     ) {
       toast.error("New password and confirmation do not match.");
       return;
     }
     setIsLoading(true);
     try {
-      const passwordToSend = formData.new_password?.trim()
-        ? formData.new_password.trim()
-        : formData.password?.trim()
-        ? formData.password.trim()
+      const passwordToSend = formDataCache.new_password?.trim()
+        ? formDataCache.new_password.trim()
+        : formDataCache.password?.trim()
+        ? formDataCache.password.trim()
         : undefined;
       const payload: updateUserPayload = {
-        name: formData.name,
-        account: formData.account,
+        name: formDataCache.name,
+        account: formDataCache.account,
         ...(passwordToSend ? { password: passwordToSend } : {}),
       };
       const response = await updateUser(loginUser.id, payload);
@@ -122,7 +130,7 @@ const ChangePassword = () => {
     <div>
       {!errorDialogOpen && !successDialogOpen ? (
         <fieldset disabled={isLoading}>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmitValidate)} className="space-y-6">
             <div className="flex flex-col gap-4">
               <div className="w-full max-w-[500px]">
                 <InputField
@@ -134,6 +142,7 @@ const ChangePassword = () => {
                   required={false}
                   horizontal={true}
                   registerProps={register("account")}
+                  error={errors.account?.message}
                 />
               </div>
               <div className="w-full max-w-[500px]">
@@ -145,6 +154,7 @@ const ChangePassword = () => {
                   horizontal={true}
                   placeholder="管理员名称"
                   registerProps={register("name")}
+                  error={errors.name?.message}
                 />
               </div>
               <div className="flex items-center gap-4 flex-wrap">
@@ -158,6 +168,7 @@ const ChangePassword = () => {
                     placeholder="管理员密码"
                     defaultValue={user?.password || ""}
                     registerProps={register("password")}
+                    error={errors.password?.message}
                   />
                 </div>
                 <div className="flex items-center gap-2 whitespace-nowrap">
@@ -176,6 +187,7 @@ const ChangePassword = () => {
                   horizontal={true}
                   placeholder="新管理员密码"
                   registerProps={register("new_password")}
+                  error={errors.new_password?.message}
                 />
               </div>
 
@@ -188,6 +200,7 @@ const ChangePassword = () => {
                   horizontal={true}
                   placeholder="再次确认密码"
                   registerProps={register("confirm_password")}
+                  error={errors.confirm_password?.message}
                 />
               </div>
             </div>
@@ -227,7 +240,7 @@ const ChangePassword = () => {
               console.log("Confirmed unlock action");
               setErrorDialogOpen(false);
             }}
-            status="error"
+            status="fail"
             title="错误消息"
             message={errorMessage ?? ""}
           />
@@ -248,6 +261,17 @@ const ChangePassword = () => {
           />
         </div>
       )}
+      <ConfirmDialog
+        open={confirmDialogOpen}
+        onClose={() => {
+          setConfirmDialogOpen(false);
+          navigate("/admin/change_password");
+        }}
+        onConfirm={onSubmit}
+        status="question"
+        title="确认消息"
+        message="登录成功?"
+      />
     </div>
   );
 };
