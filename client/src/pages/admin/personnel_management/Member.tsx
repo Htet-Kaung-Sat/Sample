@@ -1,69 +1,68 @@
-import { getUsers } from "@/api/admin/user";
+import { getMembers } from "@/api/admin/user";
+import AgentTree from "@/components/shared/AgentTree ";
+import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { useLoading } from "@/contexts/LoadingContext";
-import { User } from "@/types";
+import { Member } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+interface User {
+  id: number;
+  account: string;
+  password?: string;
+}
 
-const Member = () => {
-  const location = useLocation();
-  const message = location.state?.message;
-  const [users, setUsers] = useState<User[]>([]);
-  const { setIsLoading } = useLoading();
+const MemberPage = () => {
+  const stored = localStorage.getItem("loginUser");
+  const loginUser: User | null = stored ? JSON.parse(stored) : null;
+  const [account] = useState(loginUser ? loginUser.account : "");
+  const [members, setMembers] = useState<Member[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(5);
-  const [totalUsers, setTotalUsers] = useState(0);
-  const totalPages = Math.max(1, Math.ceil(totalUsers / pageSize));
-
-  const navigate = useNavigate();
+  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const { setIsLoading } = useLoading();
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    if (account) fetchMembers();
+  }, [pageSize, currentPage, account]);
 
-  useEffect(() => {
-    if (message) {
-      toast.success(message);
-      window.history.replaceState({}, document.title);
-    }
-  }, [message]);
-
-  const fetchUsers = async (page = currentPage, limit = pageSize) => {
+  const fetchMembers = async () => {
     try {
       setIsLoading(true);
-      const result = await getUsers(page, limit);
-      setUsers(result.data.users);
-      setTotalUsers(result.data.pagination?.total ?? 0);
+      if (loginUser) {
+        const res = await getMembers({
+          page: currentPage,
+          limit: pageSize,
+          account: account,
+        });
+        setMembers(res.data.users);
+        setTotalItems(res.data.pagination.total);
+      }
     } catch (error) {
-      console.error("Error fetching users", error);
-      toast.error("Something went wrong.");
+      console.error("Fetch Error:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handlePageChange = (page: number) => {
-    if (page === currentPage) return;
-    setCurrentPage(page);
-    fetchUsers(page, pageSize);
-  };
-
-  const columns: ColumnDef<User>[] = [
-    { accessorKey: "id", header: "ID" },
-    { accessorKey: "name", header: "姓名" },
-    { accessorKey: "account", header: "帐号" },
-    { accessorKey: "balance", header: "馀额" },
+  const columns: ColumnDef<Member>[] = [
+    {
+      accessorKey: "id",
+      header: "ID",
+    },
+    {
+      accessorKey: "account",
+      header: "帐号",
+    },
+    {
+      accessorKey: "name",
+      header: "姓名",
+    },
+    {
+      accessorKey: "balance",
+      header: "馀额",
+    },
     {
       accessorKey: "code_type",
       header: "洗码设置",
@@ -74,7 +73,10 @@ const Member = () => {
       header: "显示洗码",
       cell: ({ row }) => row.original.status ?? "-",
     },
-    { accessorKey: "state", header: "状态" },
+    {
+      accessorKey: "state",
+      header: "状态",
+    },
     {
       id: "actions",
       header: "操作",
@@ -96,75 +98,25 @@ const Member = () => {
       },
     },
   ];
-  const getVisiblePages = (current: number, total: number) => {
-    const pages: (number | "...")[] = [];
-    const start = Math.max(2, current - 1);
-    const end = Math.min(total - 1, current + 1);
-
-    if (total <= 3) {
-      for (let i = 1; i <= total; i++) pages.push(i);
-      return pages;
-    }
-    pages.push(1);
-    if (current > 3) pages.push("...");
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-    if (current < total - 2) pages.push("...");
-    pages.push(total);
-
-    return pages;
-  };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-start mt-2 gap-2">
-        <Button
-          className="bg-blue-400 sm:px-4 sm:py-2"
-          onClick={() => navigate("create")}
-        >
-          导出 Excel
-        </Button>
+    <div className="relative min-h-[400px]">
+      <Button variant="info"> 导出 Excel </Button>
+      <div className="overflow-x-auto max-h-[500px]">
+        <DataTable columns={columns} data={members} />
       </div>
-
-      <DataTable columns={columns} data={users} />
-
-      <Pagination className="mt-4">
-        <PaginationPrevious
-          className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}
-          onClick={() => {
-            if (currentPage > 1) handlePageChange(currentPage - 1);
-          }}
+      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+        <BasePagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          initialLimit={pageSize}
+          onPageChange={(page) => setCurrentPage(page)}
+          onLimitChange={(limit) => setPageSize(limit)}
         />
-
-        <PaginationContent>
-          {getVisiblePages(currentPage, totalPages).map((page, i) => (
-            <PaginationItem key={i}>
-              {page === "..." ? (
-                <span className="px-2">…</span>
-              ) : (
-                <PaginationLink
-                  isActive={page === currentPage}
-                  onClick={() => handlePageChange(page as number)}
-                >
-                  {page}
-                </PaginationLink>
-              )}
-            </PaginationItem>
-          ))}
-        </PaginationContent>
-
-        <PaginationNext
-          className={
-            currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
-          }
-          onClick={() => {
-            if (currentPage < totalPages) handlePageChange(currentPage + 1);
-          }}
-        />
-      </Pagination>
+      </div>
+      <AgentTree />
     </div>
   );
 };
 
-export default Member;
+export default MemberPage;

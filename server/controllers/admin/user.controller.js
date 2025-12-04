@@ -1,3 +1,4 @@
+const { where } = require("sequelize");
 const { User, Role } = require("../../models");
 const { response } = require("../../utils/response.js");
 const {
@@ -122,6 +123,42 @@ const getAgents = async (req, res) => {
   }
 };
 
+const getMembers = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const account = req.query.account;
+    const offset = (page - 1) * limit;
+
+    const users = await User.findAndCountAll({
+      where: {
+        creator_account: account,
+        "$role.name$": "member",
+      },
+      include: [
+        { model: Role, as: "role" }
+      ],
+      limit,
+      offset,
+      order: [["id", "DESC"]],
+    });
+
+    response(res, 200, true, "Members fetched successfully", {
+      users: users.rows,
+      pagination: {
+        total: users.count,
+        page,
+        limit,
+        totalPages: Math.ceil(users.count / limit),
+      },
+    });
+
+  } catch (error) {
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+};
+
+
 module.exports = {
   createUser,
   getUsers,
@@ -129,4 +166,5 @@ module.exports = {
   updateUser,
   deleteUser,
   getAgents,
+  getMembers,
 };

@@ -6,6 +6,7 @@ const {
   getUser,
   deleteUser,
   getAgents,
+  getMembers,
 } = require("../../controllers/admin/user.controller.js");
 
 const router = express.Router();
@@ -16,5 +17,5 @@ router.put("/:id", updateUser);
 router.get("/:id", getUser);
 router.delete("/:id", deleteUser);
 router.get("/user_management/acting", getAgents);
-
+router.get("/user_management/members", getMembers);
 module.exports = router;

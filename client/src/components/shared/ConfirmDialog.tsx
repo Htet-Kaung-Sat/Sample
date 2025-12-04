@@ -15,8 +15,7 @@ type ConfirmDialogProps = {
   onConfirm?: () => void;
   message: string;
   title: string;
-  status?: "success" | "question" | "fail";
-  type?: "ok" | "confirm";
+  status: "success" | "fail" | "error" | "confirm";
 };
 
 const ConfirmDialog = ({
@@ -25,17 +24,11 @@ const ConfirmDialog = ({
   onConfirm,
   message,
   title,
-  status = "question",
-  type = "confirm",
+  status,
 }: ConfirmDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent
-        className="
-          bg-[#3a332f] text-white border-3 border-[#e3c67d] 
-          rounded-xl shadow-xl p-0 max-w-sm overflow-hidden
-        "
-      >
+      <DialogContent className="bg-[#3a332f] text-white border-3 border-[#e3c67d] rounded-xl shadow-xl p-0 max-w-sm overflow-hidden">
         <DialogHeader className="bg-black/30 py-4 text-center items-center border-b border-[#e3c67d]">
           <DialogTitle className="text-[#e3c67d] text-lg">{title}</DialogTitle>
           <DialogDescription className="sr-only">{message}</DialogDescription>
@@ -46,33 +39,41 @@ const ConfirmDialog = ({
             {status === "success" && (
               <Icon icon="mingcute:check-fill" width="60" />
             )}
-            {status === "question" && (
-              <Icon icon="mdi:help-circle-outline" width="60" />
+            {(status === "fail" || status === "error") && (
+              <Icon icon="maki:cross" width="60" />
             )}
-            {status === "fail" && <Icon icon="maki:cross" width="60" />}
           </div>
           <p className="text-lg">{message}</p>
         </div>
 
         <DialogFooter className="flex gap-2 p-4">
-          <Button
-            className={`flex-1 font-bold ${
-              type === "ok"
-                ? "bg-gradient-to-b from-[#FBEBC6] to-[#D0AD6A] text-black"
-                : "bg-red-500 text-white" // Cancel button
-            }`}
-            onClick={onClose}
-          >
-            {type === "ok" ? "OK" : "取消"}
-          </Button>
-
-          {type === "confirm" && (
+          {(status === "success" ||
+            status === "fail" ||
+            status === "error") && (
             <Button
-              className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black"
-              onClick={onConfirm}
+              className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold"
+              onClick={onConfirm ?? onClose}
             >
-              確認
+              确认
             </Button>
+          )}
+
+          {status === "confirm" && (
+            <>
+              <Button
+                className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold"
+                onClick={onConfirm}
+              >
+                確認
+              </Button>
+
+              <Button
+                className="flex-1 bg-red-500 text-white font-bold"
+                onClick={onClose}
+              >
+                取消
+              </Button>
+            </>
           )}
         </DialogFooter>
       </DialogContent>

@@ -13,7 +13,7 @@ const login = async (req, res) => {
 
     if (!user) {
       return res.status(401).json({
-        message: "请确认帐号密码正确再试一次",
+        message: "帐号密码错误",
       });
     }
 
@@ -21,7 +21,7 @@ const login = async (req, res) => {
 
     if (!isMatch) {
       return res.status(401).json({
-        message: "请确认帐号密码正确再试一次",
+        message: "帐号密码错误",
       });
     }
 
@@ -38,7 +38,7 @@ const login = async (req, res) => {
 
     if (roleName !== "agent") {
       return res.status(403).json({
-        message: "帐号禁止登入",
+        message: "帐号密码错误",
       });
     }
 

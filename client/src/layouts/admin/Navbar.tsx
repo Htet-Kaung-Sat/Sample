@@ -78,17 +78,13 @@ const Navbar = () => {
       <ConfirmDialog
         open={successDialogOpen}
         onClose={() => {
-          setSuccessDialogOpen(false);
-        }}
-        onConfirm={() => {
           localStorage.clear();
           setSuccessDialogOpen(false);
           navigate("/admin/login");
         }}
         title="确认消息"
-        message="确定要登出吗？"
-        status="question"
-        type="confirm"
+        message="登出成功"
+        status="success"
       />
     </>
   );
