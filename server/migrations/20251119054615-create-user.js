@@ -48,18 +48,6 @@ module.exports = {
       status: {
         type: Sequelize.STRING,
       },
-      baccarat_flg: {
-        type: Sequelize.BOOLEAN,
-        allowNull: false,
-      },
-      dragon_tiger_flg: {
-        type: Sequelize.BOOLEAN,
-        allowNull: false,
-      },
-      niu_niu_flg: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-      },
       balance: {
         defaultValue: 0,
         type: Sequelize.INTEGER,

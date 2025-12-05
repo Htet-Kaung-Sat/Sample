@@ -6,32 +6,6 @@ const {
   updateBetResultSchema,
 } = require("../../validations/betResult.validation.js");
 
-const createBetResult = async (req, res) => {
-  try {
-    const { error, value } = createBetResultSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-    const betResult = await BetResult.create(value);
-    response(res, 201, true, "Bet result created successfully", { betResult });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
-
-const updateBetResult = async (req, res) => {
-  try {
-    const { error, value } = updateBetResultSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-
-    const betResult = await BetResult.findByPk(req.params.id);
-    if (!betResult) return response(res, 404, false, "Bet Result not found");
-
-    await betResult.update(value);
-    response(res, 200, true, "Bet Result updated successfully", { betResult });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
-
 const getBetResults = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -90,6 +64,32 @@ const getBetResult = async (req, res) => {
   }
 };
 
+const createBetResult = async (req, res) => {
+  try {
+    const { error, value } = createBetResultSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+    const betResult = await BetResult.create(value);
+    response(res, 201, true, "Bet result created successfully", { betResult });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
+const updateBetResult = async (req, res) => {
+  try {
+    const { error, value } = updateBetResultSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+
+    const betResult = await BetResult.findByPk(req.params.id);
+    if (!betResult) return response(res, 404, false, "Bet Result not found");
+
+    await betResult.update(value);
+    response(res, 200, true, "Bet Result updated successfully", { betResult });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
 const deleteBetResult = async (req, res) => {
   try {
     const betResult = await BetResult.findByPk(req.params.id);
@@ -103,60 +103,76 @@ const deleteBetResult = async (req, res) => {
   }
 };
 
-const getBetResultsByUserId = async (req, res) => {
+const getDailyReports = async (req, res) => {
   try {
-    const { startDate, endDate, customerAccount, page, pageSize } = req.query;
-    const limit = parseInt(pageSize) || 20;
-    const offset = ((parseInt(page) || 1) - 1) * limit;
+    const { startDate, endDate, customerAccount } = req.query;
     let whereClauses = [];
     let replacements = {};
-    replacements.limit = limit;
-    replacements.offset = offset;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
       replacements.startDate = startDate + " 00:00:00";
       replacements.endDate = endDate + " 23:59:59";
     }
     if (customerAccount) {
-      const user = await User.findOne({ where: { account: customerAccount } });
-      if (!user) return response(res, 404, false, "User not found");
-      whereClauses.push(`b.user_id = :userId`);
-      replacements.userId = user.id;
+      const users = await User.findAll({
+        where: {
+          [Op.or]: [
+            { account: customerAccount },
+            { creator_account: customerAccount }
+          ]
+        },
+        attributes: ["id"]
+      });
+      if (!users || users.length === 0) {
+        return response(res, 404, false, "User not found");
+      }
+      const userIds = users.map(u => u.id);
+      whereClauses.push(`b.user_id IN (:userIds)`);
+      replacements.userIds = userIds;
+    } else {
+    response(res, 200, true, "Bet Result fetched successfully",  {});
     }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
       : "";
     const [dailyReports] = await sequelize.query(
-      `SELECT
+      `
+        SELECT
           DATE(br.createdAt) AS date,
           COALESCE(SUM(br.amount), 0) AS total_amount,
-          COALESCE(SUM(CASE WHEN br.isBetted = TRUE THEN br.amount ELSE 0 END), 0) 
-              AS valid_amount,
-          COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 1 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
-              ELSE 0
-            END), 0) AS win_total_amount,
-            COALESCE(SUM(CASE
-              WHEN br.isBetted = 1 AND br.isWin = 0 AND br.settle_flg = 1 THEN br.actual_win_lose_amount
-              ELSE 0
-            END), 0) AS lose_total_amount
-            FROM BetResults br
-            LEFT JOIN Bets b ON br.bet_id = b.id
-            ${whereSQL}
-            GROUP BY DATE(br.createdAt)
-            ORDER BY DATE(br.createdAt) DESC;
+          COALESCE(
+            SUM(
+              CASE WHEN br.cancel_flg = FALSE
+                THEN br.amount 
+                ELSE 0 
+              END
+            ), 0
+          ) AS valid_total_amount,
+          0 AS wash_code_amount,
+          COALESCE(
+            SUM(
+              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+                THEN 
+                  CASE WHEN br.win_lose_flg = TRUE 
+                    THEN br.actual_win_lose_amount
+                    ELSE -br.actual_win_lose_amount 
+                  END
+                ELSE 0
+              END
+            )
+          ) AS win_lose_total_amount,
+          0 AS wash_code_payment,
+          0 AS total_win_lose
+        FROM BetResults br
+          LEFT JOIN Bets b 
+            ON br.bet_id = b.id
+        ${whereSQL}
+        GROUP BY DATE(br.createdAt)
+        ORDER BY DATE(br.createdAt) DESC;
       `,
       { replacements }
     );
-    const totals = dailyReports[0] || {};
-    const totalRows = totals.total_rows || 0;
-    response(res, 200, true, "Bet Result fetched successfully", { dailyReports ,  
-      pagination: {
-        total: totalRows,
-        page: parseInt(page) || 1,
-        limit: limit,
-        totalPages: Math.ceil(totalRows / limit),
-      } });
+    response(res, 200, true, "Bet Result fetched successfully",  { dailyReports });
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
   }
@@ -561,12 +577,12 @@ const getCodeLookUpData  = async (req, res) => {
 }
 
 module.exports = {
-  createBetResult,
-  updateBetResult,
   getBetResults,
   getBetResult,
+  createBetResult,
+  updateBetResult,
   deleteBetResult,
-  getBetResultsByUserId,
+  getDailyReports,
   getUserBetResultsbyDate,
   getAgentsAndSubAgentbyDate,
   getMembersBetsbyDate,

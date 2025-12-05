@@ -1,16 +1,16 @@
-import { getTableTops } from "@/api/admin/desk";
-import "@/assets/css/TableTop.css";
+import { getTabletopReports } from "@/api/admin/desk";
+import "@/assets/css/report_management/tabletop.css";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import { useLoading } from "@/contexts/LoadingContext";
-import { tableTops } from "@/types";
+import { TabletopReports } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
 const TabletopReport = () => {
-  const [tableTops, setTableTops] = useState<tableTops[]>([]);
+  const [tabletopReports, setTabletopReports] = useState<TabletopReports[]>([]);
   const { setIsLoading } = useLoading();
-  const columns: ColumnDef<tableTops>[] = [
+  const columns: ColumnDef<TabletopReports>[] = [
     { accessorKey: "desk_no", header: "台号" },
     {
       accessorKey: "name",
@@ -28,13 +28,14 @@ const TabletopReport = () => {
     { accessorKey: "total_amount", header: "下注" },
     { accessorKey: "valid_total_amount", header: "有效投注" },
     {
+      accessorKey: "win_lose_total_amount",
       header: "输赢",
-      cell: ({ row }) => {
-        const total =
-          Number(row.original.win_total_amount || 0) -
-          Number(row.original.lose_total_amount || 0);
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
         return (
-          <span className={total >= 0 ? "" : "text-red-600"}>{total}</span>
+          <span className={data && data >= 0 ? "" : "text-red-600"}>
+            {data ? data : 0}
+          </span>
         );
       },
     },
@@ -42,37 +43,35 @@ const TabletopReport = () => {
     { accessorKey: "water_bill", header: "水费" },
   ];
   const totals = useMemo(() => {
-    if (!tableTops.length) return null;
-    const sum = (key: keyof tableTops) =>
-      tableTops.reduce((acc, d) => acc + Number(d[key] || 0), 0);
+    if (!tabletopReports.length) return null;
+    const sum = (key: keyof TabletopReports) =>
+      tabletopReports.reduce((acc, d) => acc + Number(d[key] || 0), 0);
     return {
       id: -1,
       desk_no: "",
       name: "合計",
       total_amount: sum("total_amount"),
       valid_total_amount: sum("valid_total_amount"),
-      win_total_amount: sum("win_total_amount"),
-      lose_total_amount: sum("lose_total_amount"),
-      winOrLose: sum("win_total_amount") - sum("lose_total_amount"),
+      win_lose_total_amount: sum("win_lose_total_amount"),
       wash_code_volume: sum("wash_code_volume"),
       water_bill: sum("water_bill"),
-    } as tableTops;
-  }, [tableTops]);
+    } as TabletopReports;
+  }, [tabletopReports]);
 
   const tableTopTotals = useMemo(
-    () => (totals ? [...tableTops, totals] : tableTops),
-    [tableTops, totals]
+    () => (totals ? [...tabletopReports, totals] : tabletopReports),
+    [tabletopReports, totals]
   );
   const handleSearch = async (startDate: string, endDate: string) => {
-    setTableTops([]);
+    setTabletopReports([]);
     const filters = {
       startDate,
       endDate,
     };
     try {
       setIsLoading(true);
-      const result = await getTableTops(filters);
-      setTableTops(result.data.tableTops);
+      const result = await getTabletopReports(filters);
+      setTabletopReports(result.data.tabletopReports);
     } catch (error) {
       console.error("Fetch Error:", error);
     } finally {
