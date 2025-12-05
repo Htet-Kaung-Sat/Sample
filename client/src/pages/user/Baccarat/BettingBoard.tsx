@@ -6,6 +6,7 @@ import { useGameContext } from "@/contexts/GameContext";
 import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { Desk, Result } from "@/types";
+import { getPublicIp } from "@/utils/publicIp";
 import { Icon } from "@iconify/react";
 import { useEffect, useRef, useState } from "react";
 
@@ -84,36 +85,36 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     let totalWin = 0;
     let totalLose = 0;
 
+    const updateArray = [];
+
     for (const betKey of Object.keys(confirmedBets)) {
       const bet = confirmedBets[betKey];
       if (!bet || typeof bet.amount !== "number") continue;
 
       const winResult = results.find((r) => r.key === betKey);
       const isWinner = winners.includes(betKey);
-
       const ratio = winResult?.ratio ? winResult.ratio : 1;
-      let amount = 0;
 
-      if (isWinner) {
-        totalWin += bet.amount * ratio;
-        amount = bet.amount * ratio;
-      } else {
-        totalLose += bet.amount;
-        amount = bet.amount;
-      }
+      const finalAmount = isWinner ? bet.amount * ratio : bet.amount;
 
-      try {
-        await updateBetResult({
-          last_round: lastRound.id,
-          result_id: bet.id,
-          is_win: isWinner,
-          amount,
-        });
-      } catch (error) {
-        console.error("Failed to update bet result:", error);
-      } finally {
-        triggerRefresh();
-      }
+      if (isWinner) totalWin += finalAmount;
+      else totalLose += finalAmount;
+
+      updateArray.push({
+        result_id: bet.id,
+        win_lose_flg: isWinner,
+      });
+    }
+
+    try {
+      await updateBetResult({
+        last_round: lastRound.id,
+        results: updateArray,
+      });
+
+      triggerRefresh();
+    } catch (error) {
+      console.error("Failed to update bet result:", error);
     }
 
     const net = totalWin - totalLose;
@@ -216,40 +217,45 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     setConfirmMessage("pending");
 
     try {
-      const ip = await getIpAddress();
-      const promises = Object.keys(pendingBets).map((key) => {
-        const bet = pendingBets[key];
-        return createBetResult({
-          result_id: bet.id,
-          amount: bet.amount,
-          last_round: lastRound.id,
-          ip_address: ip,
-        });
+      const ip = await getPublicIp();
+
+      const betArrayForAPI = Object.keys(pendingBets).map((key) => ({
+        result_id: pendingBets[key].id,
+        amount: pendingBets[key].amount,
+      }));
+
+      const betArrayLocal = Object.keys(pendingBets).map((key) => ({
+        key,
+        result_id: pendingBets[key].id,
+        amount: pendingBets[key].amount,
+        image: pendingBets[key].image,
+      }));
+
+      await createBetResult({
+        last_round: lastRound.id,
+        ip_address: ip,
+        bets: betArrayForAPI,
       });
 
-      await Promise.all(promises);
       const newConfirmedBets = { ...confirmedBets };
 
-      Object.keys(pendingBets).forEach((key) => {
-        if (newConfirmedBets[key]) {
-          newConfirmedBets[key] = {
-            id: pendingBets[key].id,
-            amount: newConfirmedBets[key].amount + pendingBets[key].amount,
-            image: pendingBets[key].image,
-          };
+      betArrayLocal.forEach((bet) => {
+        if (newConfirmedBets[bet.key]) {
+          newConfirmedBets[bet.key].amount += bet.amount;
         } else {
-          newConfirmedBets[key] = { ...pendingBets[key] };
+          newConfirmedBets[bet.key] = {
+            id: bet.result_id,
+            amount: bet.amount,
+            image: bet.image,
+          };
         }
       });
 
-      const totalAmount = Object.values(pendingBets).reduce(
+      const totalAmount = betArrayLocal.reduce(
         (sum, bet) => sum + bet.amount,
         0
       );
-
-      if (player) {
-        player.balance = player.balance - totalAmount;
-      }
+      if (player) player.balance -= totalAmount;
 
       const totalConfirmed = Object.values(newConfirmedBets).reduce(
         (sum, bet) => sum + bet.amount,
@@ -289,17 +295,6 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       setConfirmMessage("cancelled");
     } catch (error) {
       console.error("Failed to remove bets:", error);
-    }
-  };
-
-  const getIpAddress = async (): Promise<string> => {
-    try {
-      const res = await fetch("https://api.ipify.org?format=json");
-      const data = await res.json();
-      return data.ip;
-    } catch (err) {
-      console.error("Failed to get IP:", err);
-      return "0.0.0.0";
     }
   };
 

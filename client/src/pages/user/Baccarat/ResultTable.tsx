@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
-import { Desk, Result } from "@/types";
+import { Desk, Result as BaseResult } from "@/types";
 import { getGameInfos } from "@/api/operator";
 import BettingBoard from "./BettingBoard";
 import { cn } from "@/lib/utils";
@@ -10,16 +10,20 @@ import { Icon } from "@iconify/react";
 import { formatResultDisplay } from "@/utils/formatResultDisplay";
 import { useGameContext } from "@/contexts/GameContext";
 
-interface GamePlayerProps {
+type GamePlayerProps = {
   desk: Desk;
-}
+};
 
-interface BigRoadCell {
+type BigRoadCell = {
   main: string;
   tieCount: number;
-}
+};
 
 type BigRoadColumn = Array<BigRoadCell | null>;
+
+type Result = BaseResult & {
+  tieCount?: number;
+};
 
 const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
   const [results, setResults] = useState<Result[]>([]);

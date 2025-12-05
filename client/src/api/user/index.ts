@@ -12,20 +12,23 @@ export const getGameInfos = async (id: number): Promise<Response> => {
 };
 
 export const createBetResult = async (payload: {
-  result_id: number;
-  amount: number;
   last_round: number;
   ip_address: string;
+  bets: {
+    result_id: number;
+    amount: number;
+  }[];
 }) => {
   const { data } = await API.post("/user/bet_results", payload);
   return data;
 };
 
 export const updateBetResult = async (payload: {
-  last_round?: number;
-  result_id?: number;
-  is_win?: boolean;
-  amount?: number;
+  last_round: number;
+  results: {
+    result_id: number;
+    win_lose_flg: boolean;
+  }[];
 }) => {
   const { data } = await API.put("/user/bet_results", payload);
   return data;

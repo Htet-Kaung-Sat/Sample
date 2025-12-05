@@ -58,7 +58,7 @@ const Home = () => {
   const fetchDesks = async () => {
     try {
       setIsLoading(true);
-      const result = await getDesks();
+      const result = await getDesks({ include: "game" });
       setDesks(result.data.desks);
     } catch (error) {
       console.error("Error fetching desks", error);
@@ -109,7 +109,7 @@ const Home = () => {
   const filteredDesks =
     selectedGame === 0
       ? desks
-      : desks.filter((desk) => desk.game.id === selectedGame);
+      : desks.filter((desk) => desk.game?.id === selectedGame);
 
   return (
     <div className="h-screen overflow-hidden flex flex-col">
