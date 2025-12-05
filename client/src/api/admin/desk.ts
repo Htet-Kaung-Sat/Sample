@@ -47,23 +47,13 @@ export const deleteDesk = async (id: number) => {
   return data;
 };
 
-export const getTableTops = async (filters = {}): Promise<Response> => {
+export const getTabletopReports = async (filters = {}): Promise<Response> => {
   const params = {
     ...filters,
   };
-
-  const { data } = await API.get("/admin/desks/get_table_top", { params });
-  return data;
-};
-
-export const getBootSummary = async (
-  deskId: number,
-  filters = {}
-): Promise<Response> => {
-  const params = { ...filters };
-
-  const { data } = await API.get(`/admin/desks/boot_report/${deskId}`, {
-    params,
-  });
+  const { data } = await API.get(
+    "/admin/desks/report_management/get_tabletop_report",
+    { params }
+  );
   return data;
 };

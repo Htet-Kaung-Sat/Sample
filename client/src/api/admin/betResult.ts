@@ -1,14 +1,12 @@
 import { Response } from "@/types";
 import API from "../axios";
 
-export const getBetResultsByUserId = async (
-  filters = {}
-): Promise<Response> => {
+export const getDailyReports = async (filters = {}): Promise<Response> => {
   const params = {
     ...filters,
   };
   const { data } = await API.get(
-    "/admin/bet_results/report_mamnagement/by_id",
+    "/admin/bet_results/report_mamnagement/daily_report",
     { params }
   );
   return data;

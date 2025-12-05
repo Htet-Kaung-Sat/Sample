@@ -1,3 +1,102 @@
+// Common
+/* import dayjs from "dayjs"; */
+export type Response = {
+  success: boolean;
+  message: string;
+  data: ResponseData;
+};
+
+export type ResponseData = {
+  // common
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+
+  // betResult.ts
+  dailyReports: DailyReports[]; // Daily Report Screen
+
+  // desk.ts
+  desks: Desk[];
+  desk: Desk;
+  tabletopReports: TabletopReports[]; // Tabletop Report Screen
+
+  // game.ts
+  games: Game[];
+  sessionCount: number; // Game Informations
+  lastRound: GameRound; // Game Informations
+
+  // gameSession.ts
+  bootReports: BootReports[]; // Boot Report Screen
+
+  // result.ts
+  results: Result[];
+
+  // role.ts
+  roles: Role[];
+
+  // user.ts
+  users: User[];
+
+  // betresult.ts
+
+  /* 
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  games: Game[];
+  users: User[];
+  logininfos: LoginInfo[];
+  sessionCount: number;
+  lastRound: GameRound;
+  results: Result[];
+  memberAgentResults: AgentMemberResult[];
+  agentSubAngentResults: AgentSubAngentResults[];
+  membersBets: MembersBets[]; */
+};
+
+// betResult.ts
+/* Daily Report Screen */
+export type DailyReports = {
+  date: string;
+  total_amount: number;
+  valid_total_amount: number;
+  wash_code_amount: number;
+  win_lose_total_amount: number;
+  wash_code_payment: number;
+  total_win_lose: number;
+};
+
+// desk.ts
+/* Tabletop Screen */
+export type TabletopReports = {
+  id: number;
+  desk_no: number | string;
+  name: string;
+  total_amount: number;
+  win_lose_total_amount: number;
+  valid_total_amount: number;
+  wash_code_volume: number;
+  water_bill: number;
+};
+
+// gameSession.ts
+/* Boot Report Screen */
+export type BootReports = {
+  id: number;
+  shoe_size: number;
+  total_amount: number;
+  valid_total_amount: number;
+  win_lose_total_amount: number;
+  wash_code_volume: number;
+  commission_fee?: number;
+};
+
 // betresults table
 export type BetResult = {
   id: number;
@@ -146,63 +245,6 @@ export type User = {
   updatedAt: Date;
 };
 
-// Common
-export type Response = {
-  success: boolean;
-  message: string;
-  data: ResponseData;
-};
-
-export type ResponseData = {
-  // common
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-
-  // game.ts
-  games: Game[];
-
-  // desk.ts
-  desks: Desk[];
-  desk: Desk;
-
-  // role.ts
-  roles: Role[];
-
-  // user.ts
-  users: User[];
-
-  // result.ts
-  results: Result[];
-
-  // Game Informations
-  sessionCount: number;
-  lastRound: GameRound;
-
-  /* 
-  tableTops: tableTops[];
-  bootSummaries: BootSummary[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-  games: Game[];
-  users: User[];
-  logininfos: LoginInfo[];
-  sessionCount: number;
-  lastRound: GameRound;
-  results: Result[];
-  dailyReports: DailyReport[];
-  memberAgentResults: AgentMemberResult[];
-  agentSubAngentResults: AgentSubAngentResults[];
-  membersBets: MembersBets[]; */
-};
-
 /* export type FilterField = {
   key: keyof FilterValues;
   type: FieldType;
@@ -228,28 +270,6 @@ export type SetValuesFn = <K extends keyof FilterValues>(
   value: FilterValues[K]
 ) => void;
 
-export type tableTops = {
-  id: number;
-  desk_no: number | string;
-  name: string;
-  total_amount: number;
-  win_total_amount: number;
-  lose_total_amount: number;
-  valid_total_amount: number;
-  wash_code_volume: number;
-  water_bill: number;
-};
-
-export type BootSummary = {
-  id: number;
-  total_sessions: number;
-  total_amount: number;
-  win_total_amount: number;
-  lose_total_amount: number;
-  valid_total_amount: number;
-  wash_code_volume: number;
-  commission_fee?: number;
-};
 
 export type PlayerLoginLogs = {
   serial_number: string;
@@ -296,17 +316,6 @@ export type Agent = {
   total_balance: number;
   ratio: string;
   status: string;
-};
-
-export type DailyReport = {
-  date: string;
-  total_amount: number;
-  valid_amount: number;
-  wash_code_amount: number;
-  wash_code_payment: number;
-  total_win_lose: number;
-  win_total_amount: number;
-  lose_total_amount: number;
 };
 
 export type AgentMemberResult = {

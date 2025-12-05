@@ -5,8 +5,7 @@ const {
   createDesk,
   updateDesk,
   deleteDesk,
-  getTableTops,
-  getBootSummary,
+  getTabletopReports,
 } = require("../../controllers/admin/desk.controller.js");
 
 const router = express.Router();
@@ -15,6 +14,5 @@ router.get("/:id", getDesk);
 router.post("/", createDesk);
 router.put("/:id", updateDesk);
 router.delete("/:id", deleteDesk);
-router.get("/get_table_top", getTableTops);
-router.get("/boot_report/:deskId", getBootSummary);
+router.get("/report_management/get_tabletop_report", getTabletopReports);
 module.exports = router;

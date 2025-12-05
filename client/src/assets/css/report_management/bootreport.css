@@ -1,0 +1,13 @@
+.filter-item {
+  align-items: center;
+  min-width: 200px;
+}
+
+.filter-label {
+  text-align: left;
+  white-space: nowrap;
+  color: #333;
+  font-size: 0.9rem;
+  min-width: 40px;
+  margin-top: 8px;
+}

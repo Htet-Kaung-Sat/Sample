@@ -1,11 +1,11 @@
 const express = require("express");
 const {
   getBetResults,
+  getBetResult,
   createBetResult,
   updateBetResult,
-  getBetResult,
   deleteBetResult,
-  getBetResultsByUserId,
+  getDailyReports,
   getUserBetResultsbyDate,
   getAgentsAndSubAgentbyDate,
   getMembersBetsbyDate,
@@ -15,11 +15,11 @@ const {
 const router = express.Router();
 
 router.get("/", getBetResults);
+router.get("/:id", getBetResult);
 router.post("/", createBetResult);
 router.put("/:id", updateBetResult);
-router.get("/:id", getBetResult);
 router.delete("/:id", deleteBetResult);
-router.get("/report_mamnagement/by_id", getBetResultsByUserId);
+router.get("/report_mamnagement/daily_report", getDailyReports);
 router.get("/report_mamnagement/user_bet_results", getUserBetResultsbyDate);
 router.get("/report_mamnagement/agent_subagent_info", getAgentsAndSubAgentbyDate);
 router.get("/report_mamnagement/get_member_bets", getMembersBetsbyDate);

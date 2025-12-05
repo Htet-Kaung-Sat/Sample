@@ -1,7 +1,7 @@
 import { getCodeLookUpData } from "@/api/admin/betResult";
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
-import "@/assets/css/CodeLookup.css";
+import "@/assets/css/report_management/codelookup.css";
 import BasePagination from "@/components/shared/BasePagination";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
@@ -97,6 +97,45 @@ const CodeLookup = () => {
     const finalEndStr = endDate;
     await handleSearch(finalStartStr, finalEndStr, 1, limit);
   };
+
+  const handleSearch = async (
+    startDate: string,
+    endDate: string,
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
+  ) => {
+    setStartDate(startDate);
+    setEndDate(endDate);
+    setCodeLookUps([]);
+    const filters = {
+      startDate,
+      endDate,
+      customerAccount,
+      shoeSize,
+      numberOfMouths,
+      gameType: parseInt(gameType),
+      deskNo: parseInt(deskNo),
+      stateFlg: parseInt(stateFlg),
+      cancelFlg: parseInt(cancelFlg),
+      recalculationFlg: parseInt(recalculationFlg),
+      settlementFlg: parseInt(settlementFlg),
+      page: commonPage,
+      pageSize: commonPageSize,
+    };
+    try {
+      setIsLoading(true);
+      const result = await getCodeLookUpData(filters);
+      setCodeLookUps(result.data.code_look_up);
+      setSummaryResults(result.data.summary_result);
+      setCodePage(result.data.pagination.page);
+      setTotalItems(result.data.pagination.total);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const handleExport = () => console.log("Image 2 Export");
 
   const columns: ColumnDef<CodeLookups>[] = [
     {
@@ -326,45 +365,6 @@ const CodeLookup = () => {
       },
     },
   ];
-
-  const handleSearch = async (
-    startDate: string,
-    endDate: string,
-    commonPage?: number | undefined,
-    commonPageSize?: number | undefined
-  ) => {
-    setStartDate(startDate);
-    setEndDate(endDate);
-    setCodeLookUps([]);
-    const filters = {
-      startDate,
-      endDate,
-      customerAccount,
-      shoeSize,
-      numberOfMouths,
-      gameType: parseInt(gameType),
-      deskNo: parseInt(deskNo),
-      stateFlg: parseInt(stateFlg),
-      cancelFlg: parseInt(cancelFlg),
-      recalculationFlg: parseInt(recalculationFlg),
-      settlementFlg: parseInt(settlementFlg),
-      page: commonPage,
-      pageSize: commonPageSize,
-    };
-    try {
-      setIsLoading(true);
-      const result = await getCodeLookUpData(filters);
-      setCodeLookUps(result.data.code_look_up);
-      setSummaryResults(result.data.summary_result);
-      setCodePage(result.data.pagination.page);
-      setTotalItems(result.data.pagination.total);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  const handleExport = () => console.log("Image 2 Export");
 
   return (
     <div>
