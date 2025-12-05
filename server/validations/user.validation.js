@@ -7,6 +7,8 @@ const createUserSchema = Joi.object({
   password: Joi.string().min(6).required(),
   state: Joi.string().valid("online", "offline").optional(),
   role_id: Joi.number().integer().required(),
+  creator_account: Joi.string().min(2).max(50).optional(),
+  share: Joi.number().optional(),
 });
 
 // Update User Validation

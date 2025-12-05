@@ -1,23 +1,18 @@
-import { getMembers } from "@/api/admin/user";
+import { getUsers } from "@/api/admin/user";
 import AgentTree from "@/components/shared/AgentTree ";
 import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
-import { Member } from "@/types";
+import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
-interface User {
-  id: number;
-  account: string;
-  password?: string;
-}
 
 const MemberPage = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const [account] = useState(loginUser ? loginUser.account : "");
-  const [members, setMembers] = useState<Member[]>([]);
+  const [members, setMembers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
@@ -31,10 +26,11 @@ const MemberPage = () => {
     try {
       setIsLoading(true);
       if (loginUser) {
-        const res = await getMembers({
+        const res = await getUsers({
           page: currentPage,
           limit: pageSize,
-          account: account,
+          creator_account: account,
+          role_name: "member",
         });
         setMembers(res.data.users);
         setTotalItems(res.data.pagination.total);
@@ -46,7 +42,7 @@ const MemberPage = () => {
     }
   };
 
-  const columns: ColumnDef<Member>[] = [
+  const columns: ColumnDef<User>[] = [
     {
       accessorKey: "id",
       header: "ID",

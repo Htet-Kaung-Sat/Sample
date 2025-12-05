@@ -1,12 +1,10 @@
-import { Role, Response } from "@/types";
+import { Response } from "@/types";
 import API from "../axios";
 
-export const getRoles = async (): Promise<Response> => {
-  const { data } = await API.get("/admin/roles");
+export const getRoles = async (filters = {}): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get("/admin/roles", { params });
   return data;
-};
-
-export const getRole = async (id: number): Promise<Role> => {
-  const { data } = await API.get(`/admin/roles/${id}`);
-  return data.data.role;
 };

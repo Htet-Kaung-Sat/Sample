@@ -24,6 +24,7 @@ module.exports = (sequelize, DataTypes) => {
   GameSession.init({
     desk_id: DataTypes.INTEGER,
     user_id: DataTypes.INTEGER,
+    session_no: DataTypes.INTEGER,
     status: DataTypes.STRING,
     start_time: DataTypes.DATE,
     end_time: DataTypes.DATE

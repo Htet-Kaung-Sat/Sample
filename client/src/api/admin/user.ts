@@ -1,17 +1,22 @@
-import { Agent, Member, Response, User } from "@/types";
+import { Response, User } from "@/types";
 import API from "../axios";
 
-export const getUsers = async (
-  page: number,
-  limit: number
-): Promise<Response> => {
-  const { data } = await API.get(`/admin/users?page=${page}&limit=${limit}`);
+export const getUsers = async (filters = {}): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get("/admin/users", { params });
   return data;
 };
 
 export const getUser = async (id: number): Promise<User> => {
   const { data } = await API.get(`/admin/users/${id}`);
   return data.data.user;
+};
+
+export const createUser = async (payload: User) => {
+  const { data } = await API.post("/admin/users", payload);
+  return data;
 };
 
 export interface updateUserPayload {
@@ -32,7 +37,7 @@ interface GetAgentsParams {
 }
 interface ResponseData {
   data: {
-    users: Agent[];
+    users: User[];
     pagination: {
       total: number;
     };
@@ -56,7 +61,7 @@ interface GetMembersFilters {
 }
 interface MemberResponseData {
   data: {
-    users: Member[];
+    users: User[];
     pagination: {
       total: number;
     };

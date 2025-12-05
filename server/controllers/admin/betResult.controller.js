@@ -388,7 +388,10 @@ const getCodeLookUpData  = async (req, res) => {
     let replacements = {};
     replacements.limit = limit;
     replacements.offset = offset;
-    creatorAccount = req.user.role_id === 7 ? req.user.creator_account : req.user.account;
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    creatorAccount = userRole.name === 'sub_account' ? req.user.creator_account : req.user.account;
     replacements.creatorAccount = creatorAccount;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
@@ -427,7 +430,7 @@ const getCodeLookUpData  = async (req, res) => {
       whereClauses.push(`br.settle_flg = :settlementFlg`);
       replacements.settlementFlg = settlementFlg;
     }
-    whereClauses.push(`u.creator_account = :creatorAccount AND u.role_id = 5`);
+    whereClauses.push(`u.creator_account = :creatorAccount AND role.name = 'member'`);
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
       : "";
@@ -461,6 +464,7 @@ const getCodeLookUpData  = async (req, res) => {
           LEFT JOIN Desks d ON gs.desk_id = d.id
           LEFT JOIN Games g ON d.game_id = g.id
           LEFT JOIN Users u ON b.user_id = u.id
+          LEFT JOIN Roles role ON u.role_id = role.id
         ${whereSQL}`,
         { replacements }
     );
@@ -492,7 +496,7 @@ const getCodeLookUpData  = async (req, res) => {
               ELSE 0
             END
           ) AS win_loss_amount,
-          t.before_amount AS remaining_amount,
+          t.after_amount AS remaining_amount,
           br.isWin AS win_loss_result,
           r_agg.round_results AS actual_round_results,
           br.createdAt AS betting_time,
@@ -529,6 +533,8 @@ const getCodeLookUpData  = async (req, res) => {
           ) AS r_agg ON gr.id = r_agg.round_id
           LEFT JOIN 
             Users u ON b.user_id = u.id 
+          LEFT JOIN 
+            Roles role ON u.role_id = role.id
         ${whereSQL}
         GROUP BY 
           br.id

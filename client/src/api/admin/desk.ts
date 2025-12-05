@@ -1,34 +1,19 @@
 import { Desk, Response } from "@/types";
 import API from "../axios";
 
-export const getDesks = async (): Promise<Response> => {
-  const { data } = await API.get("/admin/desks");
-  return data;
-};
-
-export const getTableTops = async (filters = {}): Promise<Response> => {
+export const getDesks = async (filters = {}): Promise<Response> => {
   const params = {
     ...filters,
   };
-
-  const { data } = await API.get("/admin/desks/get_table_top", { params });
+  const { data } = await API.get("/admin/desks", { params });
   return data;
 };
 
-export const getBootSummary = async (
-  deskId: number,
-  filters = {}
-): Promise<Response> => {
-  const params = { ...filters };
-
-  const { data } = await API.get(`/admin/desks/boot_report/${deskId}`, {
-    params,
-  });
-  return data;
-};
-
-export const getDesk = async (id: number): Promise<Desk> => {
-  const { data } = await API.get(`/admin/desks/${id}`);
+export const getDesk = async (id: number, filters = {}): Promise<Desk> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get(`/admin/desks/${id}`, { params });
   return data.data.desk;
 };
 
@@ -59,5 +44,26 @@ export const updateDesk = async (
 
 export const deleteDesk = async (id: number) => {
   const { data } = await API.delete(`/admin/desks/${id}`);
+  return data;
+};
+
+export const getTableTops = async (filters = {}): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+
+  const { data } = await API.get("/admin/desks/get_table_top", { params });
+  return data;
+};
+
+export const getBootSummary = async (
+  deskId: number,
+  filters = {}
+): Promise<Response> => {
+  const params = { ...filters };
+
+  const { data } = await API.get(`/admin/desks/boot_report/${deskId}`, {
+    params,
+  });
   return data;
 };

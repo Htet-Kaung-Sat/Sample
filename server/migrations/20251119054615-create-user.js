@@ -9,50 +9,6 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER,
       },
-      account: {
-        allowNull: false,
-        unique: true,
-        type: Sequelize.STRING,
-      },
-      name: {
-        allowNull: false,
-        type: Sequelize.STRING,
-      },
-      password: {
-        allowNull: false,
-        type: Sequelize.STRING,
-      },
-      state: {
-        allowNull: false,
-        defaultValue: "online",
-        type: Sequelize.ENUM("online", "offline"),
-      },
-      status: {
-        type: Sequelize.STRING,
-      },
-      code_type: {
-        type: Sequelize.STRING,
-      },
-      min_bet: {
-        type: Sequelize.INTEGER,
-      },
-      max_bet: {
-        type: Sequelize.INTEGER,
-      },
-      balance: {
-        defaultValue: 0,
-        type: Sequelize.INTEGER,
-      },
-      share: {
-        type: Sequelize.DECIMAL(10, 2),
-      },
-      commission: {
-        type: Sequelize.DECIMAL(10, 2),
-      },
-      creator_account: {
-        allowNull: true,
-        type: Sequelize.STRING,
-      },
       role_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
@@ -62,6 +18,63 @@ module.exports = {
         },
         onUpdate: "CASCADE",
         onDelete: "CASCADE",
+      },
+      account: {
+        allowNull: false,
+        unique: true,
+        type: Sequelize.STRING,
+      },
+      creator_account: {
+        allowNull: true,
+        type: Sequelize.STRING,
+      },
+      name: {
+        allowNull: false,
+        type: Sequelize.STRING,
+      },
+      nick_name: {
+        allowNull: true,
+        type: Sequelize.STRING,
+      },
+      password: {
+        allowNull: false,
+        type: Sequelize.STRING,
+      },
+      state: {
+        allowNull: false,
+        defaultValue: "online",
+        type: Sequelize.STRING,
+      },
+      status: {
+        type: Sequelize.STRING,
+      },
+      baccarat_flg: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+      },
+      dragon_tiger_flg: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+      },
+      niu_niu_flg: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+      },
+      balance: {
+        defaultValue: 0,
+        type: Sequelize.INTEGER,
+      },
+      code_type: {
+        type: Sequelize.STRING,
+      },
+      commission: {
+        type: Sequelize.DECIMAL(10, 2),
+      },
+      upper_lower_type: {
+        type: Sequelize.STRING,
+      },
+      share: {
+        type: Sequelize.DECIMAL(10, 2),
       },
       createdAt: {
         allowNull: false,

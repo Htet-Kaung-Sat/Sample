@@ -2,7 +2,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('transactions', {
+    await queryInterface.createTable('Transactions', {
       id: {
         allowNull: false,
         autoIncrement: true,
@@ -13,13 +13,14 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       transaction_type: {
-        allowNull: true,
-        type: Sequelize.ENUM("withdraw", "deposit", "bonus")
+        type: Sequelize.STRING
       },
       before_amount: {
+        allowNull: false,
         type: Sequelize.INTEGER
       },
       after_amount: {
+        allowNull: false,
         type: Sequelize.INTEGER
       },
       createdAt: {
@@ -33,6 +34,6 @@ module.exports = {
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('transactions');
+    await queryInterface.dropTable('Transactions');
   }
 };
