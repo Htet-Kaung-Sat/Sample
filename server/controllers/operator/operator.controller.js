@@ -29,10 +29,18 @@ const getGameInfos = async (req, res) => {
     });
 
     if (!session) {
+      const lastSession = await GameSession.findOne({
+        where: { desk_id: desk.id },
+        order: [["session_no", "DESC"]],
+      });
+
+      const nextSessionNo = lastSession ? lastSession.session_no + 1 : 1;
+
       session = await GameSession.create({
         desk_id: desk.id,
         user_id: req.user.id,
         status: "active",
+        session_no: nextSessionNo,
         start_time: new Date(),
       });
 

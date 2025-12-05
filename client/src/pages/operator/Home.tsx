@@ -64,7 +64,7 @@ export default function Home() {
     "active" | "betting" | "dealing" | "finished"
   >("active");
 
-  const fetchDesk = async () => {
+  const fetchGameInfos = async () => {
     if (!desk_id) return;
     try {
       setIsLoading(true);
@@ -82,7 +82,7 @@ export default function Home() {
   };
 
   useEffect(() => {
-    fetchDesk();
+    fetchGameInfos();
   }, []);
 
   useEffect(() => {
@@ -99,16 +99,16 @@ export default function Home() {
   };
 
   const confirmResult = async () => {
-    if (!lastRound || !selectedResult || !desk) return;
+    if (!lastRound || !selectedResult || !desk || !desk.game) return;
     await createResult({
       round_id: lastRound?.id,
       result: selectedResult.key,
-      game_id: desk.game.id,
+      game_id: desk.game?.id,
       baccarat_type: desk.baccarat_type,
     });
 
     setConfirmDialogOpen(false);
-    await fetchDesk();
+    await fetchGameInfos();
     setStatus("finished");
     socket.emit(`desk:${desk?.id}:status`, "finished");
     socket.emit(`desk:${desk?.id}:result`, selectedResult.key);
@@ -183,12 +183,12 @@ export default function Home() {
             {status === "active"
               ? 4
               : status === "betting"
-              ? 0
-              : status === "dealing"
-              ? 1
-              : status === "finished"
-              ? 4
-              : "-"}
+                ? 0
+                : status === "dealing"
+                  ? 1
+                  : status === "finished"
+                    ? 4
+                    : "-"}
           </span>
         </div>
         <div className="flex gap-10">

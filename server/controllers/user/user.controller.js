@@ -5,8 +5,8 @@ const {
   BetResult,
   User,
   Transaction,
+  sequelize,
 } = require("../../models");
-const sequelize = require("../../models").sequelize;
 const { response } = require("../../utils/response.js");
 
 const getResultsByDesk = async (req, res) => {
@@ -27,55 +27,76 @@ const getResultsByDesk = async (req, res) => {
 };
 
 const createBetResult = async (req, res) => {
+  const t = await sequelize.transaction();
   try {
-    const { result_id, amount, last_round, ip_address } = req.body;
+    const { last_round, ip_address, bets } = req.body;
     const user_id = req.user.id;
+
+    const user = await User.findByPk(user_id, { transaction: t });
 
     let bet = await Bet.findOne({
       where: { round_id: last_round, user_id },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
     });
 
     if (!bet) {
-      bet = await Bet.create({
-        round_id: last_round,
-        user_id,
-        ip_address,
-      });
+      bet = await Bet.create(
+        { round_id: last_round, user_id, ip_address },
+        { transaction: t }
+      );
     }
 
-    let betResult = await BetResult.findOne({
-      where: {
-        bet_id: bet.id,
-        result_id,
-        isBetted: true,
-      },
+    const lastOrder = await BetResult.findOne({
+      order: [["order_number", "DESC"]],
+      transaction: t,
+      lock: t.LOCK.UPDATE,
     });
 
-    if (betResult) {
-      betResult.amount += amount;
-      await betResult.save();
-    } else {
-      await BetResult.create({
-        bet_id: bet.id,
-        result_id,
-        amount,
-        isBetted: true,
-      });
+    let nextOrder = lastOrder ? parseInt(lastOrder.order_number) + 1 : 1;
+
+    for (const b of bets) {
+      const order_number = String(nextOrder).padStart(8, "0");
+      nextOrder++;
+
+      const betResult = await BetResult.create(
+        {
+          order_number,
+          bet_id: bet.id,
+          result_id: b.result_id,
+          amount: b.amount,
+          cancel_flg: false,
+        },
+        { transaction: t }
+      );
+
+      const after_amount = user.balance - b.amount;
+
+      await Transaction.create(
+        {
+          bet_result_id: betResult.id,
+          transaction_type: "betting",
+          before_amount: user.balance,
+          after_amount,
+        },
+        { transaction: t }
+      );
+
+      await user.update({ balance: after_amount }, { transaction: t });
     }
 
-    response(res, 200, true, "Bet result saved successfully");
-  } catch (err) {
-    console.error(err);
-    return res
-      .status(500)
-      .json({ success: false, message: "Server error", error: err.message });
+    await t.commit();
+    return response(res, 200, true, "Bet results saved successfully");
+  } catch (error) {
+    await t.rollback();
+    response(res, 500, false, "Server error", { error: error.message });
   }
 };
 
 const updateBetResult = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { result_id, last_round, is_win, amount } = req.body;
+    const { last_round, results } = req.body;
     const user_id = req.user.id;
 
     const bet = await Bet.findOne({
@@ -83,59 +104,232 @@ const updateBetResult = async (req, res) => {
       transaction: t,
     });
 
-    if (!bet) {
-      await t.rollback();
-      return res.status(404).json({
-        success: false,
-        message: "Bet not found for this round and user",
-      });
-    }
+    if (!bet)
+      return response(res, 404, false, "Bet not found for this round and user");
 
-    const bet_result = await BetResult.findOne({
-      where: { bet_id: bet.id, result_id, isBetted: true },
+    const user = await User.findByPk(user_id, {
       transaction: t,
+      lock: t.LOCK.UPDATE,
     });
 
-    if (!bet_result) {
-      await t.rollback();
-      return res.status(404).json({
-        success: false,
-        message: "Bet result not found",
-      });
+    const bet_results = await BetResult.findAll({
+      where: { bet_id: bet.id },
+      include: [
+        {
+          model: Result,
+          as: "result",
+          attributes: ["ratio", "id"],
+        },
+      ],
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    const transactions = await Transaction.findAll({
+      where: { bet_result_id: bet_results.map((br) => br.id) },
+      order: [["id", "ASC"]],
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    const brById = new Map();
+    for (const br of bet_results) brById.set(br.id, br);
+
+    const incomingByResultId = new Map();
+    for (const r of results) incomingByResultId.set(r.result_id, r);
+
+    if (transactions.length === 0) {
+      await t.commit();
+      return response(res, 200, true, "No transactions found for this bet");
     }
 
-    bet_result.actual_win_lose_amount = amount;
-    bet_result.isWin = is_win;
-    bet_result.settle_flg = true;
-    await bet_result.save({ transaction: t });
+    let runningBalance = Number(transactions[0].before_amount);
 
-    const user = await User.findByPk(user_id, { transaction: t });
-    const beforeAmount = user.balance;
+    for (let i = 0; i < transactions.length; i++) {
+      const tr = transactions[i];
+      const br = brById.get(tr.bet_result_id);
 
-    if (is_win) {
-      user.balance += amount;
-    } else {
-      user.balance -= amount;
+      if (!br) {
+        if (Number(tr.before_amount) !== runningBalance) {
+          await tr.update(
+            { before_amount: runningBalance },
+            { transaction: t }
+          );
+        }
+        await tr.update({ after_amount: runningBalance }, { transaction: t });
+        continue;
+      }
+
+      const incoming = incomingByResultId.get(br.result_id);
+
+      if (!incoming) {
+        if (Number(tr.before_amount) !== runningBalance) {
+          await tr.update(
+            { before_amount: runningBalance },
+            { transaction: t }
+          );
+        }
+        await tr.update({ after_amount: runningBalance }, { transaction: t });
+        continue;
+      }
+
+      let actualAmount = 0;
+      let transactionType = null;
+      if (incoming.win_lose_flg === false) {
+        actualAmount = Number(br.amount);
+        transactionType = "lose";
+        await br.update(
+          {
+            win_lose_flg: false,
+            actual_win_lose_amount: actualAmount,
+            settle_flg: true,
+          },
+          { transaction: t }
+        );
+
+        if (Number(tr.before_amount) !== runningBalance) {
+          await tr.update(
+            { before_amount: runningBalance },
+            { transaction: t }
+          );
+        }
+
+        const after = runningBalance - actualAmount;
+        await tr.update(
+          { transaction_type: transactionType, after_amount: after },
+          { transaction: t }
+        );
+
+        runningBalance = after;
+      } else {
+        const ratio =
+          br.result && br.result.ratio ? Number(br.result.ratio) : 0;
+        actualAmount = Number(br.amount) * ratio;
+        transactionType = "win";
+
+        await br.update(
+          {
+            win_lose_flg: true,
+            actual_win_lose_amount: actualAmount,
+            settle_flg: true,
+          },
+          { transaction: t }
+        );
+
+        if (Number(tr.before_amount) !== runningBalance) {
+          await tr.update(
+            { before_amount: runningBalance },
+            { transaction: t }
+          );
+        }
+
+        const after = runningBalance + actualAmount;
+        await tr.update(
+          { transaction_type: transactionType, after_amount: after },
+          { transaction: t }
+        );
+
+        runningBalance = after;
+      }
+
+      if (i + 1 < transactions.length) {
+        const nextTr = transactions[i + 1];
+        if (Number(nextTr.before_amount) !== runningBalance) {
+          await nextTr.update(
+            { before_amount: runningBalance },
+            { transaction: t }
+          );
+        }
+      }
     }
-    await user.save({ transaction: t });
 
-    await Transaction.create(
-      {
-        bet_result_id: bet_result.id,
-        transaction_type: is_win ? "WIN" : "LOSE",
-        before_amount: beforeAmount,
-        after_amount: user.balance,
-      },
-      { transaction: t }
-    );
+    await user.update({ balance: runningBalance }, { transaction: t });
 
     await t.commit();
+    return response(
+      res,
+      200,
+      true,
+      "BetResult, Transactions and User Balance updated successfully"
+    );
+  } catch (error) {
+    await t.rollback();
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+};
 
-    return res.json({
-      success: true,
-      message: "Bet result updated successfully",
-      data: { bet_result, userBalance: user.balance },
+const cancelBetResult = async (req, res) => {
+  const t = await sequelize.transaction();
+  try {
+    const { last_round } = req.body;
+    const user_id = req.user.id;
+
+    const bet = await Bet.findOne({
+      where: { round_id: last_round, user_id },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
     });
+
+    if (!bet) {
+      await t.rollback();
+      return response(res, 200, true, "No bet found to cancel");
+    }
+
+    const betResults = await BetResult.findAll({
+      where: { bet_id: bet.id },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (betResults.length === 0) {
+      await t.rollback();
+      return response(res, 200, true, "No bet results to cancel");
+    }
+
+    const totalCancelAmount = betResults.reduce(
+      (sum, br) => sum + Number(br.amount),
+      0
+    );
+
+    const user = await User.findByPk(user_id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    const beforeBalance = user.balance;
+    const afterBalance = beforeBalance + totalCancelAmount;
+
+    await BetResult.update(
+      { cancel_flg: true },
+      { where: { bet_id: bet.id }, transaction: t }
+    );
+
+    const allTransactions = await Transaction.findAll({
+      where: { bet_result_id: betResults.map((br) => br.id) },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    for (const tr of allTransactions) {
+      await tr.update(
+        {
+          transaction_type: "cancel",
+          before_amount: afterBalance,
+          after_amount: afterBalance,
+        },
+        { transaction: t }
+      );
+    }
+
+    await user.update({ balance: afterBalance }, { transaction: t });
+
+    await t.commit();
+    return response(
+      res,
+      200,
+      true,
+      "Bet results cancelled and balance restored."
+    );
   } catch (err) {
     await t.rollback();
     console.error(err);
@@ -144,30 +338,6 @@ const updateBetResult = async (req, res) => {
       message: "Server error",
       error: err.message,
     });
-  }
-};
-
-const cancelBetResult = async (req, res) => {
-  try {
-    const { last_round } = req.body;
-    const user_id = req.user.id;
-
-    const bet = await Bet.findOne({
-      where: { round_id: last_round, user_id },
-    });
-
-    if (!bet) {
-      return response(res, 200, true, "No bet found to cancel");
-    }
-
-    await BetResult.update({ isBetted: false }, { where: { bet_id: bet.id } });
-
-    return response(res, 200, true, "Bet result cancelled successfully");
-  } catch (err) {
-    console.error(err);
-    return res
-      .status(500)
-      .json({ success: false, message: "Server error", error: err.message });
   }
 };
 

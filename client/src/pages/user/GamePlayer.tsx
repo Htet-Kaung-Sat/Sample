@@ -206,7 +206,7 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
           </div>
         )}
 
-        {desk.game.type === "BACCARAT" && (
+        {desk.game?.type === "BACCARAT" && (
           <>
             <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
               <ResultTable desk={desk} />

@@ -40,24 +40,5 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "BetResult",
     }
   );
-
-  BetResult.beforeValidate(async (betResult, options) => {
-    if (!betResult.order_number) {
-      const last = await BetResult.findOne({
-        order: [["createdAt", "DESC"]],
-      });
-
-      let nextNumber = "00000001";
-
-      if (last && last.order_number) {
-        const lastNumber = parseInt(last.order_number, 10);
-        const newNumber = lastNumber + 1;
-        nextNumber = newNumber.toString().padStart(8, "0");
-      }
-
-      betResult.order_number = nextNumber;
-    }
-  });
-
   return BetResult;
 };

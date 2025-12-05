@@ -83,15 +83,15 @@ export type LoginInfo = {
 
 // results table
 export type Result = {
-  id: number;
-  game_id: number;
-  baccarat_type: string;
-  position: number;
+  id?: number;
+  game_id?: number;
+  baccarat_type?: string;
+  position?: number;
   key: string;
-  name: string;
-  ratio: number;
-  createdAt: Date;
-  updatedAt: Date;
+  name?: string;
+  ratio?: number;
+  createdAt?: Date;
+  updatedAt?: Date;
 };
 
 // roles table
@@ -162,8 +162,12 @@ export type ResponseData = {
     totalPages: number;
   };
 
+  // game.ts
+  games: Game[];
+
   // desk.ts
   desks: Desk[];
+  desk: Desk;
 
   // role.ts
   roles: Role[];
@@ -171,7 +175,12 @@ export type ResponseData = {
   // user.ts
   users: User[];
 
-  // betresult.ts
+  // result.ts
+  results: Result[];
+
+  // Game Informations
+  sessionCount: number;
+  lastRound: GameRound;
 
   /* 
   tableTops: tableTops[];
