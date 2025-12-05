@@ -62,8 +62,8 @@ const InputField = ({
             className={cn(
               "w-full rounded-md border px-2 py-1 transition-shadow",
               error
-                ? "!border-red-300 !ring-red-300 !focus:ring-red-300 !focus-visible:ring-red-300"
-                : "!focus:ring-blue-500 !focus-visible:ring-blue-500"
+                ? "!border-red-400 !ring-red-400 !focus:ring-red-400 !focus-visible:ring-red-200"
+                : "!focus:ring-blue-500 !focus-visible:ring-blue-200"
             )}
           />
         </ErrorTooltip>

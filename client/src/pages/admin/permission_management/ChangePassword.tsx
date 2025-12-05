@@ -268,7 +268,7 @@ const ChangePassword = () => {
           navigate("/admin/change_password");
         }}
         onConfirm={onSubmit}
-        status="question"
+        status="confirm"
         title="确认消息"
         message="登录成功?"
       />
