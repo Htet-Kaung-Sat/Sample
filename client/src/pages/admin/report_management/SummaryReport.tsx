@@ -1,152 +1,55 @@
-import {
-  getAgentsAndSubAgentbyDate,
-  getMembersBetsbyDate,
-  getUserBetResultsbyDate,
-} from "@/api/admin/betResult";
-import BasePagination from "@/components/shared/BasePagination";
+import { getSummaryReports } from "@/api/admin/betResult";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
-import type {
-  AgentMemberResult,
-  AgentSubAngentResults,
-  MembersBets,
-} from "@/types";
+import { DirectMembers, SummaryReports, TotalData } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
 
 const SummaryReport = () => {
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [totalItems, setTotalItems] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
-  const [codePage, setCodePage] = useState(1);
-  const [customerAccount, setCustomerAccount] = useState("");
-  const [membersBetsResult, setMembersBetsResult] = useState<MembersBets[]>([]);
-  const [agentMemberResults, setAgentMemberResults] = useState<
-    AgentMemberResult[]
-  >([]);
-  const [agentSubAgentResult, setAgentSubAgentResult] = useState<
-    AgentSubAngentResults[]
-  >([]);
+  const [targetAccount, setTargetAccount] = useState("");
+  const [totalData, setTotalData] = useState<TotalData[]>([]);
+  const [summaryReports, setSummaryReports] = useState<SummaryReports[]>([]);
+  const [directMembers, setDirectMembers] = useState<DirectMembers[]>([]);
+  const [summaryFlg, setSummaryFlg] = useState(false);
   const { setIsLoading } = useLoading();
-  type FormValues = {
-    customerAccount: string;
-    startDate: string;
-    endDate: string;
-  };
 
-  const fetchUserBetResultsbyDate = async (payload: FormValues) => {
-    try {
-      setIsLoading(true);
-      const result = await getUserBetResultsbyDate(payload);
-      setAgentMemberResults(result.data.memberAgentResults ?? []);
-    } catch (error) {
-      console.error("Error fetching User Bet Results byDate", error);
-      toast.error("Something went wrong.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  const fetchAgentsAndSubAgentbyDate = async (payload: FormValues) => {
-    try {
-      setIsLoading(true);
-      const result = await getAgentsAndSubAgentbyDate(payload);
-      setAgentSubAgentResult(result.data.agentSubAngentResults ?? []);
-      setCodePage(result.data.pagination.page);
-      setTotalItems(result.data.pagination.total);
-    } catch (error) {
-      console.error("Error fetching Agents And SubAgent byDate", error);
-      toast.error("Something went wrong.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  const fetchMembersBetsbyDate = async (payload: FormValues) => {
-    try {
-      setIsLoading(true);
-      const result = await getMembersBetsbyDate(payload);
-      setMembersBetsResult(result.data.membersBets ?? []);
-      setCodePage(result.data.pagination.page);
-      setTotalItems(result.data.pagination.total);
-    } catch (error) {
-      console.error("Error fetching Members Bets byDate", error);
-      toast.error("Something went wrong.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSearchWithAccount = async (acc: string) => {
+  const handleSearch = async (startDate: string, endDate: string) => {
     const filters = {
       startDate,
       endDate,
-      customerAccount: acc,
-      page: 1,
-      pageSize,
+      targetAccount,
     };
-
-    await fetchUserBetResultsbyDate(filters);
-    await fetchAgentsAndSubAgentbyDate(filters);
-    await fetchMembersBetsbyDate(filters);
-  };
-
-  const handleSearch = async (
-    startDate: string,
-    endDate: string,
-    commonPage: number | undefined,
-    commonPageSize: number | undefined
-  ) => {
-    setStartDate(startDate);
-    setEndDate(endDate);
-    let parseVal;
-    if (customerAccount === "") {
-      const value = localStorage.getItem("loginUser");
-      parseVal = value ? JSON.parse(value).account : null;
-      setCustomerAccount(parseVal);
+    try {
+      setIsLoading(true);
+      const result = await getSummaryReports(filters);
+      setTotalData(result.data.totalData);
+      setSummaryReports(result.data.summaryReports);
+      setDirectMembers(result.data.directMembers);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setIsLoading(false);
     }
-    const filters = {
-      startDate,
-      endDate,
-      customerAccount: customerAccount === "" ? parseVal : customerAccount,
-      page: commonPage,
-      pageSize: commonPageSize,
-    };
-    await fetchUserBetResultsbyDate(filters);
-    await fetchAgentsAndSubAgentbyDate(filters);
-    await fetchMembersBetsbyDate(filters);
-  };
-  const handlePageChange = async (page: number) => {
-    setCodePage(page);
-    const finalStartStr = startDate;
-    const finalEndStr = endDate;
-    await handleSearch(finalStartStr, finalEndStr, page, pageSize);
-  };
-  const handleLimitChange = async (limit: number) => {
-    setPageSize(limit);
-    setCodePage(1);
-    const finalStartStr = startDate;
-    const finalEndStr = endDate;
-    await handleSearch(finalStartStr, finalEndStr, 1, limit);
   };
   const handleExport = () => console.log("Excel Export Function.");
 
-  const agentMemberColumns: ColumnDef<AgentMemberResult>[] = [
-    { accessorKey: "total_amount", header: "总投注额" },
-    { accessorKey: "valid_amount", header: "有效投注额" },
+  const totalDataColumns: ColumnDef<TotalData>[] = [
+    { accessorKey: "total_amount", header: "总下注" },
+    { accessorKey: "valid_total_amount", header: "有效投注" },
     {
       accessorKey: "wash_code_amount",
       header: "洗码额",
     },
     {
-      accessorKey: "win_lose",
-      header: "输赢",
-      cell: ({ row }) => {
-        const win_lose =
-          row.original.win_total_amount - row.original.lose_total_amount;
-        return win_lose;
+      accessorKey: "win_lose_total_amount",
+      header: "玩家输赢",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
     {
@@ -155,44 +58,73 @@ const SummaryReport = () => {
     },
     {
       accessorKey: "total_win_lose",
-      header: "总输赢",
-      cell: ({ row }) => {
-        const win_lose =
-          row.original.win_total_amount - row.original.lose_total_amount;
-        return win_lose;
+      header: "实际输赢",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
   ];
-  const agentSubAgentColumns: ColumnDef<AgentSubAngentResults>[] = [
-    { accessorKey: "manager_account", header: "帐号" },
-    { accessorKey: "manager_name", header: "真实姓名" },
+  const summaryReportColumns: ColumnDef<SummaryReports>[] = [
+    { accessorKey: "account", header: "帐号" },
+    { accessorKey: "real_name", header: "真实姓名" },
+    { accessorKey: "name", header: "名称" },
+    { accessorKey: "remaining_amount", header: "馀额" },
+    { accessorKey: "total_balance", header: "总馀额" },
     { accessorKey: "total_amount", header: "总下注" },
-    { accessorKey: "valid_amount", header: "有效投注" },
+    { accessorKey: "valid_total_amount", header: "有效投注" },
+    { accessorKey: "wash_code_amount", header: "洗码额" },
     {
-      accessorKey: "win_lose",
+      accessorKey: "win_lose_total_amount",
       header: "玩家输赢",
-      cell: ({ row }) => {
-        const win_lose =
-          row.original.win_total_amount - row.original.lose_total_amount;
-        return win_lose;
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
+    { accessorKey: "washing_ratio", header: "洗码比例" },
+    { accessorKey: "wash_code_payment", header: "洗码款" },
     {
-      accessorKey: "total_win_lose",
+      accessorKey: "actual_win_lose",
       header: "实际输赢",
-      cell: ({ row }) => {
-        const win_lose =
-          row.original.win_total_amount - row.original.lose_total_amount;
-        return win_lose;
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
+      },
+    },
+    { accessorKey: "account_for", header: "本级占成" },
+    {
+      accessorKey: "divided_into",
+      header: "本级分成",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
+      },
+    },
+    { accessorKey: "share", header: "上级占成" },
+    {
+      accessorKey: "superior_divide",
+      header: "上级分成",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
     {
       id: "actions",
       header: "下级查看",
       cell: ({ row }) => {
-        const account = row.original.manager_account;
-        const inputAccount = (customerAccount || "").trim();
-        if (inputAccount !== "" && account === inputAccount) {
+        if (!row.original.action) {
           return null;
         }
         return (
@@ -200,8 +132,8 @@ const SummaryReport = () => {
             variant="success"
             size="sm"
             onClick={() => {
-              setCustomerAccount(account);
-              handleSearchWithAccount(account);
+              setTargetAccount(row.original.account);
+              setSummaryFlg(!summaryFlg);
             }}
           >
             下级代理
@@ -210,47 +142,82 @@ const SummaryReport = () => {
       },
     },
   ];
-  const membersBetsColumns: ColumnDef<MembersBets>[] = [
-    { accessorKey: "member_account_name", header: "帐号" },
-    { accessorKey: "member_name", header: "真实姓名" },
+  const directMemberColumns: ColumnDef<DirectMembers>[] = [
+    { accessorKey: "account", header: "帐号" },
+    { accessorKey: "real_name", header: "真实姓名" },
+    { accessorKey: "name", header: "名称" },
+    { accessorKey: "remaining_amount", header: "馀额" },
     { accessorKey: "total_amount", header: "总下注" },
-    { accessorKey: "valid_amount", header: "有效投注" },
+    { accessorKey: "valid_total_amount", header: "有效投注" },
+    { accessorKey: "wash_code_amount", header: "洗码额" },
     {
-      accessorKey: "win_lose",
+      accessorKey: "win_lose_total_amount",
       header: "玩家输赢",
-      cell: ({ row }) => {
-        const win_lose =
-          row.original.win_total_amount - row.original.lose_total_amount;
-        return win_lose;
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
+    { accessorKey: "washing_ratio", header: "洗码比例" },
+    { accessorKey: "wash_code_payment", header: "洗码款" },
     {
-      accessorKey: "total_win_lose",
+      accessorKey: "actual_win_lose",
       header: "实际输赢",
-      cell: ({ row }) => {
-        const win_lose =
-          row.original.win_total_amount - row.original.lose_total_amount;
-        return win_lose;
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
       },
     },
   ];
+  const members = useMemo(() => {
+    const sum = (key: keyof DirectMembers) =>
+      directMembers.reduce((acc, d) => acc + Number(d[key] || 0), 0);
+    const totalRow = {
+      id: -1,
+      account: "",
+      real_name: "合計",
+      name: "",
+      washing_ratio: "",
+      remaining_amount:
+        directMembers.length === 0 ? 0 : sum("remaining_amount"),
+      total_amount: directMembers.length === 0 ? 0 : sum("total_amount"),
+      valid_total_amount:
+        directMembers.length === 0 ? 0 : sum("valid_total_amount"),
+      wash_code_amount:
+        directMembers.length === 0 ? 0 : sum("wash_code_amount"),
+      win_lose_total_amount:
+        directMembers.length === 0 ? 0 : sum("win_lose_total_amount"),
+      wash_code_payment:
+        directMembers.length === 0 ? 0 : sum("wash_code_payment"),
+      actual_win_lose: directMembers.length === 0 ? 0 : sum("actual_win_lose"),
+    } as DirectMembers;
+    return [totalRow];
+  }, [directMembers]);
+
+  const directMemberTotal = useMemo(
+    () => (members.length > 0 ? [...directMembers, ...members] : directMembers),
+    [directMembers, members]
+  );
   return (
     <div>
       <div>
         <CommonSearchPanel
           onSearch={handleSearch}
           onExport={handleExport}
+          summaryFlg={summaryFlg}
           initFlg={true}
-          commonPage={codePage}
-          commonPageSize={pageSize}
         >
           <div className="filter-item">
             <label className="filter-label">代理帐号</label>
             <input
               className="filter-input"
-              value={customerAccount}
+              value={targetAccount}
               onChange={(e) => {
-                setCustomerAccount(e.target.value);
+                setTargetAccount(e.target.value);
               }}
             />
           </div>
@@ -258,41 +225,23 @@ const SummaryReport = () => {
       </div>
       <div className="mt-3">
         <DataTable
-          columns={agentMemberColumns}
-          data={agentMemberResults}
+          columns={totalDataColumns}
+          data={totalData}
           title="合計(下一级代理与直系下级会员合计)"
         />
       </div>
       <div className="mt-3">
         <DataTable
-          columns={agentSubAgentColumns}
-          data={agentSubAgentResult}
+          columns={summaryReportColumns}
+          data={summaryReports}
           title="汇总报表"
-        />
-      </div>
-      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
-        <BasePagination
-          currentPage={codePage}
-          totalItems={totalItems}
-          initialLimit={pageSize}
-          onPageChange={handlePageChange}
-          onLimitChange={handleLimitChange}
         />
       </div>
       <div className="mt-3">
         <DataTable
-          columns={membersBetsColumns}
-          data={membersBetsResult}
+          columns={directMemberColumns}
+          data={directMemberTotal}
           title="直系下级会员"
-        />
-      </div>
-      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
-        <BasePagination
-          currentPage={codePage}
-          totalItems={totalItems}
-          initialLimit={pageSize}
-          onPageChange={handlePageChange}
-          onLimitChange={handleLimitChange}
         />
       </div>
     </div>

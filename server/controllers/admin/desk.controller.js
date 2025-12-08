@@ -1,4 +1,5 @@
-const { Desk, Game, sequelize} = require("../../models");
+const { Desk, Game, Role, sequelize} = require("../../models");
+const { getAllHierarchyMembers } = require("../../utils/common.js");
 const { response } = require("../../utils/response.js");
 const {
   createDeskSchema,
@@ -139,61 +140,79 @@ const getTabletopReports = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
     let dateCondition = "";
+    let whereClauses = [];
     let replacements = {};
-    if (startDate && endDate) {
-      dateCondition = "AND gr.createdAt BETWEEN :startDate AND :endDate";
-      replacements.startDate = startDate;
-      replacements.endDate = endDate;
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    const creatorAccount = userRole.name === 'sub_account' ? req.user.creator_account : req.user.account;
+    const members = await getAllHierarchyMembers(creatorAccount);
+    if(members && members.length > 0) {
+      whereClauses.push(`b.user_id IN (:members)`);
+      replacements.members = members;
+      const whereSQL = whereClauses.length
+        ? "WHERE " + whereClauses.join(" AND ")
+        : "";
+      if (startDate && endDate) {
+        dateCondition = "AND gr.createdAt BETWEEN :startDate AND :endDate";
+        replacements.startDate = startDate;
+        replacements.endDate = endDate;
+      }
+      const [tabletopReports] = await sequelize.query(`
+        SELECT 
+          d.id,
+          d.name,
+          d.desk_no,
+          COALESCE(
+            SUM(
+              CASE WHEN br.cancel_flg = TRUE OR (br.cancel_flg = FALSE AND br.settle_flg = TRUE)
+                THEN br.amount 
+                ELSE 0 
+              END
+            ), 0
+          ) AS total_amount,
+          COALESCE(
+            SUM(
+              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+                THEN br.amount 
+                ELSE 0 
+              END
+            ), 0
+          ) AS valid_total_amount,
+          COALESCE(
+            SUM(
+              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+                THEN 
+                  CASE WHEN br.win_lose_flg = TRUE 
+                    THEN br.actual_win_lose_amount
+                    ELSE -br.actual_win_lose_amount 
+                  END
+                ELSE 0
+              END
+            )
+          ) AS win_lose_total_amount,
+          0 AS wash_code_volume,
+          0 AS water_bill
+        FROM Desks d
+          LEFT JOIN GameSessions gs 
+            ON gs.desk_id = d.id
+          LEFT JOIN GameRounds gr 
+            ON gr.session_id = gs.id 
+            ${dateCondition}
+          LEFT JOIN Bets b 
+            ON b.round_id = gr.id
+          LEFT JOIN BetResults br 
+            ON br.bet_id = b.id
+          LEFT JOIN Users u 
+            ON b.user_id = u.id
+        ${whereSQL}
+        GROUP BY d.id
+        ORDER BY d.id;
+      `, { replacements });
+      return response(res, 200, true, "Tabletop Reports fetched successfully", { tabletopReports });
+    } else {
+      return response(res, 200, true, "Tabletop Reports fetched successfully", { tabletopReports: [] });
     }
-    const [tabletopReports] = await sequelize.query(`
-      SELECT 
-        d.id,
-        d.name,
-        d.desk_no,
-        COALESCE(
-          SUM(
-            CASE WHEN br.cancel_flg = TRUE OR (br.cancel_flg = FALSE AND br.settle_flg = TRUE)
-              THEN br.amount 
-              ELSE 0 
-            END
-          ), 0
-        ) AS total_amount,
-        COALESCE(
-          SUM(
-            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
-              THEN br.amount 
-              ELSE 0 
-            END
-          ), 0
-        ) AS valid_total_amount,
-        COALESCE(
-          SUM(
-            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
-              THEN 
-                CASE WHEN br.win_lose_flg = TRUE 
-                  THEN br.actual_win_lose_amount
-                  ELSE -br.actual_win_lose_amount 
-                END
-              ELSE 0
-            END
-          )
-        ) AS win_lose_total_amount,
-        0 AS wash_code_volume,
-        0 AS water_bill
-      FROM Desks d
-        LEFT JOIN GameSessions gs 
-          ON gs.desk_id = d.id
-        LEFT JOIN GameRounds gr 
-          ON gr.session_id = gs.id 
-          ${dateCondition}
-        LEFT JOIN Bets b 
-          ON b.round_id = gr.id
-        LEFT JOIN BetResults br 
-          ON br.bet_id = b.id
-      GROUP BY d.id
-      ORDER BY d.id;
-    `, { replacements });
-    response(res, 200, true, "Desk Summary fetched successfully", { tabletopReports });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: error.message });

@@ -16,6 +16,11 @@ export type ResponseData = {
   };
 
   // betResult.ts
+  codeLookups: CodeLookups[]; // Code Lookup Screen
+  summaryResult: SummaryResults[]; // Code Lookup Screen
+  totalData: TotalData[]; // Summary Report Screen
+  summaryReports: SummaryReports[]; // Summary Report Screen
+  directMembers: DirectMembers[]; // Summary Report Screen
   dailyReports: DailyReports[]; // Daily Report Screen
 
   // desk.ts
@@ -54,13 +59,89 @@ export type ResponseData = {
   logininfos: LoginInfo[];
   sessionCount: number;
   lastRound: GameRound;
-  results: Result[];
-  memberAgentResults: AgentMemberResult[];
-  agentSubAngentResults: AgentSubAngentResults[];
-  membersBets: MembersBets[]; */
+  results: Result[]; */
+};
+
+export type DefaultSelect = {
+  id: number;
+  name: string;
 };
 
 // betResult.ts
+/* Code Lookup Screen */
+export type CodeLookups = {
+  id: number;
+  order_number: number;
+  account_number: string;
+  real_name: string;
+  desk_name: string;
+  bureau: number;
+  bet_name: string;
+  betting_amount: number;
+  valid_amount: number;
+  commission: number;
+  win_loss_amount: number;
+  remaining_amount: number;
+  win_loss_result: boolean;
+  actual_round_results: string;
+  betting_time: Date;
+  payment_time: Date;
+  ip_address: string;
+  bet_state: boolean;
+  cancel_flg: boolean;
+};
+export type SummaryResults = {
+  total_betting_amount: number;
+  total_valid_amount: number;
+  total_win_loss_amount: number;
+  total_rows: number;
+  total_commission: number;
+};
+
+/* Summary Report Screen */
+export type TotalData = {
+  total_amount: number;
+  valid_total_amount: number;
+  wash_code_amount: number;
+  win_lose_total_amount: number;
+  wash_code_payment: number;
+  total_win_lose: number;
+};
+export type SummaryReports = {
+  id: number;
+  account: string;
+  real_name: string;
+  name: string;
+  remaining_amount: number;
+  total_balance: number;
+  total_amount: number;
+  valid_total_amount: number;
+  wash_code_amount: number;
+  win_lose_total_amount: number;
+  washing_ratio: number;
+  wash_code_payment: number;
+  actual_win_lose: number;
+  account_for: number;
+  divided_into: number;
+  share: number;
+  superior_divide: number;
+  action: boolean;
+};
+export type DirectMembers = {
+  id: number;
+  account: string;
+  real_name: string;
+  name: string;
+  remaining_amount: number;
+  total_amount: number;
+  valid_total_amount: number;
+  wash_code_amount: number;
+  win_lose_total_amount: number;
+  washing_ratio: string;
+  wash_code_payment: number;
+  actual_win_lose: number;
+};
+
 /* Daily Report Screen */
 export type DailyReports = {
   date: string;
@@ -316,83 +397,4 @@ export type Agent = {
   total_balance: number;
   ratio: string;
   status: string;
-};
-
-export type AgentMemberResult = {
-  total_amount: number;
-  valid_amount: number;
-  wash_code_amount: number;
-  wash_code_payment: number;
-  total_win_lose: number;
-  win_total_amount: number;
-  lose_total_amount: number;
-};
-
-export type AgentSubAngentResults = {
-  manager_account: string;
-  manager_name: string;
-  creator_account: string;
-  total_amount: number;
-  valid_amount: number;
-  wash_code_amount: number;
-  wash_code_payment: number;
-  total_win_lose: number;
-  win_total_amount: number;
-  lose_total_amount: number;
-};
-
-// betresult.ts
-// getMembersBetsbyDate()
-export type MembersBets = {
-  member_account_name: string;
-  member_name: string;
-  total_amount: number;
-  valid_amount: number;
-  wash_code_amount: number;
-  wash_code_payment: number;
-  total_win_lose: number;
-  win_total_amount: number;
-  lose_total_amount: number;
-};
-
-// getCodelookupbyDate()
-export type CodeLookups = {
-  id: number;
-  order_number: number;
-  account_number: string;
-  real_name: string;
-  desk_name: string;
-  bureau: number;
-  bet_name: string;
-  betting_amount: number;
-  valid_amount: number;
-  commission: number;
-  win_loss_amount: number;
-  remaining_amount: number;
-  win_loss_result: boolean;
-  actual_round_results: string;
-  betting_time: Date;
-  payment_time: Date;
-  ip_address: string;
-  bet_state: boolean;
-  not_cancel: boolean;
-};
-export type CodeLookupData = {
-  data: {
-    code_look_up: CodeLookups[];
-    pagination: {
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-    };
-    summary_result: SummaryResults[];
-  };
-};
-export type SummaryResults = {
-  total_betting_amount: number;
-  total_valid_amount: number;
-  total_win_loss_amount: number;
-  total_rows: number;
-  total_commission: number;
 }; */

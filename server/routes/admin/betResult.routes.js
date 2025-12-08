@@ -5,11 +5,10 @@ const {
   createBetResult,
   updateBetResult,
   deleteBetResult,
-  getDailyReports,
-  getUserBetResultsbyDate,
-  getAgentsAndSubAgentbyDate,
-  getMembersBetsbyDate,
-  getCodeLookUpData
+  getCodeLookUps,
+  getSummaryReports,
+  getDailyReports
+  
 } = require("../../controllers/admin/betResult.controller.js");
 
 const router = express.Router();
@@ -19,9 +18,7 @@ router.get("/:id", getBetResult);
 router.post("/", createBetResult);
 router.put("/:id", updateBetResult);
 router.delete("/:id", deleteBetResult);
+router.get("/report_mamnagement/code_lookup", getCodeLookUps);
+router.get("/report_mamnagement/summary_report", getSummaryReports);
 router.get("/report_mamnagement/daily_report", getDailyReports);
-router.get("/report_mamnagement/user_bet_results", getUserBetResultsbyDate);
-router.get("/report_mamnagement/agent_subagent_info", getAgentsAndSubAgentbyDate);
-router.get("/report_mamnagement/get_member_bets", getMembersBetsbyDate);
-router.get("/report_mamnagement/get_code_lookup", getCodeLookUpData);
 module.exports = router;
