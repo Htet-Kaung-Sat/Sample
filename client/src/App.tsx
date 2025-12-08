@@ -9,33 +9,37 @@ import AdminMain from "./layouts/admin/Main";
 import OperatorMain from "./layouts/operator/Main";
 import Main from "./layouts/user/Main";
 import {
-  AdminLogin,
-  Dashboard,
-  ChangePassword,
-  SubAccount,
-  UserManagement,
-  BasicInformation,
-  NewUser,
-  Acting,
-  Member,
-  UserSearch,
-  PlayerLoginLog,
   AccountInformation,
-  OnlinePlayer,
-  PersonnelManagement,
-  CodeLookup,
-  SummaryReport,
-  TabletopReport,
+  Acting,
+  AdminLogin,
+  BasicInformation,
   BootReport,
+  ChangePassword,
+  CodeLookup,
   DailyReport,
+  Dashboard,
   DeskDetail,
   DeskForm,
   DeskList,
+  Member,
+  ModifyStatus,
+  NewUser,
+  OnlinePlayer,
   OperationLog,
+  PersonnelManagement,
+  PlayerLoginLog,
+  RedLimitConfiguration,
+  SubAccount,
+  SummaryReport,
+  TabletopReport,
+  TopUp,
+  UserChangePassword,
+  UserManagement,
+  UserSearch,
 } from "./pages/admin";
 import Error from "./pages/Error";
-import { Home, Login } from "./pages/user";
 import { OperatorHome, OperatorLogin } from "./pages/operator";
+import { Home, Login } from "./pages/user";
 
 function App() {
   const router = createBrowserRouter([
@@ -88,6 +92,10 @@ function App() {
             { path: "member", element: <Member /> },
           ],
         },
+        { path: "topup", element: <TopUp /> },
+        { path: "modify_status", element: <ModifyStatus /> },
+        { path: "user_change_password", element: <UserChangePassword /> },
+        { path: "red_limit_config", element: <RedLimitConfiguration /> },
         { path: "user_search", element: <UserSearch /> },
         { path: "player_login_log", element: <PlayerLoginLog /> },
         { path: "account_information", element: <AccountInformation /> },

@@ -7,6 +7,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const MemberPage = () => {
   const stored = localStorage.getItem("loginUser");
@@ -17,6 +18,7 @@ const MemberPage = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const { setIsLoading } = useLoading();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (account) fetchMembers();
@@ -76,9 +78,43 @@ const MemberPage = () => {
     {
       id: "actions",
       header: "操作",
-      cell: () => {
+      cell: ({ row }) => {
+        const handleAction = (e: React.ChangeEvent<HTMLSelectElement>) => {
+          const value = e.target.value;
+
+          switch (value) {
+            case "topup":
+              navigate(`/admin/topup?id=${row.original.id}`);
+              break;
+
+            case "changestatus":
+              navigate(`/admin/modify_status?id=${row.original.id}`);
+              break;
+
+            case "changepassword":
+              navigate(`/admin/user_change_password?id=${row.original.id}`);
+              break;
+
+            case "cardlimit":
+              navigate(`/admin/red_limit_config?id=${row.original.id}`);
+              break;
+
+            case "changenickname":
+              console.log("Change nickname");
+              break;
+
+            default:
+              break;
+          }
+
+          e.target.value = "";
+        };
         return (
-          <select className="border rounded px-2 py-1" defaultValue="">
+          <select
+            className="border rounded px-2 py-1"
+            defaultValue=""
+            onChange={handleAction}
+          >
             <option value="" disabled>
               操作
             </option>

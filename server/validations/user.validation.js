@@ -20,7 +20,14 @@ const updateUserSchema = Joi.object({
   role_id: Joi.number().integer().optional(),
 });
 
+const updateUserBalanceSchema = Joi.object({
+  amount: Joi.number().required(),
+  remark: Joi.string().min(2).max(100).optional(),
+  status: Joi.string().required(),
+});
+
 module.exports = {
   createUserSchema,
   updateUserSchema,
+  updateUserBalanceSchema
 };

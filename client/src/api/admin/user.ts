@@ -20,9 +20,14 @@ export const createUser = async (payload: User) => {
 };
 
 export interface updateUserPayload {
-  name: string;
+  name?: string;
   account: string;
   password?: string;
+}
+export interface updateUserBalance {
+  amount: number;
+  status: string;
+  remark?: string;
 }
 
 export const updateUser = async (id: number, payload: updateUserPayload) => {
@@ -75,5 +80,29 @@ export const getMembers = async ({
   const { data } = await API.get("/admin/users/user_management/members", {
     params: { page, limit, account },
   });
+  return data;
+};
+
+export const getMemberAndUpperAgent = async (
+  filters = {}
+): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get("/admin/users/user_management/topup", {
+    params,
+  });
+  return data;
+};
+
+export const updateUserBalance = async (
+  agentId: number,
+  memberId: number,
+  payload: updateUserBalance
+) => {
+  const { data } = await API.put(
+    `/admin/users/user_management/topup_update/${agentId}/${memberId}`,
+    payload
+  );
   return data;
 };
