@@ -38,7 +38,7 @@ const DataTable = <TData, TValue>({
         </div>
       )}
       <Table>
-        <TableHeader className={title !== "" ? "" : "bg-gray-700"}>
+        <TableHeader className={title !== "" ? "" : "bg-black"}>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {

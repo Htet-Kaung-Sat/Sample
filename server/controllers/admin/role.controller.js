@@ -6,20 +6,6 @@ const {
 } = require("../../validations/role.validation.js");
 
 const { Op } = require("sequelize");
-const createRole = async (req, res) => {
-  try {
-    const { error, value } = createRoleSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-
-    const exists = await Role.findOne({ where: { name: value.name } });
-    if (exists) return response(res, 400, false, "Role already exists");
-
-    const role = await Role.create(value);
-    response(res, 201, true, "Role created successfully", { role });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
 
 const getRoles = async (req, res) => {
   try {
@@ -56,6 +42,21 @@ const getRole = async (req, res) => {
   }
 };
 
+const createRole = async (req, res) => {
+  try {
+    const { error, value } = createRoleSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+
+    const exists = await Role.findOne({ where: { name: value.name } });
+    if (exists) return response(res, 400, false, "Role already exists");
+
+    const role = await Role.create(value);
+    response(res, 201, true, "Role created successfully", { role });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
 const updateRole = async (req, res) => {
   try {
     const { error, value } = updateRoleSchema.validate(req.body);
@@ -86,9 +87,9 @@ const deleteRole = async (req, res) => {
 };
 
 module.exports = {
-  createRole,
   getRoles,
   getRole,
+  createRole,
   updateRole,
   deleteRole,
 };

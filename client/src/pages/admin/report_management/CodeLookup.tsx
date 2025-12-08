@@ -1,4 +1,4 @@
-import { getCodeLookUpData } from "@/api/admin/betResult";
+import { getCodeLookUps } from "@/api/admin/betResult";
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
 import "@/assets/css/report_management/codelookup.css";
@@ -7,15 +7,11 @@ import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import SelectField from "@/components/shared/SelectField";
 import { useLoading } from "@/contexts/LoadingContext";
+import type { DefaultSelect } from "@/types";
 import { CodeLookups, Desk, Game, SummaryResults } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-
-declare interface DefaultSelect {
-  id: number;
-  name: string;
-}
 const CodeLookup = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -124,9 +120,9 @@ const CodeLookup = () => {
     };
     try {
       setIsLoading(true);
-      const result = await getCodeLookUpData(filters);
-      setCodeLookUps(result.data.code_look_up);
-      setSummaryResults(result.data.summary_result);
+      const result = await getCodeLookUps(filters);
+      setCodeLookUps(result.data.codeLookups);
+      setSummaryResults(result.data.summaryResult);
       setCodePage(result.data.pagination.page);
       setTotalItems(result.data.pagination.total);
     } catch (error) {
@@ -138,38 +134,10 @@ const CodeLookup = () => {
   const handleExport = () => console.log("Image 2 Export");
 
   const columns: ColumnDef<CodeLookups>[] = [
-    {
-      accessorKey: "order_number",
-      header: "注单号",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : ""}</span>;
-      },
-    },
-    {
-      accessorKey: "account_number",
-      header: "帐号",
-      cell: ({ getValue }) => {
-        if (getValue() == null) return "";
-        return <span>{String(getValue())}</span>;
-      },
-    },
-    {
-      accessorKey: "real_name",
-      header: "真实姓名",
-      cell: ({ getValue }) => {
-        if (getValue() == null) return "";
-        return <span>{String(getValue())}</span>;
-      },
-    },
-    {
-      accessorKey: "desk_name",
-      header: "台号",
-      cell: ({ getValue }) => {
-        if (getValue() == null) return "";
-        return <span>{String(getValue())}</span>;
-      },
-    },
+    { accessorKey: "order_number", header: "注单号" },
+    { accessorKey: "account_number", header: "帐号" },
+    { accessorKey: "real_name", header: "真实姓名" },
+    { accessorKey: "desk_name", header: "台号" },
     { accessorKey: "bureau", header: "靴局" },
     {
       accessorKey: "bet_name",
@@ -179,14 +147,8 @@ const CodeLookup = () => {
         return <span className="font-green">{String(getValue())}</span>;
       },
     },
-    {
-      accessorKey: "betting_amount",
-      header: "投注",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
+    { accessorKey: "betting_amount", header: "投注" },
+
     {
       accessorKey: "valid_amount",
       header: "有效投注",
@@ -195,14 +157,7 @@ const CodeLookup = () => {
         return <span>{data ? data : 0}</span>;
       },
     },
-    {
-      accessorKey: "commission",
-      header: "佣金",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
+    { accessorKey: "commission", header: "佣金" },
     {
       accessorKey: "win_loss_amount",
       header: "输赢金额",
@@ -310,9 +265,9 @@ const CodeLookup = () => {
       accessorKey: "bet_state",
       header: "状态",
       cell: ({ row }) => {
-        const not_cancel = row.original.not_cancel;
+        const cancel_flg = row.original.cancel_flg;
         const betState = row.original.bet_state;
-        const stateText = !not_cancel
+        const stateText = cancel_flg
           ? "已撤销"
           : betState
           ? "已結算"
@@ -324,46 +279,11 @@ const CodeLookup = () => {
   ];
 
   const columnSummary: ColumnDef<SummaryResults>[] = [
-    {
-      accessorKey: "total_betting_amount",
-      header: "总投注",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
-    {
-      accessorKey: "total_valid_amount",
-      header: "总输赢",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
-    {
-      accessorKey: "total_win_loss_amount",
-      header: "总输赢",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
-    {
-      accessorKey: "total_rows",
-      header: "总下单量",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
-    {
-      accessorKey: "total_commission",
-      header: "总佣金",
-      cell: ({ getValue }) => {
-        const data = getValue() as number;
-        return <span>{data ? data : 0}</span>;
-      },
-    },
+    { accessorKey: "total_betting_amount", header: "总投注" },
+    { accessorKey: "total_valid_amount", header: "总输赢" },
+    { accessorKey: "total_win_loss_amount", header: "总输赢" },
+    { accessorKey: "total_rows", header: "总下单量" },
+    { accessorKey: "total_commission", header: "总佣金" },
   ];
 
   return (

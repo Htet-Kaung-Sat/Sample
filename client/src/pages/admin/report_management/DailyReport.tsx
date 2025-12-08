@@ -33,11 +33,29 @@ const DailyReport = () => {
   const columns: ColumnDef<DailyReports>[] = [
     { accessorKey: "date", header: "日期" },
     { accessorKey: "total_amount", header: "总投注额" },
-    { accessorKey: "valid_amount", header: "有效投注额" },
+    { accessorKey: "valid_total_amount", header: "有效投注额" },
     { accessorKey: "wash_code_amount", header: "洗码额" },
-    { accessorKey: "win_lose_amount", header: "输赢" },
+    {
+      accessorKey: "win_lose_total_amount",
+      header: "输赢",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
+      },
+    },
     { accessorKey: "wash_code_payment", header: "洗码款" },
-    { accessorKey: "total_win_lose", header: "总输赢" },
+    {
+      accessorKey: "total_win_lose",
+      header: "总输赢",
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return (
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+        );
+      },
+    },
   ];
   return (
     <div>

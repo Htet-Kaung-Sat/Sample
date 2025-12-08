@@ -33,9 +33,7 @@ const TabletopReport = () => {
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
-          <span className={data && data >= 0 ? "" : "text-red-600"}>
-            {data ? data : 0}
-          </span>
+          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
         );
       },
     },

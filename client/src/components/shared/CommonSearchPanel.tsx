@@ -26,6 +26,7 @@ interface CommonSearchPanelProps {
   initFlg: boolean;
   commonPage?: number | undefined;
   commonPageSize?: number | undefined;
+  summaryFlg?: boolean;
 }
 
 const formatForOutput = (date: Date | null, includeTime: boolean): string => {
@@ -45,6 +46,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
   initFlg = false,
   commonPage = 0,
   commonPageSize = 0,
+  summaryFlg = false,
 }) => {
   const [activeRangeButton, setActiveRangeButton] =
     useState<QuickDateRange>(initialRange);
@@ -214,7 +216,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
     if (startDateObj && endDateObj && initFlg) {
       handleAction(onSearch);
     }
-  }, []);
+  }, [summaryFlg]);
 
   const handleQuickClick = (rangeType: Exclude<QuickDateRange, null>) => {
     calculateDateRange(rangeType);
