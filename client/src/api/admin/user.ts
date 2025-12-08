@@ -21,8 +21,9 @@ export const createUser = async (payload: User) => {
 
 export interface updateUserPayload {
   name?: string;
-  account: string;
+  account?: string;
   password?: string;
+  nick_name?: string;
 }
 export interface updateUserBalance {
   amount: number;

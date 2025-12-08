@@ -18,6 +18,7 @@ const updateUserSchema = Joi.object({
   password: Joi.string().min(6).optional(),
   state: Joi.string().valid("online", "offline").optional(),
   role_id: Joi.number().integer().optional(),
+  nick_name: Joi.string().optional(),
 });
 
 const updateUserBalanceSchema = Joi.object({

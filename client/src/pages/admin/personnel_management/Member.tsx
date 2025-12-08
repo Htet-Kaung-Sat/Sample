@@ -84,23 +84,25 @@ const MemberPage = () => {
 
           switch (value) {
             case "topup":
-              navigate(`/admin/topup?id=${row.original.id}`);
+              navigate(`/admin/member/topup?id=${row.original.id}`);
               break;
 
             case "changestatus":
-              navigate(`/admin/modify_status?id=${row.original.id}`);
+              navigate(`/admin/member/modify_status?id=${row.original.id}`);
               break;
 
             case "changepassword":
-              navigate(`/admin/user_change_password?id=${row.original.id}`);
+              navigate(
+                `/admin/member/user_change_password?id=${row.original.id}`
+              );
               break;
 
             case "cardlimit":
-              navigate(`/admin/red_limit_config?id=${row.original.id}`);
+              navigate(`/admin/member/red_limit_config?id=${row.original.id}`);
               break;
 
             case "changenickname":
-              console.log("Change nickname");
+              navigate(`/admin/member/update_nickname?id=${row.original.id}`);
               break;
 
             default:

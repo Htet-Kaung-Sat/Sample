@@ -32,7 +32,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { InferType } from "yup";
 
-const TopUp = () => {
+const MemberTopUp = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const { isLoading, setIsLoading } = useLoading();
@@ -71,7 +71,6 @@ const TopUp = () => {
           member_id: Number(memberId),
           agent_id: Number(loginUser?.id),
         };
-        console.log(payload);
         const result = await getMemberAndUpperAgent(payload);
         setAgentMembers(result.data.users ?? []);
       }
@@ -247,7 +246,7 @@ const TopUp = () => {
             onConfirm={() => {
               console.log("Confirmed unlock action");
               setErrorDialogOpen(false);
-              navigate(`/admin/topup?id=${memberId}`);
+              navigate(`/admin/member/topup?id=${memberId}`);
             }}
             status="fail"
             title="错误消息"
@@ -257,11 +256,11 @@ const TopUp = () => {
             open={successDialogOpen}
             onClose={() => {
               setSuccessDialogOpen(false);
-              navigate(`/admin/topup?id=${memberId}`);
+              navigate(`/admin/member/topup?id=${memberId}`);
             }}
             onConfirm={() => {
               setSuccessDialogOpen(false);
-              navigate(`/admin/topup?id=${memberId}`);
+              navigate(`/admin/member/topup?id=${memberId}`);
               fetchMemberAndUpperAgent();
             }}
             status="success"
@@ -284,4 +283,4 @@ const TopUp = () => {
   );
 };
 
-export default TopUp;
+export default MemberTopUp;
