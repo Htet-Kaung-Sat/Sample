@@ -1,9 +1,11 @@
 const { where } = require("sequelize");
-const { User, Role } = require("../../models");
+const { sequelize, User, Role } = require("../../models");
 const { response } = require("../../utils/response.js");
+const { Op } = require("sequelize");
 const {
   createUserSchema,
   updateUserSchema,
+  updateUserBalanceSchema
 } = require("../../validations/user.validation.js");
 
 const getUsers = async (req, res) => {
@@ -214,13 +216,73 @@ const getMembers = async (req, res) => {
   }
 };
 
+const getMemberAndUpperAgent = async (req, res) => {
+  try {
+    const memberId = req.query.member_id
+    const agentId = req.query.agent_id
+    const users = await User.findAll({
+      where: {
+        id: { [Op.in]: [memberId, agentId] },
+      },
+    });
+    return response(res, 200, true, "Users fetched successfully", {users});
+  } catch (error) {
+    return response(res, 500, false, "Server error", { error: error.message });
+  }
+}
+
+const updateUserBalance = async (req, res) => {
+  const t = await sequelize.transaction();
+  try {
+    const { error, value } = updateUserBalanceSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+    const { amount, status, remark } = value;
+    const memberId = req.params.memberId
+    const agentId = req.params.agentId
+    const users = await User.findAll({
+      where: {
+        id: { [Op.in]: [memberId, agentId] },
+      },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    if (users.length !== 2)
+      return res.status(404).json({ success: false, message: "Member or Agent not found" });
+    const member = users.find(u => u.id == memberId);
+    const agent = users.find(u => u.id == agentId);
+    if (!member || !agent)
+      return res.status(404).json({ success: false, message: "Member or Agent not found" });
+    if (status === "1") {
+      if (agent.balance < Number(amount))
+        return res.status(400).json({ success: false, message: "Agent balance not enough" });
+      member.balance += Number(amount);
+      agent.balance -= Number(amount);
+    } else if (status === "2") {
+      if (member.balance < Number(amount))
+        return res.status(400).json({ success: false, message: "Member balance not enough" });
+      member.balance -= Number(amount);
+      agent.balance += Number(amount);
+    } else {
+      return res.status(400).json({ success: false, message: "Invalid status" });
+    }
+    await member.save({ transaction: t });
+    await agent.save({ transaction: t });
+    await t.commit(); 
+    response(res, 200, true, "Balance Update Sucessfully.");
+  } catch (err) {
+    await t.rollback();
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
 
 module.exports = {
+  createUser,
   getUsers,
   getUser,
-  createUser,
   updateUser,
   deleteUser,
   getAgents,
   getMembers,
+  getMemberAndUpperAgent,
+  updateUserBalance
 };

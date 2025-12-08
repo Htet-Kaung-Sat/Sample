@@ -17,7 +17,13 @@ import {
   BasicInformation,
   NewUser,
   Acting,
+  MemberLayout,
   Member,
+  MemberTopUp,
+  MemberModifyStatus,
+  MemberChangePassword,
+  MemberRedLimitConfiguration,
+  MemberNickName,
   UserSearch,
   PlayerLoginLog,
   AccountInformation,
@@ -34,8 +40,8 @@ import {
   OperationLog,
 } from "./pages/admin";
 import Error from "./pages/Error";
-import { Home, Login } from "./pages/user";
 import { OperatorHome, OperatorLogin } from "./pages/operator";
+import { Home, Login } from "./pages/user";
 
 function App() {
   const router = createBrowserRouter([
@@ -86,6 +92,20 @@ function App() {
             { path: "new_user", element: <NewUser /> },
             { path: "acting", element: <Acting /> },
             { path: "member", element: <Member /> },
+          ],
+        },
+        {
+          path: "member",
+          element: <MemberLayout />,
+          children: [
+            { path: "topup", element: <MemberTopUp /> },
+            { path: "modify_status", element: <MemberModifyStatus /> },
+            { path: "user_change_password", element: <MemberChangePassword /> },
+            {
+              path: "red_limit_config",
+              element: <MemberRedLimitConfiguration />,
+            },
+            { path: "update_nickname", element: <MemberNickName /> },
           ],
         },
         { path: "user_search", element: <UserSearch /> },
