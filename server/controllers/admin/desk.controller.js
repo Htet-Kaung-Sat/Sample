@@ -1,6 +1,5 @@
-const { Desk,Game,User} = require("../../models");
+const { Desk, Game, sequelize} = require("../../models");
 const { response } = require("../../utils/response.js");
-const { sequelize } = require('../../models');
 const {
   createDeskSchema,
   updateDeskSchema,
@@ -136,99 +135,70 @@ const deleteDesk = async (req, res) => {
   }
 };
 
-const getTableTops = async (req, res) => {
+const getTabletopReports = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
-
     let dateCondition = "";
     let replacements = {};
-
     if (startDate && endDate) {
       dateCondition = "AND gr.createdAt BETWEEN :startDate AND :endDate";
       replacements.startDate = startDate;
       replacements.endDate = endDate;
     }
-
-    const [tableTops] = await sequelize.query(`
+    const [tabletopReports] = await sequelize.query(`
       SELECT 
-          d.id,
-          d.name,
-          d.desk_no,
-          COALESCE(SUM(br.amount), 0) AS total_amount,
-          COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = TRUE THEN br.actual_win_lose_amount ELSE 0 END), 0) AS win_total_amount,
-          COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = FALSE THEN br.actual_win_lose_amount ELSE 0 END), 0) AS lose_total_amount,
-          COALESCE(SUM(br.amount), 0) - COALESCE(SUM(CASE WHEN br.isBetted = FALSE THEN br.amount ELSE 0 END), 0) AS valid_total_amount,
-          COALESCE(SUM(br.amount), 0) AS wash_code_volume,
-          COALESCE(SUM(br.amount) * 0.008, 0) AS water_bill
+        d.id,
+        d.name,
+        d.desk_no,
+        COALESCE(
+          SUM(
+            CASE WHEN br.cancel_flg = TRUE OR (br.cancel_flg = FALSE AND br.settle_flg = TRUE)
+              THEN br.amount 
+              ELSE 0 
+            END
+          ), 0
+        ) AS total_amount,
+        COALESCE(
+          SUM(
+            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+              THEN br.amount 
+              ELSE 0 
+            END
+          ), 0
+        ) AS valid_total_amount,
+        COALESCE(
+          SUM(
+            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+              THEN 
+                CASE WHEN br.win_lose_flg = TRUE 
+                  THEN br.actual_win_lose_amount
+                  ELSE -br.actual_win_lose_amount 
+                END
+              ELSE 0
+            END
+          )
+        ) AS win_lose_total_amount,
+        0 AS wash_code_volume,
+        0 AS water_bill
       FROM Desks d
-      LEFT JOIN GameSessions gs ON gs.desk_id = d.id
-      LEFT JOIN GameRounds gr ON gr.session_id = gs.id ${dateCondition}
-      LEFT JOIN Bets b ON b.round_id = gr.id
-      LEFT JOIN BetResults br ON br.bet_id = b.id
+        LEFT JOIN GameSessions gs 
+          ON gs.desk_id = d.id
+        LEFT JOIN GameRounds gr 
+          ON gr.session_id = gs.id 
+          ${dateCondition}
+        LEFT JOIN Bets b 
+          ON b.round_id = gr.id
+        LEFT JOIN BetResults br 
+          ON br.bet_id = b.id
       GROUP BY d.id
       ORDER BY d.id;
     `, { replacements });
-    response(res, 200, true, "Desk Summary fetched successfully", { tableTops });
+    response(res, 200, true, "Desk Summary fetched successfully", { tabletopReports });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ message: "Server error" });
+    return res.status(500).json({ error: error.message });
   }
 };
-
-const getBootSummary = async (req, res) => {
-  try {
-    const deskId = parseInt(req.params.deskId);
-    const { startDate, endDate } = req.query;
-
-    let dateJoinCondition = "";
-    const replacements = { deskId };
-
-    if (startDate && endDate) {
-      dateJoinCondition = `
-        AND gr.createdAt BETWEEN :startDate AND :endDate
-      `;
-      replacements.startDate = startDate;
-      replacements.endDate = endDate;
-    }
-
-    const [bootSummaries] = await sequelize.query(
-      `
-      SELECT 
-        d.id,
-        COUNT(DISTINCT gs.id) AS total_sessions,
-        COALESCE(SUM(br.amount), 0) AS total_amount,
-        COALESCE(SUM(br.amount), 0) -
-        COALESCE(SUM(CASE WHEN br.isBetted = FALSE THEN br.amount ELSE 0 END), 0) AS valid_total_amount,
-        COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = TRUE THEN br.actual_win_lose_amount ELSE 0 END), 0) AS win_total_amount,
-        COALESCE(SUM(CASE WHEN br.isBetted = TRUE AND br.isWin = FALSE THEN br.actual_win_lose_amount ELSE 0 END), 0) AS lose_total_amount,
-        COALESCE(SUM(br.amount), 0) AS wash_code_volume,
-        COALESCE(SUM(br.amount) * 0.008, 0) AS commission_fee
-      FROM Desks d
-      LEFT JOIN GameSessions gs ON gs.desk_id = d.id
-      LEFT JOIN GameRounds gr 
-        ON gr.session_id = gs.id
-        ${dateJoinCondition}
-      LEFT JOIN Bets b ON b.round_id = gr.id
-      LEFT JOIN BetResults br ON br.bet_id = b.id
-      WHERE d.id = :deskId
-      GROUP BY d.id
-      ORDER BY d.id;
-      `,
-      { replacements }
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Boot Summary fetched successfully",
-      data: { bootSummaries }
-    });
-
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Server error" });
-  }
-};
-
 
 module.exports = {
   getDesks,
@@ -236,6 +206,5 @@ module.exports = {
   createDesk,
   updateDesk,
   deleteDesk,
-  getTableTops,
-  getBootSummary
+  getTabletopReports
 };

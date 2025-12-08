@@ -1,4 +1,4 @@
-import "@/assets/css/CommonSearchPanel.css";
+import "@/assets/css/report_management/commonsearchpanel.css";
 import { DateTimePicker } from "@/components/shared/DateTimePicker";
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useState } from "react";
