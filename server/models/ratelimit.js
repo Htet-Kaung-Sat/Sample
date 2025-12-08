@@ -14,6 +14,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "game_id",
         as: "game",
       });
+      RateLimit.hasMany(models.ResultRateLimit, {
+        foreignKey: "rate_limit_id",
+        as: "results"
+      });
     }
   }
   RateLimit.init({
