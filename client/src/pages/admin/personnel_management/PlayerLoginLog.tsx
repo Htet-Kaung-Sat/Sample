@@ -1,22 +1,77 @@
+import { getLoginInfos } from "@/api/admin/logininfo";
 import BasePagination from "@/components/shared/BasePagination";
+import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
-import { DateTimePicker } from "@/components/shared/DatePicker";
-import InputField from "@/components/shared/InputField";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Icons } from "@/components/ui/icons";
-import { PlayerLoginLogs } from "@/types";
+import { useLoading } from "@/contexts/LoadingContext";
+import { LoginInfo } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { formatLocalDateTime } from "@/utils/dateFormat";
+import InputField from "@/components/shared/InputField";
 
 const PlayerLoginLog = () => {
-  const columns: ColumnDef<PlayerLoginLogs>[] = [
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [targetAccount, setTargetAccount] = useState("");
+  const [ipAddress, setIpAddress] = useState("");
+  const [playerLoginLogs, setPlayerLoginLogs] = useState<LoginInfo[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const { setIsLoading } = useLoading();
+
+  const handlePageChange = async (page: number) => {
+    setCurrentPage(page);
+    const finalStartStr = startDate;
+    const finalEndStr = endDate;
+    await handleSearch(finalStartStr, finalEndStr, page, pageSize);
+  };
+
+  const handleLimitChange = async (limit: number) => {
+    setPageSize(limit);
+    setCurrentPage(1);
+    const finalStartStr = startDate;
+    const finalEndStr = endDate;
+    await handleSearch(finalStartStr, finalEndStr, 1, limit);
+  };
+
+  const handleSearch = async (
+    startDate: string,
+    endDate: string,
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
+  ) => {
+    setStartDate(startDate);
+    setEndDate(endDate);
+    setPlayerLoginLogs([]);
+    const filters = {
+      startDate,
+      endDate,
+      targetAccount,
+      ipAddress,
+      page: commonPage,
+      limit: commonPageSize,
+      include: "user",
+    };
+    try {
+      setIsLoading(true);
+      const result = await getLoginInfos(filters);
+      setPlayerLoginLogs(result.data.loginInfos);
+      setCurrentPage(result.data.pagination.page);
+      setTotalItems(result.data.pagination.total);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const columns: ColumnDef<LoginInfo>[] = [
     {
       accessorKey: "serial_number",
       header: "编号",
     },
     {
-      accessorKey: "account_no",
+      accessorKey: "user.account",
       header: "帐号",
     },
     {
@@ -24,11 +79,14 @@ const PlayerLoginLog = () => {
       header: "状态",
     },
     {
-      accessorKey: "dateTime",
+      accessorKey: "createdAt",
       header: "时间",
+      cell: ({ getValue }) => {
+        return <span>{formatLocalDateTime(String(getValue()))}</span>;
+      },
     },
     {
-      accessorKey: "device",
+      accessorKey: "equipment",
       header: "使用设备",
     },
     {
@@ -36,129 +94,75 @@ const PlayerLoginLog = () => {
       header: "浏览器",
     },
     {
-      accessorKey: "ip_location",
+      accessorKey: "ip_address",
       header: "IP位置",
     },
   ];
-
-  const logsData = useMemo<PlayerLoginLogs[]>(
-    () => [
-      {
-        serial_number: "1",
-        account_no: "user001",
-        state: "成功登录",
-        dateTime: "2025-01-10 14:32:10",
-        device: "Windows 10",
-        browser: "Chrome",
-        ip_location: "Singapore",
-      },
-      {
-        serial_number: "2",
-        account_no: "user002",
-        state: "失败",
-        dateTime: "2025-01-10 15:18:44",
-        device: "iPhone 14",
-        browser: "Safari",
-        ip_location: "Myanmar",
-      },
-      {
-        serial_number: "3",
-        account_no: "user003",
-        state: "成功登录",
-        dateTime: "2025-01-11 09:22:11",
-        device: "MacOS",
-        browser: "Chrome",
-        ip_location: "Taiwan",
-      },
-      {
-        serial_number: "3",
-        account_no: "user003",
-        state: "成功登录",
-        dateTime: "2025-01-11 09:22:11",
-        device: "MacOS",
-        browser: "Chrome",
-        ip_location: "Taiwan",
-      },
-      {
-        serial_number: "3",
-        account_no: "user003",
-        state: "成功登录",
-        dateTime: "2025-01-11 09:22:11",
-        device: "MacOS",
-        browser: "Chrome",
-        ip_location: "Taiwan",
-      },
-      {
-        serial_number: "3",
-        account_no: "user003",
-        state: "成功登录",
-        dateTime: "2025-01-11 09:22:11",
-        device: "MacOS",
-        browser: "Chrome",
-        ip_location: "Taiwan",
-      },
-      {
-        serial_number: "3",
-        account_no: "user003",
-        state: "成功登录",
-        dateTime: "2025-01-11 09:22:11",
-        device: "MacOS",
-        browser: "Chrome",
-        ip_location: "Taiwan",
-      },
-    ],
-    []
-  );
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const pageSize = 5;
-  const totalItems = logsData.length;
-  const start = (currentPage - 1) * pageSize;
-  const end = start + pageSize;
-  const paginatedData = logsData.slice(start, end);
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold">Player Login Log</h2>
-      <Card className="max-w-6xl w-full p-4">
-        <CardContent>
-          <fieldset>
-            <form className="space-y-3">
-              <div className="flex gap-4 items-center">
-                <div className="w-full">
-                  <InputField id="name" label="帐号" type="text" />
-                </div>
-                <div className="w-full">
-                  <InputField id="parent\_name" label="IP位置" type="text" />
-                </div>
-                <div className="w-full">
-                  <DateTimePicker label="从" />
-                </div>
-                <div>
-                  <Icons.circleArrowRight className="mt-5" />
-                </div>
-                <div className="w-full">
-                  <DateTimePicker label="到" />
-                </div>
-              </div>
-              <div>
-                <Button variant="info" type="submit">
-                  <Icons.save />
-                  Search
-                </Button>
-              </div>
-            </form>
-          </fieldset>
-        </CardContent>
-      </Card>
-      <DataTable columns={columns} data={paginatedData} title="玩家登录日誌" />
-      <BasePagination
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={setCurrentPage}
-      />
+    <div>
+      <CommonSearchPanel
+        onSearch={handleSearch}
+        initFlg={true}
+        showButton={false}
+        commonPage={currentPage}
+        commonPageSize={pageSize}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+          <div className="filter-item">
+            <label
+              className="filter-label"
+              style={{
+                textAlign: "left",
+              }}
+            >
+              帐号
+            </label>
+            <div style={{ marginLeft: "-15px" }}>
+              <InputField
+                id="targetAccountInput"
+                defaultValue={targetAccount}
+                required={false}
+                onChange={(e) => {
+                  setTargetAccount(e.target.value);
+                }}
+              />
+            </div>
+          </div>
+          <div className="filter-item">
+            <label
+              className="filter-label"
+              style={{
+                textAlign: "left",
+              }}
+            >
+              IP位置
+            </label>
+            <div style={{ marginLeft: "-10px" }}>
+              <InputField
+                id="ipAddressInput"
+                defaultValue={ipAddress}
+                required={false}
+                onChange={(e) => {
+                  setIpAddress(e.target.value);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </CommonSearchPanel>
+      <div className="mt-2">
+        <DataTable columns={columns} data={playerLoginLogs} />
+      </div>
+      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+        <BasePagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          initialLimit={pageSize}
+          onPageChange={handlePageChange}
+          onLimitChange={handleLimitChange}
+        />
+      </div>
     </div>
   );
 };
-
 export default PlayerLoginLog;

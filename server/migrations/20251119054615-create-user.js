@@ -19,20 +19,10 @@ module.exports = {
         onUpdate: "CASCADE",
         onDelete: "CASCADE",
       },
-      serial_number: {
-        allowNull: false,
-        unique: true,
-        type: Sequelize.INTEGER,
-      },
       account: {
         allowNull: false,
         unique: true,
         type: Sequelize.STRING,
-      },
-      level: {
-        allowNull: true,
-        unique: false,
-        type: Sequelize.INTEGER,
       },
       creator_account: {
         allowNull: true,
@@ -49,6 +39,11 @@ module.exports = {
       password: {
         allowNull: false,
         type: Sequelize.STRING,
+      },
+      level: {
+        allowNull: true,
+        unique: false,
+        type: Sequelize.INTEGER,
       },
       state: {
         allowNull: false,

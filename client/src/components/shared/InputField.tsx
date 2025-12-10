@@ -8,11 +8,12 @@ import { UseFormRegisterReturn } from "react-hook-form";
 
 type InputFieldProps = {
   id: string;
-  label: string;
+  label?: string;
   type?: string;
   registerProps?: UseFormRegisterReturn;
   error?: string;
   required?: boolean;
+  value?: string;
   defaultValue?: string;
   disabled?: boolean;
   readOnly?: boolean;
@@ -20,22 +21,25 @@ type InputFieldProps = {
   horizontal?: boolean;
   labelSize?: string;
   labelWidth?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
 const InputField = ({
   id,
-  label,
+  label = "",
   type = "text",
+  registerProps,
+  error,
+  required = true,
+  value,
   defaultValue = "",
   disabled = false,
   readOnly = false,
   placeholder = "",
-  registerProps,
-  error,
-  required = true,
   horizontal = false,
   labelSize = "text-sm",
   labelWidth = "md:w-30",
+  onChange,
 }: InputFieldProps) => {
   const wrapperClass = horizontal
     ? "flex flex-col md:flex-row md:items-center gap-2"
@@ -45,6 +49,7 @@ const InputField = ({
 
   const isPassword = type === "password";
   const currentType = isPassword && showPassword ? "text" : type;
+  const valueProps = value !== undefined ? { value } : { defaultValue };
   return (
     <div className={wrapperClass}>
       <Label htmlFor={id} className={labelClass}>
@@ -61,10 +66,11 @@ const InputField = ({
             <Input
               id={id}
               type={currentType}
-              defaultValue={defaultValue}
+              {...valueProps}
               placeholder={placeholder}
               disabled={disabled}
               readOnly={readOnly}
+              onChange={onChange}
               {...registerProps}
               className={cn(
                 "w-full rounded-md border px-2 py-1 transition-shadow",

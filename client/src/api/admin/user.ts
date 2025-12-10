@@ -19,70 +19,44 @@ export const createUser = async (payload: User) => {
   return data;
 };
 
-export interface updateUserPayload {
-  name?: string;
-  account?: string;
-  password?: string;
-  nick_name?: string;
-}
+export const updateUser = async (id: number, filters = {}) => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.put(`/admin/users/${id}`, params);
+  return data;
+};
+
+export const getAgentTrees = async (filters = {}): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get("/admin/users/user_management/agent_tree", {
+    params,
+  });
+  return data;
+};
+
+export const checkExistOrNotAgents = async (
+  filters = {}
+): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get(
+    "/admin/users/user_management/check_agent_tree",
+    {
+      params,
+    }
+  );
+  return data;
+};
+
 export interface updateUserBalance {
   amount: number;
   status: string;
   remark?: string;
 }
-
-export const updateUser = async (id: number, payload: updateUserPayload) => {
-  const { data } = await API.put(`/admin/users/${id}`, payload);
-  return data;
-};
-
-interface GetAgentsParams {
-  page: number;
-  limit: number;
-  account: string;
-}
-interface ResponseData {
-  data: {
-    users: User[];
-    pagination: {
-      total: number;
-    };
-  };
-}
-export const getAgents = async ({
-  page,
-  limit,
-  account,
-}: GetAgentsParams): Promise<ResponseData> => {
-  const { data } = await API.get("/admin/users/user_management/acting", {
-    params: { page, limit, account },
-  });
-  return data;
-};
-
-interface GetMembersFilters {
-  page?: number;
-  limit?: number;
-  account?: string;
-}
-interface MemberResponseData {
-  data: {
-    users: User[];
-    pagination: {
-      total: number;
-    };
-  };
-}
-export const getMembers = async ({
-  page,
-  limit,
-  account,
-}: GetMembersFilters): Promise<MemberResponseData> => {
-  const { data } = await API.get("/admin/users/user_management/members", {
-    params: { page, limit, account },
-  });
-  return data;
-};
 
 export const getMemberAndUpperAgent = async (
   filters = {}

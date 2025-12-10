@@ -13,16 +13,13 @@ type ErrorTooltipProps = {
 };
 
 export default function ErrorTooltip({ error, children }: ErrorTooltipProps) {
-  const [isFocused, setIsFocused] = useState(false);
   const [isHover, setIsHover] = useState(false);
-  const showTooltip = !!error && (isFocused || isHover);
+  const showTooltip = !!error && isHover;
 
   return (
     <Tooltip open={showTooltip}>
       <TooltipTrigger
         asChild
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
         onMouseEnter={() => setIsHover(true)}
         onMouseLeave={() => setIsHover(false)}
       >
@@ -36,9 +33,9 @@ export default function ErrorTooltip({ error, children }: ErrorTooltipProps) {
           align="end"
           className="
             backdrop-blur-md
-            bg-[rgba(255,99,71,0.6)]
-            border border-[rgba(255,99,71,0.8)]
-            text-black
+            bg-[red]
+            border border-[red]
+            text-white
             font-bold
             px-3 py-1.5
             rounded-lg

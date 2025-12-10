@@ -1,8 +1,11 @@
 import { LoginInfo, Response } from "@/types";
 import API from "../axios";
 
-export const getLoginInfos = async (): Promise<Response> => {
-  const { data } = await API.get("/admin/login_infos");
+export const getLoginInfos = async (filters = {}): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get("/admin/login_infos", { params });
   return data;
 };
 

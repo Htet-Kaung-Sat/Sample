@@ -27,14 +27,14 @@ const login = async (req, res) => {
 
     const roleName = user.role?.name;
 
-    await LoginInfo.create({
+    /* await LoginInfo.create({
       user_id: user.id,
       state: roleName === "agent",
       equipment,
       browser,
       ip_address,
       site: "admin",
-    });
+    }); */
 
     if (roleName !== "agent") {
       return res.status(403).json({

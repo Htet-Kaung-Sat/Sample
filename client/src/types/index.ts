@@ -36,6 +36,9 @@ export type ResponseData = {
   // gameSession.ts
   bootReports: BootReports[]; // Boot Report Screen
 
+  // loginInfo.ts
+  loginInfos: LoginInfo[]; // Player Login Log Screen
+
   // result.ts
   results: Result[];
 
@@ -261,6 +264,7 @@ export type GameSession = {
 export type LoginInfo = {
   id: number;
   user_id: number;
+  user: User;
   state: number;
   equipment: string;
   browser: string;
@@ -386,17 +390,6 @@ export type SetValuesFn = <K extends keyof FilterValues>(
   key: K,
   value: FilterValues[K]
 ) => void;
-
-
-export type PlayerLoginLogs = {
-  serial_number: string;
-  account_no: string;
-  state: string;
-  dateTime: string;
-  device: string;
-  browser: string;
-  ip_location: string;
-};
 
 export type OnlinePlayers = {
   bet_slip: string;

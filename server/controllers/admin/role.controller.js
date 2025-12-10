@@ -9,7 +9,29 @@ const { Op } = require("sequelize");
 
 const getRoles = async (req, res) => {
   try {
-    let { roleNames } = req.query; 
+    const page = req.query.page ? parseInt(req.query.page, 10) : null;
+    const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
+    const usePagination = Number.isInteger(page) && Number.isInteger(limit);
+    const rawOrder = req.query.order;
+    const allowedSortFields = ["id", "name", "chinese_name", "createdAt", "updatedAt"];
+    const allowedDirections = ["ASC", "DESC"];
+    let order;
+    if (rawOrder && typeof rawOrder === "string") {
+      const parts = rawOrder.split(",")
+        .map(p => p.trim())
+        .filter(Boolean);
+      const parsed = [];
+      for (const part of parts) {
+        const [col, dirRaw] = part.split(":").map(s => s && s.trim());
+        if (!col) continue;
+        const dir = dirRaw ? dirRaw.toUpperCase() : "ASC";
+        if (!allowedSortFields.includes(col)) continue;
+        if (!allowedDirections.includes(dir)) continue;
+        parsed.push([col, dir]);
+      }
+      if (parsed.length) order = parsed;
+    }
+    let roleNames = req.query.roleNames; 
     if (roleNames && !Array.isArray(roleNames)) {
         roleNames = roleNames.split(', ');
     }
@@ -19,14 +41,33 @@ const getRoles = async (req, res) => {
         [Op.in]: roleNames
       };
     }
-    const roles = await Role.findAll({
-      where: whereClause,
-      order: [["id", "DESC"]],
-    });
-
-    response(res, 200, true, "Roles fetched successfully", { roles });
+    const options = {};
+    if (Object.keys(whereClause).length) options.where = whereClause;
+    if (usePagination) {
+      options.limit = limit;
+      options.offset = (page - 1) * limit;
+    }
+    if (order) options.order = order;
+    if (usePagination && include) options.distinct = true;
+    if (usePagination) {
+      const roles = await Role.findAndCountAll(options);
+      return response(res, 200, true, "Roles fetched successfully", {
+        roles: roles.rows,
+        pagination: {
+          total: roles.count,
+          page,
+          limit,
+          totalPages: Math.ceil(roles.count / limit),
+        },
+      });
+    } else {
+      const roles = await Role.findAll(options);
+      return response(res, 200, true, "Roles fetched successfully", {
+        roles
+      });
+    }
   } catch (error) {
-    response(res, 500, false, "Server error", { error: error.message });
+    return response(res, 500, false, "Server error", { error: error.message });
   }
 };
 
