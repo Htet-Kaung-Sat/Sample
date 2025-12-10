@@ -199,32 +199,21 @@ module.exports = {
 
       let rateLimit;
 
-      if (r.game === "LONGHU" || r.game === "BACCARAT") {
-        const rangeItem = range.find(x => x.target === r.joker);
+      const rangeItem = range.find(x => x.target === r.joker);
 
-        if (!rangeItem)
-          throw new Error(`Range target ${r.joker} not found`);
+      if (!rangeItem)
+        throw new Error(`Range target ${r.joker} not found`);
 
-        rateLimit = await RateLimit.findOne({
-          where: {
-            game_id: game.id,
-            min_bet: rangeItem.min_bet,
-            max_bet: rangeItem.max_bet,
-          }
-        });
-      } 
-      else {
-        rateLimit = await RateLimit.findOne({
-          where: {
-            game_id: game.id,
-            min_bet: r.min_bet,
-            max_bet: r.max_bet,
-          }
-        });
-      }
-
+      rateLimit = await RateLimit.findOne({
+        where: {
+          game_id: game.id,
+          min_bet: rangeItem.min_bet,
+          max_bet: rangeItem.max_bet,
+        }
+      });
+      
       if (!rateLimit)
-        throw new Error(`RateLimit for ${r.game} min ${r.min_bet} max ${r.max_bet} not found.`);
+        throw new Error(`RateLimit for ${r.game} range ${rangeItem.min_bet}-${rangeItem.max_bet} not found.`);
 
       resultsToInsert.push({
         result_id: result.id,
