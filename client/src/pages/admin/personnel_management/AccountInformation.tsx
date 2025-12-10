@@ -1,158 +1,176 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-
-const bettingLimits = [
-  {
-    game: "百家乐",
-    minBet: 10,
-    maxBet: 5000,
-    bets: [
-      { name: "莊贏", max: 5000, min: 10 },
-      { name: "閒贏", max: 5000, min: 10 },
-      { name: "打和", max: 500, min: 10 },
-      { name: "閒對", max: 500, min: 10 },
-      { name: "莊對", max: 500, min: 10 },
-      { name: "超級6", max: 500, min: 10 },
-      { name: "大", max: 500, min: 10 },
-      { name: "小", max: 500, min: 10 },
-      { name: "完美對子", max: 500, min: 10 },
-      { name: "任意對子", max: 500, min: 10 },
-    ],
-  },
-  {
-    game: "龙虎",
-    minBet: 10,
-    maxBet: 5000,
-    bets: [
-      { name: "龍", max: 5000, min: 10 },
-      { name: "虎", max: 5000, min: 10 },
-      { name: "和", max: 500, min: 10 },
-      { name: "龍單", max: 500, min: 10 },
-      { name: "龍雙", max: 500, min: 10 },
-      { name: "虎雙", max: 500, min: 10 },
-      { name: "虎單", max: 500, min: 10 },
-    ],
-  },
-  {
-    game: "牛牛",
-    minBet: 10,
-    maxBet: 5000,
-    bets: [
-      { name: "莊1平倍", max: 5000, min: 10 },
-      { name: "莊1翻倍", max: 5000, min: 10 },
-      { name: "莊2平倍", max: 5000, min: 10 },
-      { name: "莊2翻倍", max: 5000, min: 10 },
-      { name: "莊3平倍", max: 5000, min: 10 },
-      { name: "莊3翻倍", max: 5000, min: 10 },
-      { name: "閒1平倍", max: 5000, min: 10 },
-      { name: "閒1翻倍", max: 5000, min: 10 },
-      { name: "閒2平倍", max: 5000, min: 10 },
-      { name: "閒2翻倍", max: 5000, min: 10 },
-      { name: "閒3平倍", max: 5000, min: 10 },
-      { name: "閒3翻倍", max: 5000, min: 10 },
-    ],
-  },
-];
+import { getBetLimitRange } from "@/api/admin/bet";
+import { getUser } from "@/api/admin/user";
+import { useLoading } from "@/contexts/LoadingContext";
+import { BetLimitRange, User } from "@/types";
+import { format } from "date-fns";
+import { useEffect, useState } from "react";
 
 const AccountInformation = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [betLimitRange, setBetLimitRange] = useState<BetLimitRange[] | null>(
+    null
+  );
+
+  const stored = localStorage.getItem("loginUser");
+  const authUser: User | null = stored ? JSON.parse(stored) : null;
+  const { setIsLoading } = useLoading();
+
+  useEffect(() => {
+    if (!authUser?.id) return;
+    const fetchBetLimitRange = async () => {
+      try {
+        setIsLoading(true);
+        const result = await getBetLimitRange(Number(authUser.id));
+        setBetLimitRange(result.data.betLimitRanges);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchBetLimitRange();
+  }, []);
+
+  useEffect(() => {
+    if (!authUser?.id) return;
+    const fetchUser = async () => {
+      try {
+        setIsLoading(true);
+        const data = await getUser(Number(authUser.id));
+        setUser(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  const InfoRow = ({
+    label,
+    value,
+    isPercent,
+  }: {
+    label: string;
+    value: string | number | null | undefined;
+    isPercent?: boolean;
+  }) => (
+    <div className="flex py-1">
+      <div className="whitespace-nowrap mr-2">{label}</div>
+      <div>
+        {value !== null && value !== undefined
+          ? isPercent
+            ? `${value}%`
+            : value
+          : "-"}
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <div className="w-full max-w-md p-1 border border-gray-300 rounded-md">
-        <table className="w-full table-auto">
-          <tbody>
-            <tr>
-              <td className="font-semibold py-1 text-right">ID：</td>
-              <td>8468</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">帐号：</td>
-              <td>jk66662</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">姓名：</td>
-              <td>李总测试占成号</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">帐号状态：</td>
-              <td>正常</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">馀额：</td>
-              <td>5061</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">注册时间：</td>
-              <td>2024-09-17 13:56:40</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">占成：</td>
-              <td>10%</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">重置类型：</td>
-              <td>双边洗码</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">洗码比例：</td>
-              <td>0.9%</td>
-            </tr>
-            <tr>
-              <td className="font-semibold py-1 text-right">洗码类型：</td>
-              <td>比例上分</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <div className="w-full p-1">
+        {!user ? null : (
+          <>
+            <InfoRow label="ID：" value={user.id} />
+            <InfoRow label="帐号：" value={user.account} />
+            <InfoRow label="姓名：" value={user.name} />
+            <InfoRow label="帐号状态：" value={user.status} />
+            <InfoRow label="馀额：" value={user.balance} />
+            <InfoRow
+              label="注册时间："
+              value={format(new Date(user.createdAt), "yyyy-MM-dd HH:mm:ss")}
+            />
+            <InfoRow label="占成：" value={user.share} isPercent />
+            <InfoRow label="重製类型：" value={user.code_type} />
+            <InfoRow label="洗码比例：" value={user.commission} isPercent />
+            <InfoRow label="洗码类型：" value={user.code_type} />
+          </>
+        )}
 
-      <div className="space-y-6 my-2 sm:w-full md:w-full lg:w-2/3">
-        {bettingLimits.map((game) => (
-          <div key={game.game}>
-            <h2 className="text-lg font-semibold">{game.game}</h2>({game.minBet}{" "}
-            - {game.maxBet})
-            <Table className="table-auto border-collapse border border-gray-300 mt-1">
-              <TableHeader className="border border-gray-300">
-                <TableRow>
-                  {game.bets.map((bet) => (
-                    <TableHead
-                      key={bet.name}
-                      className="border border-gray-300"
-                    >
-                      {bet.name}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  {game.bets.map((bet) => (
-                    <TableCell
-                      key={`${bet.name}-max`}
-                      className="border border-gray-300 p-1"
-                    >
-                      {bet.max}
-                    </TableCell>
-                  ))}
-                </TableRow>
-                <TableRow>
-                  {game.bets.map((bet) => (
-                    <TableCell
-                      key={`${bet.name}-min`}
-                      className="border border-gray-300 p-1"
-                    >
-                      {bet.min}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableBody>
-            </Table>
+        <h2 className="my-2">投注限红</h2>
+
+        {betLimitRange && (
+          <div className="space-y-6 w-full">
+            {Object.entries(
+              betLimitRange.reduce((acc, bet) => {
+                if (!acc[bet.game_name]) acc[bet.game_name] = [];
+                acc[bet.game_name].push(bet);
+                return acc;
+              }, {} as Record<string, BetLimitRange[]>)
+            )
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([gameName, gameBets]) => {
+                const rangeGroups = Object.entries(
+                  gameBets.reduce((acc, bet) => {
+                    const key = `${bet.game_min_bet}-${bet.game_max_bet}`;
+                    if (!acc[key]) acc[key] = [];
+                    acc[key].push(bet);
+                    return acc;
+                  }, {} as Record<string, BetLimitRange[]>)
+                ).sort(([a], [b]) => {
+                  const aMin = Number(a.split("-")[0]);
+                  const bMin = Number(b.split("-")[0]);
+                  return aMin - bMin;
+                });
+
+                return (
+                  <div key={gameName}>
+                    <div className="text-lg">{gameName}</div>
+
+                    {rangeGroups.map(([range, bets]) => (
+                      <div key={range}>
+                        <div className="mb-1">{range}</div>
+
+                        <div className="w-full">
+                          <table className="table-auto border-collapse my-0 border text-center ">
+                            <thead>
+                              <tr>
+                                {bets.map((bet, index) => (
+                                  <th
+                                    key={index}
+                                    className="border m-0 px-1 font-normal"
+                                  >
+                                    {bet.bet_name}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+
+                            <tbody>
+                              <tr>
+                                {bets.map((bet, index) => (
+                                  <td
+                                    key={index}
+                                    className="border m-0 px-1 font-normal"
+                                  >
+                                    {bet.result_max_bet}
+                                  </td>
+                                ))}
+                              </tr>
+                              <tr>
+                                {bets.map((bet, index) => (
+                                  <td
+                                    key={index}
+                                    className="border m-0 px-1 font-normal"
+                                  >
+                                    {bet.result_min_bet}
+                                  </td>
+                                ))}
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
           </div>
-        ))}
+        )}
       </div>
     </>
   );

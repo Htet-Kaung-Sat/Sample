@@ -47,6 +47,7 @@ const login = async (req, res) => {
       account: user.account,
       name: user.name,
       role: roleName,
+      creator_account: user.creator_account,
       token: generateToken(user.id),
     });
   } catch (error) {
