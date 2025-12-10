@@ -45,6 +45,15 @@ export type ResponseData = {
   // user.ts
   users: User[];
 
+  //result rate limit
+  betLimitRanges: BetLimitRange[]; // Account Information Screen
+
+  //upper level agent range limit
+  agentBetLimitRanges: UpperLevelAgentBetRange[]; // Account Information Screen
+
+  // user rate limit
+  userRateLimits?: UserRateLimitType[]; // rate limit edit screen
+
   // betresult.ts
 
   /* 
@@ -307,6 +316,7 @@ export type Transaction = {
 export type User = {
   id: number;
   role_id: number;
+  role: Role;
   account: string;
   creator_account: string;
   name: string;
@@ -324,6 +334,32 @@ export type User = {
   share: number;
   createdAt: Date;
   updatedAt: Date;
+};
+
+//result rate limit
+export type BetLimitRange = {
+  id: number;
+  game_name: string;
+  bet_name: string;
+  game_min_bet: number;
+  game_max_bet: number;
+  result_min_bet: number;
+  result_max_bet: number;
+};
+//upper level agent range limit
+export type UpperLevelAgentBetRange = {
+  id: number;
+  account: string;
+  game_id: number;
+  game_name: string;
+  rate_limit_id: number;
+  bet_range: string;
+};
+
+// user rate limit
+export type UserRateLimitType = {
+  user_id: number;
+  rate_limit_id: number;
 };
 
 /* export type FilterField = {

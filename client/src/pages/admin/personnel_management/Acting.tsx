@@ -1,26 +1,24 @@
 import { getUsers } from "@/api/admin/user";
-import ActionDropdown from "@/components/shared/ActionDropdown";
 import AgentTree from "@/components/shared/AgentTree ";
 import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
-import DeleteDialog from "@/components/shared/DeleteDialog";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 const Acting = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
-  const [account, setAccount] = useState(loginUser ? loginUser.account : "");
-  const [openDialog, setOpenDialog] = useState(false);
+  const [account] = useState(loginUser ? loginUser.account : "");
   const [agents, setAgents] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const { setIsLoading } = useLoading();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (account) fetchAgents();
@@ -44,11 +42,6 @@ const Acting = () => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleConfirmDelete = async () => {
-    toast.success("Successfully deleted.");
-    setOpenDialog(false);
   };
 
   const columns: ColumnDef<User>[] = [
@@ -87,13 +80,56 @@ const Acting = () => {
     {
       id: "actions",
       header: "操作",
-      cell: () => {
+      cell: ({ row }) => {
+        const handleAction = (e: React.ChangeEvent<HTMLSelectElement>) => {
+          const value = e.target.value;
+
+          switch (value) {
+            case "topup":
+              navigate(`/admin/member/topup?id=${row.original.id}`);
+              break;
+
+            case "changestatus":
+              navigate(`/admin/member/modify_status?id=${row.original.id}`);
+              break;
+
+            case "changepassword":
+              navigate(
+                `/admin/member/user_change_password?id=${row.original.id}`
+              );
+              break;
+
+            case "cardlimit":
+              navigate(`/admin/member/red_limit_config?id=${row.original.id}`);
+              break;
+
+            case "changenickname":
+              navigate(`/admin/member/update_nickname?id=${row.original.id}`);
+              break;
+
+            default:
+              break;
+          }
+
+          e.target.value = "";
+        };
         return (
-          <ActionDropdown
-            onDelete={() => {
-              setOpenDialog(true);
-            }}
-          />
+          <select
+            className="border rounded px-2 py-1"
+            defaultValue=""
+            onChange={handleAction}
+          >
+            <option value="" disabled>
+              操作
+            </option>
+            <option value="topup">充值</option>
+            <option value="changestatus">修改状态</option>
+            <option value="changepassword">修改密码</option>
+            <option value="cardlimit">限红配置</option>
+            <option value="cardlimit">自动结算洗码</option>
+            <option value="cardlimit">自动结算返点</option>
+            <option value="changenickname">修改昵称</option>
+          </select>
         );
       },
     },
@@ -105,11 +141,6 @@ const Acting = () => {
       <div className="overflow-x-auto max-h-[500px]">
         <DataTable columns={columns} data={agents} />
       </div>
-      <DeleteDialog
-        open={openDialog}
-        onOpenChange={setOpenDialog}
-        onConfirm={handleConfirmDelete}
-      />
       <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
         <BasePagination
           currentPage={currentPage}
