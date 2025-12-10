@@ -35,7 +35,9 @@ module.exports = (sequelize, DataTypes) => {
   User.init(
     {
       role_id: DataTypes.INTEGER,
+      serial_number: DataTypes.INTEGER,
       account: DataTypes.STRING,
+      level: DataTypes.INTEGER,
       creator_account: DataTypes.STRING,
       name: DataTypes.STRING,
       nick_name: DataTypes.STRING,

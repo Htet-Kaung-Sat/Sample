@@ -8,7 +8,8 @@ const {
   getAgents,
   getMembers,
   getMemberAndUpperAgent,
-  updateUserBalance
+  updateUserBalance,
+  getUsersForManagement
 } = require("../../controllers/admin/user.controller.js");
 
 const router = express.Router();
@@ -22,4 +23,5 @@ router.get("/user_management/acting", getAgents);
 router.get("/user_management/members", getMembers);
 router.get("/user_management/topup", getMemberAndUpperAgent);
 router.put("/user_management/topup_update/:agentId/:memberId", updateUserBalance);
+router.get("/user_management/users", getUsersForManagement);
 module.exports = router;

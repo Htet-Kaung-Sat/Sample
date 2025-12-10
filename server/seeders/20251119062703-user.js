@@ -14,24 +14,31 @@ module.exports = {
         name: "Developer User",
         roleName: "developer",
         password: "dev12345",
+        serial_number: 22,
+        level: 2
       },
       {
         account: "admin",
         name: "Admin User",
         roleName: "admin",
         password: "admin123",
+        serial_number: 1,
+        level: 1
       },
       {
         account: "manager",
         name: "Manager User",
         roleName: "manager",
         password: "manager123",
+        serial_number: 10,
+        level: 6
       },
       {
         account: "staff",
         name: "Staff User",
         roleName: "staff",
         password: "staff123",
+        serial_number: 13
       },
       {
         account: "agent1",
@@ -39,6 +46,8 @@ module.exports = {
         roleName: "agent",
         password: "agent123",
         creator_account: "admin",
+        serial_number: 6,
+        level: 7
       },
       {
         account: "agent2",
@@ -46,6 +55,8 @@ module.exports = {
         roleName: "agent",
         password: "agent123",
         creator_account: "admin",
+        serial_number: 8,
+        level: 8
       },
 
       {
@@ -54,6 +65,8 @@ module.exports = {
         roleName: "member",
         password: "member123",
         creator_account: "agent1",
+        serial_number: 40,
+        level: 9
       },
     ];
 
@@ -70,7 +83,9 @@ module.exports = {
       const hashedPassword = await bcrypt.hash(u.password, 10);
 
       usersToInsert.push({
+        serial_number: u.serial_number,
         account: u.account,
+        level: u.level,
         name: u.name,
         password: hashedPassword,
         state: "online",

@@ -275,6 +275,57 @@ const updateUserBalance = async (req, res) => {
   }
 };
 
+const getUsersForManagement = async (req, res)=>{
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
+    const where = {}
+    const include = [{ model: Role, as: "role" }];
+    const {
+      name_select,
+      account,
+      status,
+      role,
+      dir_sub_flg,
+    } = req.query;
+    if (account && name_select) {
+      if (name_select === "account") {
+        where.account = account;
+      }
+      if (name_select === "nick_name") {
+        where.nick_name = account;
+      }
+    }
+    if (role) {
+      include[0].where = { name: role };
+      include[0].required = true;
+    } else {
+      include[0].required = false;
+    }
+    if (status) {
+      where.status = status;
+    }
+    const users = await User.findAndCountAll({
+      where,
+      include,
+      limit,
+      offset,
+      order: [["serial_number", "DESC"]],
+    });
+    response(res, 200, true, "Users fetch successfully.",{users: users.rows,
+      pagination: {
+        total: users.count,
+        page,
+        limit,
+        totalPages: Math.ceil(users.count / limit),
+      },
+    });
+  } catch (error) {
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+}
+
 module.exports = {
   createUser,
   getUsers,
@@ -284,5 +335,6 @@ module.exports = {
   getAgents,
   getMembers,
   getMemberAndUpperAgent,
-  updateUserBalance
+  updateUserBalance,
+  getUsersForManagement
 };

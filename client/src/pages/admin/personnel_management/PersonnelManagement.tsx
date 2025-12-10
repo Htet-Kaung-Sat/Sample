@@ -1,232 +1,215 @@
-import { getUsers } from "@/api/admin/user";
+import { getUsersForManagement } from "@/api/admin/user";
+import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
+import InputField from "@/components/shared/InputField";
+import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { AxiosError } from "axios";
+import dayjs from "dayjs";
+import { useEffect, useRef, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 const PersonnelManagement = () => {
-  const location = useLocation();
-  const message = location.state?.message;
-  const [users, setUsers] = useState<User[]>([]);
-  const { setIsLoading } = useLoading();
+  const { isLoading, setIsLoading } = useLoading();
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(5);
-  const [totalUsers, setTotalUsers] = useState(0);
-  const totalPages = Math.ceil(totalUsers / pageSize);
+  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const [inputFlg, setInputFlg] = useState(true);
+  const [users, setUsers] = useState<User[]>([]);
+  const didFetch = useRef(false);
+  type FormValues = {
+    name_select: string;
+    account: string;
+    status: string;
+    role: string;
+    dir_sub_flg: boolean;
+  };
 
   useEffect(() => {
-    fetchUsers();
+    if (!didFetch.current) {
+      fetchUser({
+        name_select: "",
+        account: "",
+        status: "",
+        role: "",
+        dir_sub_flg: false,
+      });
+      didFetch.current = true;
+    }
   }, []);
 
-  useEffect(() => {
-    if (message) {
-      toast.success(message);
-      window.history.replaceState({}, document.title);
-    }
-  }, [message]);
+  const { register, handleSubmit, control } = useForm<FormValues>({
+    defaultValues: {
+      name_select: "",
+      account: "",
+      status: "",
+      role: "",
+    },
+  });
 
-  const fetchUsers = async (page = currentPage, limit = pageSize) => {
+  const fetchUser = async (data: FormValues) => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      const result = await getUsers(page, limit);
-      setUsers(result.data.users);
-      setTotalUsers(result.data.pagination?.total ?? 0);
-    } catch (error) {
-      console.error("Error fetching users", error);
-      toast.error("Something went wrong.");
-    } finally {
+      const res = await getUsersForManagement({
+        page: currentPage,
+        limit: pageSize,
+        name_select: data.name_select,
+        account: data.account,
+        status: data.status,
+        role: data.role,
+        dir_sub_flg: data.dir_sub_flg,
+      });
+      setUsers(res.data.users);
+      setTotalItems(res.data.pagination.total);
+      setIsLoading(false);
+      toast.success(res.message);
+    } catch (err: unknown) {
+      const error = err as AxiosError;
+      toast.error(error.message);
       setIsLoading(false);
     }
   };
 
-  const handlePageChange = (page: number) => {
-    if (page === currentPage) return;
-    setCurrentPage(page);
-    fetchUsers(page, pageSize);
-  };
-
-  const formatDate = (isoString: string | null) => {
-    if (!isoString) return "-";
-    const d = new Date(isoString);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const hours = String(d.getHours()).padStart(2, "0");
-    const minutes = String(d.getMinutes()).padStart(2, "0");
-    const seconds = String(d.getSeconds()).padStart(2, "0");
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  const handleNameSelectChange = (value: string) => {
+    if (!value) {
+      setInputFlg(true);
+    } else {
+      setInputFlg(false);
+    }
   };
 
   const columns: ColumnDef<User>[] = [
-    { accessorKey: "id", header: "ID" },
-    { accessorKey: "name", header: "姓名" },
+    { accessorKey: "serial_number", header: "编号" },
+    { accessorKey: "level", header: "[层级] 身分" },
     { accessorKey: "account", header: "帐号" },
-    { accessorKey: "balance", header: "馀额" },
-    {
-      accessorKey: "code_type",
-      header: "洗码设置",
-      cell: ({ row }) => row.original.code_type ?? "-",
-    },
+    { accessorKey: "nick_name", header: "昵称" },
     {
       accessorKey: "status",
-      header: "显示洗码",
-      cell: ({ row }) => row.original.status ?? "-",
+      header: "状态",
+      cell: ({ row }) => {
+        const isOnline = row.original.status == "normal" ? true : false;
+        return isOnline ? (
+          <p className="text-green-500 font-medium">正常</p>
+        ) : (
+          <p className="text-red-500 font-medium">停权</p>
+        );
+      },
     },
-    { accessorKey: "state", header: "状态" },
+    {
+      accessorKey: "balance",
+      header: "金额",
+    },
     {
       accessorKey: "createdAt",
-      header: "状态",
-      cell: ({ row }) => formatDate(row.original.createdAt),
+      header: "创建时间",
+      cell: ({ row }) =>
+        dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm:ss"),
     },
     {
       accessorKey: "updatedAt",
-      header: "状态",
-      cell: ({ row }) => {
-        const dateStr = row.original.updatedAt;
-        if (!dateStr) return "-";
-
-        const date = new Date(dateStr);
-        return format(date, "yyyy-MM-dd HH:mm:ss");
-      },
+      header: "更新时间",
+      cell: ({ row }) =>
+        dayjs(row.original.updatedAt).format("YYYY-MM-DD HH:mm:ss"),
     },
   ];
 
-  const getVisiblePages = (current: number, total: number) => {
-    const pages: (number | "...")[] = [];
-
-    if (total <= 3) {
-      for (let i = 1; i <= total; i++) pages.push(i);
-    } else {
-      pages.push(1);
-
-      if (current > 3) pages.push("...");
-
-      const start = Math.max(2, current - 1);
-      const end = Math.min(total - 1, current + 1);
-      for (let i = start; i <= end; i++) pages.push(i);
-
-      if (current < total - 2) pages.push("...");
-
-      pages.push(total);
-    }
-
-    return pages;
-  };
-
   return (
-    <>
-      <div className="mb-4 flex items-center gap-2">
-        <Select>
-          <SelectTrigger className="w-[150px]">
-            <SelectValue placeholder="帐号" className="text-black" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="accountNumber">帐号</SelectItem>
-            <SelectItem value="nickname">昵称</SelectItem>
-          </SelectContent>
-        </Select>
-        <div className="w-[350px]">
-          <Input placeholder="名称" />
-        </div>
-      </div>
-      <div>
-        <div className="flex flex-row items-center gap-2 mb-4">
-          <label className="mb-1 font-medium text-sm">状态</label>
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="请选择状态" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="normal">正常</SelectItem>
-                <SelectItem value="suspension">停权</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-row items-center gap-2 mb-4">
-          <label className="mb-1 font-medium text-sm">身分</label>
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="请选择状态" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="member">会员</SelectItem>
-                <SelectItem value="acting">代理</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      <div className="flex flex-row items-center gap-2 mb-4">
-        <div className="flex  gap-3">
-          <Checkbox id="terms" />
-          <Label htmlFor="terms">包含直属下线</Label>
-        </div>
-        <div className="flex justify-start mt-2 gap-2">
-          <Button className="bg-blue-400 md:px-4 sm:py-2">查找</Button>
-        </div>
-      </div>
+    <div>
+      <fieldset disabled={isLoading}>
+        <form onSubmit={handleSubmit(fetchUser)}>
+          <div className="mb-4 flex items-center gap-2">
+            <SelectField
+              id="name_select"
+              label=""
+              placeholder="请选择状态"
+              options={[
+                { value: "account", label: "帐号" },
+                { value: "nick_name", label: "昵称" },
+              ]}
+              required={false}
+              register={register("name_select")}
+              onChange={(value) => handleNameSelectChange(value)}
+            />
+            <InputField
+              id="account"
+              label=""
+              placeholder="名称"
+              type="text"
+              required={false}
+              registerProps={register("account")}
+              disabled={inputFlg}
+            />
+          </div>
+          <div>
+            <div className="flex flex-row items-center gap-2 mb-4">
+              <SelectField
+                id="status"
+                label="状态"
+                options={[
+                  { value: "", label: "请选择状态" },
+                  { value: "normal", label: "正常" },
+                  { value: "suspension", label: "停权" },
+                ]}
+                required={false}
+                register={register("status")}
+              />
+            </div>
+            <div className="flex flex-row items-center gap-2 mb-4">
+              <SelectField
+                id="role"
+                label="身分"
+                options={[
+                  { value: "", label: "请选择状态" },
+                  { value: "member", label: "会员" },
+                  { value: "agent", label: "代理" },
+                ]}
+                required={false}
+                register={register("role")}
+              />
+            </div>
+          </div>
+          <div className="flex flex-row items-center gap-2 mb-4">
+            <div className="flex  gap-3">
+              <Controller
+                name="dir_sub_flg"
+                control={control}
+                render={({ field }) => (
+                  <Checkbox
+                    id="dir_sub_flg"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
+              <Label htmlFor="dir_sub_flg">包含直属下线</Label>
+            </div>
+            <div className="flex justify-start mt-2 gap-2">
+              <Button className="bg-blue-400 md:px-4 sm:py-2" type="submit">
+                查找
+              </Button>
+            </div>
+          </div>
+        </form>
+      </fieldset>
       <div className="space-y-4">
         <DataTable columns={columns} data={users} title={"人员管理"} />
-
-        <Pagination className="mt-4">
-          <PaginationPrevious
-            className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}
-            onClick={() => {
-              if (currentPage > 1) handlePageChange(currentPage - 1);
-            }}
-          />
-          <PaginationContent>
-            {getVisiblePages(currentPage, totalPages).map((page, i) => (
-              <PaginationItem key={i}>
-                <PaginationLink
-                  isActive={page === currentPage}
-                  onClick={() =>
-                    typeof page === "number" && handlePageChange(page)
-                  }
-                >
-                  {page}
-                </PaginationLink>
-              </PaginationItem>
-            ))}
-          </PaginationContent>
-          <PaginationNext
-            className={
-              currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
-            }
-            onClick={() => {
-              if (currentPage < totalPages) handlePageChange(currentPage + 1);
-            }}
-          />
-        </Pagination>
       </div>
-    </>
+      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+        <BasePagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          initialLimit={pageSize}
+          onPageChange={(page) => setCurrentPage(page)}
+          onLimitChange={(limit) => setPageSize(limit)}
+        />
+      </div>
+    </div>
   );
 };
 
