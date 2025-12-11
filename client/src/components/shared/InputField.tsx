@@ -21,7 +21,13 @@ type InputFieldProps = {
   horizontal?: boolean;
   labelSize?: string;
   labelWidth?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  inputWidth?: string;
+  labelClassName?: string;
+  inputClassName?: string;
+  onChange?: (value: string | number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
 };
 
 const InputField = ({
@@ -36,31 +42,48 @@ const InputField = ({
   disabled = false,
   readOnly = false,
   placeholder = "",
-  horizontal = false,
+  registerProps,
+  error,
+  required = false,
+  horizontal = true,
   labelSize = "text-sm",
-  labelWidth = "md:w-30",
+  labelWidth = "md:w-28",
+  inputWidth = "",
+  labelClassName = "",
+  inputClassName = "",
   onChange,
+  min,
+  max,
+  step,
 }: InputFieldProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
+  const currentType = isPassword && showPassword ? "text" : type;
+
   const wrapperClass = horizontal
     ? "flex flex-col md:flex-row md:items-center gap-2"
     : "flex flex-col gap-1";
-  const labelClass = cn("w-full", labelWidth, "flex items-center", labelSize);
-  const [showPassword, setShowPassword] = useState(false);
 
-  const isPassword = type === "password";
-  const currentType = isPassword && showPassword ? "text" : type;
+  const labelClass = cn(
+    "flex items-center gap-1",
+    horizontal ? labelWidth : "",
+    labelSize,
+    labelClassName
+  );
+
   const valueProps = value !== undefined ? { value } : { defaultValue };
   return (
     <div className={wrapperClass}>
       <Label htmlFor={id} className={labelClass}>
-        <span className="block md:inline">{label}</span>
+        <span>{label}</span>
         {required && (
-          <span className="bg-red-500 text-white px-2 py-0.5 rounded text-xs">
-            Required
+          <span className="text-red-500 text-[20px] leading-none relative -top-1">
+            *
           </span>
         )}
       </Label>
-      <div className="flex-1">
+
+      <div className={horizontal ? "flex-1" : ""}>
         <ErrorTooltip error={error}>
           <div className="relative">
             <Input
@@ -72,11 +95,25 @@ const InputField = ({
               readOnly={readOnly}
               onChange={onChange}
               {...registerProps}
+              min={min}
+              max={max}
+              step={step}
+              onChange={(e) => {
+                registerProps?.onChange?.(e);
+                if (type === "number") {
+                  const val = e.target.value;
+                  onChange?.(val === "" ? "" : Number(val));
+                } else {
+                  onChange?.(e.target.value);
+                }
+              }}
               className={cn(
-                "w-full rounded-md border px-2 py-1 transition-shadow",
+                "w-full h-10 rounded-md border px-2 py-1 transition-shadow",
                 error
-                  ? "!border-red-400 !ring-red-400 !focus:ring-red-400 !focus-visible:ring-red-200"
-                  : "!focus:ring-blue-500 !focus-visible:ring-blue-200"
+                  ? "!border-red-400 !ring-red-400 !focus:ring-red-400"
+                  : "!focus:ring-blue-500",
+                inputWidth,
+                inputClassName
               )}
             />
             {isPassword && (
