@@ -1,14 +1,14 @@
 const express = require("express");
 const {
-  createLoginInfo,
   getLoginInfos,
   getLoginInfo,
+  createLoginInfo,
 } = require("../../controllers/admin/loginInfo.controller.js");
 
 const router = express.Router();
 
-router.post("/", createLoginInfo);
 router.get("/", getLoginInfos);
 router.get("/:id", getLoginInfo);
+router.post("/", createLoginInfo);
 
 module.exports = router;

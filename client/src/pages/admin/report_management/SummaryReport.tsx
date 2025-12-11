@@ -1,6 +1,7 @@
 import { getSummaryReports } from "@/api/admin/betResult";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
+import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
 import { DirectMembers, SummaryReports, TotalData } from "@/types";
@@ -12,7 +13,7 @@ const SummaryReport = () => {
   const [totalData, setTotalData] = useState<TotalData[]>([]);
   const [summaryReports, setSummaryReports] = useState<SummaryReports[]>([]);
   const [directMembers, setDirectMembers] = useState<DirectMembers[]>([]);
-  const [summaryFlg, setSummaryFlg] = useState(false);
+  const [changeAccount, setChangeAccount] = useState("");
   const { setIsLoading } = useLoading();
 
   const handleSearch = async (startDate: string, endDate: string) => {
@@ -21,6 +22,7 @@ const SummaryReport = () => {
       endDate,
       targetAccount,
     };
+    setChangeAccount("");
     try {
       setIsLoading(true);
       const result = await getSummaryReports(filters);
@@ -133,7 +135,7 @@ const SummaryReport = () => {
             size="sm"
             onClick={() => {
               setTargetAccount(row.original.account);
-              setSummaryFlg(!summaryFlg);
+              setChangeAccount(row.original.account);
             }}
           >
             下级代理
@@ -208,14 +210,15 @@ const SummaryReport = () => {
         <CommonSearchPanel
           onSearch={handleSearch}
           onExport={handleExport}
-          summaryFlg={summaryFlg}
+          changeAccount={changeAccount}
           initFlg={true}
         >
           <div className="filter-item">
             <label className="filter-label">代理帐号</label>
-            <input
-              className="filter-input"
+            <InputField
+              id="targetAccountInput"
               value={targetAccount}
+              required={false}
               onChange={(e) => {
                 setTargetAccount(e.target.value);
               }}

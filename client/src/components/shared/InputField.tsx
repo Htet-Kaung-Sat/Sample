@@ -8,11 +8,12 @@ import { UseFormRegisterReturn } from "react-hook-form";
 
 type InputFieldProps = {
   id: string;
-  label: string;
+  label?: string;
   type?: string;
   registerProps?: UseFormRegisterReturn;
   error?: string;
   required?: boolean;
+  value?: string;
   defaultValue?: string;
   disabled?: boolean;
   readOnly?: boolean;
@@ -31,8 +32,12 @@ type InputFieldProps = {
 
 const InputField = ({
   id,
-  label,
+  label = "",
   type = "text",
+  registerProps,
+  error,
+  required = true,
+  value,
   defaultValue = "",
   disabled = false,
   readOnly = false,
@@ -66,6 +71,7 @@ const InputField = ({
     labelClassName
   );
 
+  const valueProps = value !== undefined ? { value } : { defaultValue };
   return (
     <div className={wrapperClass}>
       <Label htmlFor={id} className={labelClass}>
@@ -83,10 +89,11 @@ const InputField = ({
             <Input
               id={id}
               type={currentType}
-              defaultValue={defaultValue}
+              {...valueProps}
               placeholder={placeholder}
               disabled={disabled}
               readOnly={readOnly}
+              onChange={onChange}
               {...registerProps}
               min={min}
               max={max}

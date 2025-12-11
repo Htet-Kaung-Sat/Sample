@@ -281,7 +281,7 @@ const getCodeLookUps = async (req, res) => {
       `,
       { replacements }
     );
-    response(res, 200, true, "Code Lookup Data fetched successfully", { 
+    response(res, 200, true, "Code Lookup Reports fetched successfully", { 
       codeLookups: codeLookUps,
       pagination: {
         total: totalRows,
@@ -370,7 +370,7 @@ const getSummaryReports = async (req, res) => {
         superior_divide: 0,
         action: false
       }];
-      response(res, 200, true, "Summary Report Data fetched successfully", { 
+      response(res, 200, true, "Summary Reports fetched successfully", { 
         totalData: totalData,
         summaryReports: summaryReports,
         directMembers: []
@@ -615,7 +615,7 @@ const getSummaryReports = async (req, res) => {
         ${whereSQL2}`,
         { replacements }
       );
-      response(res, 200, true, "Summary Report Data fetched successfully", { 
+      response(res, 200, true, "Summary Reports fetched successfully", { 
         totalData: totalData || [{ 
           total_amount: 0, 
           valid_total_amount: 0, 
@@ -660,7 +660,7 @@ const getDailyReports = async (req, res) => {
       whereClauses.push(`b.user_id IN (:userIds)`);
       replacements.userIds = userIds;
     } else {
-    response(res, 200, true, "Bet Result fetched successfully",  {});
+      response(res, 200, true, "Daily Reports fetched successfully",  {});
     }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
@@ -702,7 +702,7 @@ const getDailyReports = async (req, res) => {
       `,
       { replacements }
     );
-    response(res, 200, true, "Bet Result fetched successfully",  { dailyReports });
+    response(res, 200, true, "Daily Reports fetched successfully",  { dailyReports });
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
   }

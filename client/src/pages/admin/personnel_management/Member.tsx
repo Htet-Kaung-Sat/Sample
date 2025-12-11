@@ -2,41 +2,40 @@ import { getUsers } from "@/api/admin/user";
 import AgentTree from "@/components/shared/AgentTree ";
 import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
+import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const MemberPage = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
-  const [account] = useState(loginUser ? loginUser.account : "");
   const [members, setMembers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
-  const { setIsLoading } = useLoading();
+  const [actionSelected, setActionSelected] = useState("");
+  const { actions, setIsLoading } = useLoading();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (account) fetchMembers();
-  }, [pageSize, currentPage, account]);
-
-  const fetchMembers = async () => {
+  const handleMemberSearch = async (
+    account: string,
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
+  ) => {
     try {
       setIsLoading(true);
-      if (loginUser) {
-        const res = await getUsers({
-          page: currentPage,
-          limit: pageSize,
-          creator_account: account,
-          role_name: "member",
-        });
-        setMembers(res.data.users);
-        setTotalItems(res.data.pagination.total);
-      }
+      const res = await getUsers({
+        page: commonPage,
+        limit: commonPageSize,
+        creator_account: account ? account : loginUser?.account,
+        role_name: "member",
+      });
+      setMembers(res.data.users);
+      setTotalItems(res.data.pagination.total);
     } catch (error) {
       console.error("Fetch Error:", error);
     } finally {
@@ -79,55 +78,45 @@ const MemberPage = () => {
       id: "actions",
       header: "操作",
       cell: ({ row }) => {
-        const handleAction = (e: React.ChangeEvent<HTMLSelectElement>) => {
-          const value = e.target.value;
+        switch (actionSelected) {
+          case "topup":
+            navigate(`/admin/member/topup?id=${row.original.id}`);
+            break;
 
-          switch (value) {
-            case "topup":
-              navigate(`/admin/member/topup?id=${row.original.id}`);
-              break;
+          case "changestatus":
+            navigate(`/admin/member/modify_status?id=${row.original.id}`);
+            break;
 
-            case "changestatus":
-              navigate(`/admin/member/modify_status?id=${row.original.id}`);
-              break;
+          case "changepassword":
+            navigate(
+              `/admin/member/user_change_password?id=${row.original.id}`
+            );
+            break;
 
-            case "changepassword":
-              navigate(
-                `/admin/member/user_change_password?id=${row.original.id}`
-              );
-              break;
+          case "cardlimit":
+            navigate(`/admin/member/red_limit_config?id=${row.original.id}`);
+            break;
 
-            case "cardlimit":
-              navigate(`/admin/member/red_limit_config?id=${row.original.id}`);
-              break;
+          case "changenickname":
+            navigate(`/admin/member/update_nickname?id=${row.original.id}`);
+            break;
 
-            case "changenickname":
-              navigate(`/admin/member/update_nickname?id=${row.original.id}`);
-              break;
-
-            default:
-              break;
-          }
-
-          e.target.value = "";
-        };
+          default:
+            break;
+        }
         return (
-          <select
-            className="border rounded px-2 py-1"
-            defaultValue=""
-            onChange={handleAction}
-          >
-            <option value="" disabled>
-              操作
-            </option>
-            <option value="topup">充值</option>
-            <option value="changestatus">修改状态</option>
-            <option value="changepassword">修改密码</option>
-            <option value="cardlimit">限红配置</option>
-            <option value="cardlimit">自动结算洗码</option>
-            <option value="cardlimit">自动结算返点</option>
-            <option value="changenickname">修改昵称</option>
-          </select>
+          <SelectField
+            id="actions"
+            value={actionSelected}
+            onChange={(newValue) => setActionSelected(newValue)}
+            options={actions.map((d) => ({
+              value: String(d.id),
+              label: d.name ?? "",
+            }))}
+            required={false}
+            selectWidth="w-full"
+            placeholder="操作"
+          />
         );
       },
     },
@@ -148,7 +137,11 @@ const MemberPage = () => {
           onLimitChange={(limit) => setPageSize(limit)}
         />
       </div>
-      <AgentTree />
+      <AgentTree
+        onSearch={handleMemberSearch}
+        commonPage={currentPage}
+        commonPageSize={pageSize}
+      />
     </div>
   );
 };

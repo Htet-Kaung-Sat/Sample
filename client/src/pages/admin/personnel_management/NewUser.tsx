@@ -9,24 +9,13 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLoading } from "@/contexts/LoadingContext";
 import { Role, User } from "@/types";
+import { NewUserSchema } from "@/validation/admin/NewUserSchema";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { InferType } from "yup";
 
-type FormValues = {
-  creator_account: string;
-  account: string;
-  name: string;
-  password: string;
-  password_confirmation: string;
-  role_id: string;
-  baccarat: boolean;
-  dragon_tiger: boolean;
-  niuniu: boolean;
-  code_washing: "0" | "1";
-  wash_code_value: number;
-  share?: number;
-};
+type FormValues = InferType<typeof NewUserSchema>;
 
 const NewUser = () => {
   const stored = localStorage.getItem("loginUser");

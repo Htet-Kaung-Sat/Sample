@@ -84,7 +84,6 @@ const deleteGameSession = async (req, res) => {
 const getBootReports = async (req, res) => {
   try {
     const { startDate, endDate, deskId } = req.query;
-    let dateJoinCondition = "";
     let whereClauses = [];
     const replacements = {};
     const userRole = await Role.findOne({

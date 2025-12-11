@@ -5,12 +5,13 @@ import "@/assets/css/report_management/codelookup.css";
 import BasePagination from "@/components/shared/BasePagination";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
+import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { useLoading } from "@/contexts/LoadingContext";
 import type { DefaultSelect } from "@/types";
 import { CodeLookups, Desk, Game, SummaryResults } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 const CodeLookup = () => {
   const [startDate, setStartDate] = useState("");
@@ -36,47 +37,51 @@ const CodeLookup = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const { setIsLoading } = useLoading();
+  const didFetch = useRef(false);
 
   useEffect(() => {
-    const fetchDeskList = async () => {
-      try {
-        const result = await getDesks();
-        const deskData: Desk[] = result.data.desks || [];
-        setDesks(deskData);
-        setGameType("");
-      } catch (err) {
-        toast.error("Failed to fetch desks.");
-        console.error(err);
-      }
-    };
-    fetchDeskList();
-    const fetchGameList = async () => {
-      try {
-        const result = await getGames();
-        const gameData: Game[] = result.data.games || [];
-        setGames(gameData);
-        setStates([
-          { id: 0, name: "未結算" },
-          { id: 1, name: "已結算" },
-        ]);
-        setCancels([
-          { id: 0, name: "未撤销" },
-          { id: 1, name: "已撤销" },
-        ]);
-        setRecalculations([
-          { id: 0, name: "未重算" },
-          { id: 1, name: "已重算" },
-        ]);
-        setSettlements([
-          { id: 0, name: "未結算" },
-          { id: 1, name: "已結算" },
-        ]);
-      } catch (err) {
-        toast.error("Failed to fetch desks.");
-        console.error(err);
-      }
-    };
-    fetchGameList();
+    if (!didFetch.current) {
+      const fetchDeskList = async () => {
+        try {
+          const result = await getDesks();
+          const deskData: Desk[] = result.data.desks || [];
+          setDesks(deskData);
+          setGameType("");
+        } catch (err) {
+          toast.error("Failed to fetch desks.");
+          console.error(err);
+        }
+      };
+      fetchDeskList();
+      const fetchGameList = async () => {
+        try {
+          const result = await getGames();
+          const gameData: Game[] = result.data.games || [];
+          setGames(gameData);
+          setStates([
+            { id: 0, name: "未結算" },
+            { id: 1, name: "已結算" },
+          ]);
+          setCancels([
+            { id: 0, name: "未撤销" },
+            { id: 1, name: "已撤销" },
+          ]);
+          setRecalculations([
+            { id: 0, name: "未重算" },
+            { id: 1, name: "已重算" },
+          ]);
+          setSettlements([
+            { id: 0, name: "未結算" },
+            { id: 1, name: "已結算" },
+          ]);
+        } catch (err) {
+          toast.error("Failed to fetch desks.");
+          console.error(err);
+        }
+      };
+      fetchGameList();
+      didFetch.current = true;
+    }
   }, []);
 
   const handlePageChange = async (page: number) => {
@@ -298,26 +303,35 @@ const CodeLookup = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
           <div className="filter-item">
             <label className="filter-label">客户帐号</label>
-            <input
-              className="filter-input"
-              value={customerAccount}
-              onChange={(e) => setCustomerAccount(e.target.value)}
+            <InputField
+              id="customerAccountInput"
+              defaultValue={customerAccount}
+              required={false}
+              onChange={(e) => {
+                setCustomerAccount(e.target.value);
+              }}
             />
           </div>
           <div className="filter-item">
             <label className="filter-label">靴号</label>
-            <input
-              className="filter-input"
-              value={shoeSize}
-              onChange={(e) => setShoeSize(e.target.value)}
+            <InputField
+              id="shoeSizeInput"
+              defaultValue={shoeSize}
+              required={false}
+              onChange={(e) => {
+                setShoeSize(e.target.value);
+              }}
             />
           </div>
           <div className="filter-item">
             <label className="filter-label">口数</label>
-            <input
-              className="filter-input"
-              value={numberOfMouths}
-              onChange={(e) => setNumberOfMouths(e.target.value)}
+            <InputField
+              id="numberOfMouthsInput"
+              defaultValue={numberOfMouths}
+              required={false}
+              onChange={(e) => {
+                setNumberOfMouths(e.target.value);
+              }}
             />
           </div>
           <div className="filter-item">

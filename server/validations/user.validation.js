@@ -13,12 +13,13 @@ const createUserSchema = Joi.object({
 
 // Update User Validation
 const updateUserSchema = Joi.object({
-  account: Joi.string().min(2).max(50).optional(),
-  name: Joi.string().min(2).max(100).optional(),
+  account: Joi.string().min(2).max(255).optional(),
+  name: Joi.string().min(2).max(255).optional(),
   password: Joi.string().min(6).optional(),
-  state: Joi.string().valid("online", "offline").optional(),
+  oldPassword: Joi.string().min(6).optional(),
+  state: Joi.string().max(255).optional(),
   role_id: Joi.number().integer().optional(),
-  nick_name: Joi.string().optional(),
+  nick_name: Joi.string().max(255).optional(),
 });
 
 const updateUserBalanceSchema = Joi.object({

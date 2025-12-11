@@ -1,14 +1,11 @@
-import {
-  getUser,
-  updateUser,
-  updateUserPayload /* updateUser, updateUserPayload */,
-} from "@/api/admin/user";
+import { getUser, updateUser } from "@/api/admin/user";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
-import { changePasswordSchema } from "@/validation";
+import { User } from "@/types";
+import { ChangePasswordSchema } from "@/validation";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -17,13 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { InferType } from "yup";
 
-interface User {
-  id: number;
-  account: string;
-  password?: string;
-}
-
-type FormValues = InferType<typeof changePasswordSchema>;
+type FormValues = InferType<typeof ChangePasswordSchema>;
 
 const ChangePassword = () => {
   const stored = localStorage.getItem("loginUser");
@@ -44,7 +35,7 @@ const ChangePassword = () => {
     reset,
     formState: { errors },
   } = useForm<FormValues>({
-    resolver: yupResolver(changePasswordSchema),
+    resolver: yupResolver(ChangePasswordSchema),
     mode: "onChange",
     defaultValues: {
       account: "",
@@ -67,7 +58,6 @@ const ChangePassword = () => {
     if (!loginUser?.id) return;
     try {
       const data = await getUser(Number(loginUser.id));
-      console.log(data, errorMessage);
       setUser(data);
       reset({
         account: data.account || "",
@@ -88,41 +78,32 @@ const ChangePassword = () => {
   };
 
   const onSubmit = async () => {
-    if (!loginUser?.id || !formDataCache) {
+    setConfirmDialogOpen(false);
+    if (!user?.id) {
       toast.error("Login user not found.");
-      return;
-    }
-    if (
-      formDataCache.new_password &&
-      formDataCache.new_password !== formDataCache.confirm_password
-    ) {
-      toast.error("New password and confirmation do not match.");
       return;
     }
     setIsLoading(true);
     try {
-      const passwordToSend = formDataCache.new_password?.trim()
-        ? formDataCache.new_password.trim()
-        : formDataCache.password?.trim()
-        ? formDataCache.password.trim()
-        : undefined;
-      const payload: updateUserPayload = {
-        name: formDataCache.name,
-        account: formDataCache.account,
-        ...(passwordToSend ? { password: passwordToSend } : {}),
+      const filters = {
+        name: formDataCache?.name,
+        account: formDataCache?.account,
+        oldPassword: formDataCache?.password?.trim(),
+        password: formDataCache?.new_password?.trim(),
       };
-      const response = await updateUser(loginUser.id, payload);
-
-      navigate("/admin", {
-        state: { message: response.message },
-      });
-    } catch (err) {
-      const error = err as AxiosError<{ errors: Record<string, string[]> }>;
-      console.error("Error updating user", error);
-      toast.error("Please review the problems below.");
+      const response = await updateUser(user.id, filters);
+      setIsLoading(false);
+      if (response.success) {
+        setSuccessDialogOpen(true);
+      }
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        setErrorMessage(error.response?.data?.message || "修改密码失败");
+      } else {
+        setErrorMessage("An unexpected error occurred");
+      }
       setIsLoading(false);
       setErrorDialogOpen(true);
-      setSuccessDialogOpen(true);
     }
   };
 
@@ -150,6 +131,7 @@ const ChangePassword = () => {
                   id="name"
                   label="管理员名称"
                   type="text"
+                  defaultValue={user?.name || ""}
                   required={false}
                   horizontal={true}
                   placeholder="管理员名称"
@@ -166,7 +148,6 @@ const ChangePassword = () => {
                     required={false}
                     horizontal={true}
                     placeholder="管理员密码"
-                    defaultValue={user?.password || ""}
                     registerProps={register("password")}
                     error={errors.password?.message}
                   />
@@ -190,7 +171,6 @@ const ChangePassword = () => {
                   error={errors.new_password?.message}
                 />
               </div>
-
               <div className="w-full max-w-[500px]">
                 <InputField
                   id="confirm_password"
@@ -236,10 +216,6 @@ const ChangePassword = () => {
           <ConfirmDialog
             open={errorDialogOpen}
             onClose={() => setErrorDialogOpen(false)}
-            onConfirm={() => {
-              console.log("Confirmed unlock action");
-              setErrorDialogOpen(false);
-            }}
             status="fail"
             title="错误消息"
             message={errorMessage ?? ""}
@@ -249,15 +225,11 @@ const ChangePassword = () => {
             open={successDialogOpen}
             onClose={() => {
               setSuccessDialogOpen(false);
-              navigate("/admin");
-            }}
-            onConfirm={() => {
-              console.log("Confirmed unlock action");
-              setErrorDialogOpen(false);
+              reset();
             }}
             status="success"
             title="确认消息"
-            message="登录成功"
+            message="修改密码成功"
           />
         </div>
       )}
@@ -265,12 +237,11 @@ const ChangePassword = () => {
         open={confirmDialogOpen}
         onClose={() => {
           setConfirmDialogOpen(false);
-          navigate("/admin/change_password");
         }}
         onConfirm={onSubmit}
         status="confirm"
         title="确认消息"
-        message="登录成功?"
+        message="确认送出"
       />
     </div>
   );

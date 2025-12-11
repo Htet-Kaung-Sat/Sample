@@ -1,35 +1,93 @@
+const { Op } = require("sequelize");
 const { LoginInfo, User } = require("../../models/index.js");
 const { response } = require("../../utils/response.js");
 const { loginSchema } = require("../../validations/loginInfo.validation.js");
 
-const createLoginInfo = async (req, res) => {
-  try {
-    const { error, value } = loginSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-
-    const session = await LoginInfo.create(value);
-
-    response(res, 201, true, "LoginInfo saved successfully", { session });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
-
 const getLoginInfos = async (req, res) => {
   try {
-    const logininfos = await LoginInfo.findAll({
-      include: [
-        {
-          model: User,
-          as: "user",
-          attributes: ["id", "account", "name"],
+    const page = req.query.page ? parseInt(req.query.page, 10) : null;
+    const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
+    const usePagination = Number.isInteger(page) && Number.isInteger(limit);
+    const rawOrder = req.query.order;
+    const allowedSortFields = ["id", "user_id", "state", "equipment", "browser", "ip_address", "site", "createdAt", "updatedAt"];
+    const allowedDirections = ["ASC", "DESC"];
+    let order;
+    if (rawOrder && typeof rawOrder === "string") {
+      const parts = rawOrder.split(",")
+        .map(p => p.trim())
+        .filter(Boolean);
+      const parsed = [];
+      for (const part of parts) {
+        const [col, dirRaw] = part.split(":").map(s => s && s.trim());
+        if (!col) continue;
+        const dir = dirRaw ? dirRaw.toUpperCase() : "ASC";
+        if (!allowedSortFields.includes(col)) continue;
+        if (!allowedDirections.includes(dir)) continue;
+        parsed.push([col, dir]);
+      }
+      if (parsed.length) order = parsed;
+    }
+    const includeMap = {
+      user: { model: User, as: "user" },
+    };
+    const rawInclude = req.query.include;
+    let include;
+    if (rawInclude && typeof rawInclude === "string") {
+      const keys = rawInclude.split(",").map(k => k.trim()).filter(Boolean);
+      const inc = [];
+      for (const k of keys) {
+        if (includeMap[k]) inc.push(includeMap[k]);
+      }
+      if (inc.length) include = inc;
+    }
+    const whereClause = {};
+    if (req.query.targetAccount) {
+      let userInclude = (include || []).find(inc => inc.as === 'user');
+      if (!userInclude) {
+        userInclude = includeMap.user;
+        include = [...(include || []), userInclude];
+      }
+      userInclude.where = { account: req.query.targetAccount };
+    }
+    if (req.query.ipAddress) {
+      whereClause.ip_address = req.query.ipAddress;
+    }
+    if(req.query.startDate && req.query.endDate) {
+      const dateRange = {};
+      dateRange[Op.gte] = req.query.startDate;
+      dateRange[Op.lte] = req.query.endDate;
+      if (Reflect.ownKeys(dateRange).length > 0) {
+        whereClause.createdAt = dateRange;
+      }
+    }
+    const options = {};
+    if (Object.keys(whereClause).length) options.where = whereClause;
+    if (usePagination) {
+      options.limit = limit;
+      options.offset = (page - 1) * limit;
+    }
+    if (order) options.order = order;
+    if (include) options.include = include;
+    if (usePagination && include) options.distinct = true;
+    if (usePagination) {
+      const loginInfos = await LoginInfo.findAndCountAll(options);
+      return response(res, 200, true, "LoginInfos fetched successfully", {
+        loginInfos: loginInfos.rows,
+        pagination: {
+          total: loginInfos.count,
+          page,
+          limit,
+          totalPages: Math.ceil(loginInfos.count / limit),
         },
-      ],
-      order: [["id", "DESC"]],
-    });
-    response(res, 200, true, "LoginInfos fetched successfully", { logininfos });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
+      });
+    } else {
+      const loginInfos = await LoginInfo.findAll(options);
+      return response(res, 200, true, "LoginInfos fetched successfully", {
+        loginInfos
+      });
+    }
+  } catch (error) {
+    return response(res, 500, false, "Server error", { error: error.message });
   }
 };
 
@@ -53,8 +111,21 @@ const getLoginInfo = async (req, res) => {
   }
 };
 
+const createLoginInfo = async (req, res) => {
+  try {
+    const { error, value } = loginSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+
+    const session = await LoginInfo.create(value);
+
+    response(res, 201, true, "LoginInfo saved successfully", { session });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
 module.exports = {
-  createLoginInfo,
   getLoginInfos,
   getLoginInfo,
+  createLoginInfo,
 };

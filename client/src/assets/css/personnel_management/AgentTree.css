@@ -2,8 +2,8 @@
   width: 100%;
   border-spacing: 20px;
 }
-.MarginTop20 {
-  margin-top: 20px;
+.MarginTop10 {
+  margin-top: 10px;
 }
 .familOneBox {
   width: 100%;
@@ -39,6 +39,7 @@
 .familOne:not(:first-child)::after {
   left: -55px;
   top: -30px;
+  pointer-events: none;
 }
 .familOne:not(:first-child)::after {
   border-left: 1px solid #808080;
@@ -49,10 +50,12 @@
   border-radius: 0 0 0 5px;
   width: 55px;
   height: 55px;
+  pointer-events: none;
 }
 .familyTable::after {
   left: -35px;
   top: -10px;
+  pointer-events: none;
 }
 .familyTable::after {
   border-left: 1px solid #808080;
@@ -63,6 +66,7 @@
   border-radius: 0 0 0 5px;
   width: 55px;
   height: 55px;
+  pointer-events: none;
 }
 .familyTable {
   position: relative;

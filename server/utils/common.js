@@ -78,6 +78,7 @@ const getAllHierarchyAgents = async (account) => {
       return [];
     }
 };
+
 const getAllHierarchyUsers = async (account) => {
     let replacements = { account };
     const sqlQuery = `
@@ -121,4 +122,38 @@ const getAllHierarchyUsers = async (account) => {
 };
 
 
-module.exports = { getAllHierarchyMembers, getAllHierarchyAgents, getAllHierarchyUsers };
+const getTotalBalance = async (account) => {
+    let replacements = { account };
+    const sqlQuery = `
+      WITH RECURSIVE AgentHierarchy AS ( 
+        SELECT
+          u.account
+          , u.balance
+          , u.creator_account 
+        FROM
+          users u 
+        WHERE
+          u.account = :account 
+        UNION ALL 
+        SELECT
+          u_child.account
+          , u_child.balance
+          , u_child.creator_account 
+        FROM
+          users u_child 
+          INNER JOIN AgentHierarchy ah 
+            ON u_child.creator_account = ah.account
+      ) 
+      SELECT
+        SUM(balance) AS total_balance 
+      FROM
+        AgentHierarchy`;
+    const results = await sequelize.query(sqlQuery, { replacements });
+    if (results && results[0]) {
+      return results?.[0]?.[0]?.total_balance;
+    } else {
+      return 0;
+    }
+};
+
+module.exports = { getAllHierarchyMembers, getAllHierarchyAgents, getAllHierarchyUsers, getTotalBalance };

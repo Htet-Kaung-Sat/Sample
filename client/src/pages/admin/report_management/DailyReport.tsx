@@ -1,6 +1,7 @@
 import { getDailyReports } from "@/api/admin/betResult";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
+import InputField from "@/components/shared/InputField";
 import { useLoading } from "@/contexts/LoadingContext";
 import type { DailyReports } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
@@ -63,10 +64,13 @@ const DailyReport = () => {
         <CommonSearchPanel onSearch={handleSearch} initFlg={false}>
           <div className="filter-item">
             <label className="filter-label">代理帐号</label>
-            <input
-              className="filter-input"
-              value={customerAccount}
-              onChange={(e) => setCustomerAccount(e.target.value)}
+            <InputField
+              id="customerAccountInput"
+              defaultValue={customerAccount}
+              required={false}
+              onChange={(e) => {
+                setCustomerAccount(e.target.value);
+              }}
             />
           </div>
         </CommonSearchPanel>

@@ -14,7 +14,12 @@ module.exports = (sequelize, DataTypes) => {
   }
   LoginInfo.init({
     user_id: DataTypes.INTEGER,
-    state: DataTypes.BOOLEAN,
+    serial_number: {
+      type: DataTypes.STRING(8),
+      allowNull: false,
+      unique: true,
+    },
+    state: DataTypes.STRING,
     equipment: DataTypes.STRING,
     browser: DataTypes.STRING,
     ip_address: DataTypes.STRING,

@@ -1,7 +1,7 @@
 import "@/assets/css/report_management/commonsearchpanel.css";
 import { DateTimePicker } from "@/components/shared/DateTimePicker";
 import { format } from "date-fns";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 type QuickDateRange =
   | "yesterday"
@@ -26,7 +26,8 @@ interface CommonSearchPanelProps {
   initFlg: boolean;
   commonPage?: number | undefined;
   commonPageSize?: number | undefined;
-  summaryFlg?: boolean;
+  changeAccount?: string;
+  showButton?: boolean;
 }
 
 const formatForOutput = (date: Date | null, includeTime: boolean): string => {
@@ -46,21 +47,30 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
   initFlg = false,
   commonPage = 0,
   commonPageSize = 0,
-  summaryFlg = false,
+  changeAccount = "",
+  showButton = true,
 }) => {
   const [activeRangeButton, setActiveRangeButton] =
     useState<QuickDateRange>(initialRange);
 
   const setStartOfCustomDay = useCallback((d: Date): Date => {
     const newDate = new Date(d);
-    newDate.setHours(7, 0, 0, 0);
+    if (!showButton) {
+      newDate.setHours(0, 0, 0, 0);
+    } else {
+      newDate.setHours(7, 0, 0, 0);
+    }
     return newDate;
   }, []);
 
   const setEndOfCustomDay = useCallback((d: Date): Date => {
     const newDate = new Date(d);
-    newDate.setDate(newDate.getDate() + 1);
-    newDate.setHours(6, 59, 59, 999);
+    if (!showButton) {
+      newDate.setHours(23, 59, 59, 999);
+    } else {
+      newDate.setDate(newDate.getDate() + 1);
+      newDate.setHours(6, 59, 59, 999);
+    }
     return newDate;
   }, []);
 
@@ -212,11 +222,20 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
     }
   }, [initialRange, includeTime, calculateDateRange]);
 
+  const didFetch = useRef(false);
   useEffect(() => {
-    if (startDateObj && endDateObj && initFlg) {
+    if (!didFetch.current) {
+      if (startDateObj && endDateObj && initFlg) {
+        handleAction(onSearch);
+      }
+      didFetch.current = true;
+    }
+  }, []);
+  useEffect(() => {
+    if (startDateObj && endDateObj && changeAccount != "") {
       handleAction(onSearch);
     }
-  }, [summaryFlg]);
+  }, [changeAccount]);
 
   const handleQuickClick = (rangeType: Exclude<QuickDateRange, null>) => {
     calculateDateRange(rangeType);
@@ -245,14 +264,16 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
 
   return (
     <div className="common-search-panel">
-      <div className="date-quick-select-row">
-        {renderQuickButton("昨天", "yesterday")}
-        {renderQuickButton("今天", "today")}
-        {renderQuickButton("上周", "lastWeek")}
-        {renderQuickButton("本周", "thisWeek")}
-        {renderQuickButton("上月", "lastMonth")}
-        {renderQuickButton("本月", "thisMonth")}
-      </div>
+      {showButton && (
+        <div className="date-quick-select-row">
+          {renderQuickButton("昨天", "yesterday")}
+          {renderQuickButton("今天", "today")}
+          {renderQuickButton("上周", "lastWeek")}
+          {renderQuickButton("本周", "thisWeek")}
+          {renderQuickButton("上月", "lastMonth")}
+          {renderQuickButton("本月", "thisMonth")}
+        </div>
+      )}
 
       <div className="date-input-row flex items-center justify-start">
         <DateTimePicker

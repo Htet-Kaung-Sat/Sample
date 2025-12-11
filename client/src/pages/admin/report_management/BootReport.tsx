@@ -1,13 +1,12 @@
 import { getDesks } from "@/api/admin/desk";
 import { getBootReports } from "@/api/admin/gameSession";
-import "@/assets/css/report_management/bootreport.css";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import SelectField from "@/components/shared/SelectField";
 import { useLoading } from "@/contexts/LoadingContext";
 import { BootReports, Desk } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 const BootReport = () => {
@@ -15,19 +14,23 @@ const BootReport = () => {
   const [desks, setDesks] = useState<Desk[]>([]);
   const [selectedDesk, setSelectedDesk] = useState<string>("");
   const { setIsLoading } = useLoading();
+  const didFetch = useRef(false);
 
   useEffect(() => {
-    const fetchDeskList = async () => {
-      try {
-        const result = await getDesks();
-        const desksData: Desk[] = result.data.desks || [];
-        setDesks(desksData);
-      } catch (err) {
-        toast.error("Failed to fetch desks.");
-        console.error(err);
-      }
-    };
-    fetchDeskList();
+    if (!didFetch.current) {
+      const fetchDeskList = async () => {
+        try {
+          const result = await getDesks();
+          const desksData: Desk[] = result.data.desks || [];
+          setDesks(desksData);
+        } catch (err) {
+          toast.error("Failed to fetch desks.");
+          console.error(err);
+        }
+      };
+      fetchDeskList();
+      didFetch.current = true;
+    }
   }, []);
 
   const handleSearch = async (startDate: string, endDate: string) => {
@@ -74,8 +77,16 @@ const BootReport = () => {
         initFlg={false}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
-          <div className="filter-item">
-            <label className="filter-label">桌台</label>
+          <div className="filter-item" style={{ minWidth: "200px" }}>
+            <label
+              className="filter-label"
+              style={{
+                textAlign: "left",
+                marginTop: "4px",
+              }}
+            >
+              桌台
+            </label>
             <SelectField
               id="desk_id"
               required={false}

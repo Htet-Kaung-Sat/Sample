@@ -19,8 +19,13 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
+      serial_number: {
+        type: Sequelize.STRING(8),
+        allowNull: false,
+        unique: true,
+      },
       state: {
-        type: Sequelize.BOOLEAN
+        type: Sequelize.STRING
       },
       equipment: {
         type: Sequelize.STRING

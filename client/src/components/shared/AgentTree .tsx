@@ -1,91 +1,152 @@
-import "@/assets/css/AgentTree.css";
-import { useState } from "react";
+import "@/assets/css/personnel_management/AgentTree.css";
+import { useEffect, useRef, useState } from "react";
+import InputField from "./InputField";
+import { Button } from "../ui/button";
+import { checkExistOrNotAgents, getAgentTrees } from "@/api/admin/user";
+import { User } from "@/types";
+import ConfirmDialog from "./ConfirmDialog";
+import { useNavigate } from "react-router-dom";
+import { useUserManagement } from "@/contexts/UserManagementContext";
 
-// Agent interface
-interface Agent {
-  id: string;
-  children?: Agent[];
+interface AgentTreePanelProps {
+  onSearch: (
+    account: string,
+    commonPage?: number | undefined,
+    commonPageSize?: number | undefined
+  ) => void;
+  commonPage?: number | undefined;
+  commonPageSize?: number | undefined;
 }
 
-// Sample hierarchical data
-const agentsData: Agent[] = [
-  {
-    id: "jk66662",
-    children: [
-      {
-        id: "kkkk234",
-        children: [
-          {
-            id: "agent1",
-            children: [
-              {
-                id: "agent9",
-                children: [{ id: "agent13" }, { id: "agent14" }],
-              },
-              { id: "agent10" },
-              { id: "agent11" },
-              { id: "agent12" },
-            ],
-          },
-          { id: "agent5" },
-          { id: "agent6" },
-          { id: "agent7" },
-          { id: "agent8" },
-        ],
-      },
-      {
-        id: "aa12345",
-      },
-      { id: "agent2" },
-      { id: "agent3" },
-      { id: "agent4" },
-    ],
-  },
-];
+const AgentTree: React.FC<AgentTreePanelProps> = ({
+  onSearch,
+  commonPage = 0,
+  commonPageSize = 0,
+}) => {
+  const stored = localStorage.getItem("loginUser");
+  const loginUser: User | null = stored ? JSON.parse(stored) : null;
+  const {
+    agents,
+    setAgents,
+    selected,
+    setSelected,
+    commonAccount,
+    setCommonAccount,
+  } = useUserManagement();
+  const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const navigate = useNavigate();
+  const findAncestors = (accountId: string, agents: User[]): User[] => {
+    let currentAgent = agents.find((a) => a.account === accountId);
+    const path: User[] = [];
 
-const AgentTree = () => {
-  const [selected, setSelected] = useState<string>("jk66662");
-
-  const findAncestors = (
-    id: string,
-    agents: Agent[],
-    path: Agent[] = []
-  ): Agent[] | null => {
-    for (const agent of agents) {
-      if (agent.id === id) return path;
-      if (agent.children) {
-        const res = findAncestors(id, agent.children, [...path, agent]);
-        if (res) return res;
+    while (currentAgent && currentAgent.creator_account) {
+      const parent = agents.find(
+        (a) => a.account === currentAgent?.creator_account
+      );
+      if (parent && parent.creator_account) {
+        path.unshift(parent);
+        currentAgent = parent;
+      } else {
+        break;
       }
     }
-    return null;
+    return path;
   };
 
-  const ancestors = findAncestors(selected, agentsData) ?? [];
+  const getAgentAndChildren = (
+    accountId: string,
+    agents: User[]
+  ): { current: User | undefined; children: User[] } => {
+    const current = agents.find((a) => a.account === accountId);
+    const children = agents.filter((a) => a.creator_account === accountId);
+    return { current, children };
+  };
 
-  // Recursive function to find clicked agent and return its children
-  const findAgent = (id: string, agents: Agent[]): Agent | null => {
-    for (const agent of agents) {
-      if (agent.id === id) return agent;
-      if (agent.children) {
-        const found = findAgent(id, agent.children);
-        if (found) return found;
+  const ancestors = findAncestors(selected, agents) ?? [];
+  const { current: selectedAgent, children: selectedAgentChildren } =
+    getAgentAndChildren(selected, agents);
+  const selectedAgentForDisplay = selectedAgent
+    ? {
+        id: selectedAgent.account,
+        children: selectedAgentChildren.map((c) => ({ id: c.account })),
       }
+    : undefined;
+
+  const ancestorsForDisplay = ancestors.map((a) => ({ id: a.account }));
+  const didFetch = useRef(false);
+  useEffect(() => {
+    if (!didFetch.current) {
+      onSearch(commonAccount, commonPage, commonPageSize);
+      didFetch.current = true;
     }
-    return null;
+  }, [commonPage, commonPageSize]);
+
+  const didFetch1 = useRef(false);
+  useEffect(() => {
+    if (!didFetch1.current && loginUser?.account) {
+      setSelected(selected ? selected : loginUser?.account);
+      fetchAgents(selected ? selected : loginUser?.account);
+      didFetch1.current = true;
+    }
+  }, []);
+
+  const triggerSearch = async (accountToSearch: string) => {
+    setSelected(accountToSearch);
+    setCommonAccount(accountToSearch);
+    await fetchAgents(accountToSearch);
+    onSearch(accountToSearch, commonPage, commonPageSize);
   };
 
-  const selectedAgent = findAgent(selected, agentsData);
+  const handleSearchClick = async () => {
+    const res = await checkExistOrNotAgents({ account: commonAccount });
+    if (res.data.users.length > 0) {
+      triggerSearch(commonAccount);
+    } else {
+      setErrorDialogOpen(true);
+    }
+  };
+
+  const fetchAgents = async (searchAccount: string | undefined) => {
+    try {
+      const res = await getAgentTrees({
+        account: searchAccount,
+      });
+      setAgents(res.data.users);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    }
+  };
 
   return (
-    <div className="familyBox MarginTop20">
-      {/* Top Parent Row */}
+    <div className="familyBox MarginTop10">
+      <div className="flex mb-4 w-full md:w-1/2 lg:w-1/4">
+        <InputField
+          id="commonAccountInput"
+          label="代理帐号"
+          labelWidth="w-20"
+          value={commonAccount}
+          required={false}
+          horizontal={true}
+          onChange={(e) => {
+            setCommonAccount(e.target.value);
+          }}
+        />
+        <Button
+          className="ml-4 flex-shrink-0"
+          variant="info"
+          size="sm"
+          onClick={() => {
+            handleSearchClick();
+          }}
+        >
+          查找
+        </Button>
+      </div>
       <div className="familOneBox gap-4 items-center">
-        {/* Render ancestors (root → immediate parent) */}
-        {ancestors.map((a, idx) => (
+        {ancestorsForDisplay.map((a, idx) => (
           <div
             key={a.id}
-            onClick={() => setSelected(a.id)}
+            onClick={() => triggerSearch(a.id)}
             className={`familOne cursor-pointer ${
               selected === a.id ? "FontRed" : ""
             }`}
@@ -99,45 +160,42 @@ const AgentTree = () => {
           </div>
         ))}
 
-        {/* Render the selected node */}
-        {selectedAgent && (
+        {selectedAgentForDisplay && (
           <div
-            key={selectedAgent.id}
-            onClick={() => setSelected(selectedAgent.id)}
+            key={selectedAgentForDisplay.id}
+            onClick={() => triggerSearch(selectedAgentForDisplay.id)}
             className={`familOne cursor-pointer ${
-              selected === selectedAgent.id ? "FontRed" : ""
+              selected === selectedAgentForDisplay.id ? "FontRed" : ""
             }`}
-            style={{ marginLeft: `${ancestors.length * 100}px` }}
+            style={{ marginLeft: `${ancestorsForDisplay.length * 100}px` }}
           >
             <div className="familBlock">
               <div className="familBlockInner">
                 <div
                   className={`familBlockLineTxt ${
-                    selected === selectedAgent.id ? "FontRed" : ""
+                    selected === selectedAgentForDisplay.id ? "FontRed" : ""
                   }`}
                 >
-                  {selectedAgent.id}
+                  {selectedAgentForDisplay.id}
                 </div>
               </div>
             </div>
           </div>
         )}
       </div>
-
-      {/* Children Table */}
-      {selectedAgent?.children && (
+      {selectedAgentChildren.length > 0 && (
         <div
           className="familyTable Table"
           style={{
-            width: `calc(100% - ${(ancestors.length + 1) * 100}px)`,
-            marginLeft: `${(ancestors.length + 1) * 100}px`,
+            width: `calc(100% - ${(ancestorsForDisplay.length + 1) * 100}px)`,
+            marginLeft: `${(ancestorsForDisplay.length + 1) * 100}px`,
           }}
         >
           <div className="flex flex-wrap">
-            {selectedAgent.children.map((child) => (
+            {selectedAgentChildren.map((child) => (
               <div
-                key={child.id}
-                onClick={() => setSelected(child.id)}
+                key={child.account}
+                onClick={() => triggerSearch(child.account)}
                 className="familBlock cursor-pointer"
                 style={{
                   width: "calc(100%/4.3)",
@@ -149,10 +207,10 @@ const AgentTree = () => {
                   <div className="familBlockLine">
                     <div
                       className={`familBlockLineTxt ${
-                        selected === child.id ? "FontRed" : ""
+                        selected === child.account ? "FontRed" : ""
                       }`}
                     >
-                      {child.id}
+                      {child.account}
                     </div>
                   </div>
                 </div>
@@ -161,6 +219,20 @@ const AgentTree = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={errorDialogOpen}
+        onClose={() => {
+          setErrorDialogOpen(false);
+          setCommonAccount("");
+          if (loginUser?.account) {
+            setSelected(loginUser?.account);
+          }
+          navigate("/admin/user_management/basic_information");
+        }}
+        status="fail"
+        title="错误消息"
+        message={"查无资料"}
+      />
     </div>
   );
 };

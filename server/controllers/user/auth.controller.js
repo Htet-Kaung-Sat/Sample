@@ -10,36 +10,55 @@ const login = async (req, res) => {
       where: { account },
       include: [{ model: Role, as: "role" }],
     });
-
+    const lastSerial = await LoginInfo.findOne({
+      order: [["serial_number", "DESC"]]
+    });
+    let nextSerial = lastSerial ? parseInt(lastSerial.serial_number) + 1 : 1;
+    const serial_number = String(nextSerial).padStart(8, "0");
     if (!user) {
       return res.status(401).json({
         message: "请确认帐号密码正确再试一次",
       });
     }
-
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      await LoginInfo.create({
+        user_id: user.id,
+        serial_number,
+        state: "失败",
+        equipment,
+        browser,
+        ip_address,
+        site: "user",
+      });
       return res.status(401).json({
         message: "请确认帐号密码正确再试一次",
       });
     }
-
     const roleName = user.role?.name;
-
+    if (roleName !== "member") {
+      await LoginInfo.create({
+        user_id: user.id,
+        serial_number,
+        state: "禁止登录",
+        equipment,
+        browser,
+        ip_address,
+        site: "user",
+      });
+      return res.status(403).json({
+        message: "帐号禁止登入",
+      });
+    }
     await LoginInfo.create({
       user_id: user.id,
-      state: roleName === "member",
+      serial_number,
+      state: "登录",
       equipment,
       browser,
       ip_address,
       site: "user",
     });
-
-    if (roleName !== "member") {
-      return res.status(403).json({
-        message: "帐号禁止登入",
-      });
-    }
 
     return res.json({
       id: user.id,
