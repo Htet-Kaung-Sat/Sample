@@ -77,29 +77,20 @@ const BootReport = () => {
         initFlg={false}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
-          <div className="filter-item" style={{ minWidth: "200px" }}>
-            <label
-              className="filter-label"
-              style={{
-                textAlign: "left",
-                marginTop: "4px",
-              }}
-            >
-              桌台
-            </label>
-            <SelectField
-              id="desk_id"
-              required={false}
-              value={selectedDesk}
-              onChange={(newValue) => setSelectedDesk(newValue)}
-              options={desks.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="请选择"
-            />
-          </div>
+          <SelectField
+            id="desk_id"
+            label="桌台"
+            required={false}
+            value={selectedDesk}
+            labelWidth=""
+            onChange={(newValue) => setSelectedDesk(newValue)}
+            options={desks.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-50"
+            placeholder="请选择"
+          />
         </div>
       </CommonSearchPanel>
       <div className="mt-2">

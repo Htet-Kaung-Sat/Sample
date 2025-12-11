@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
-import { topUpSchema } from "@/validation/admin/topUpSchema";
+import { TopUpSchema } from "@/validation";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
@@ -32,7 +32,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { InferType } from "yup";
 
-const MemberTopUp = () => {
+const TopUp = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const { isLoading, setIsLoading } = useLoading();
@@ -40,11 +40,11 @@ const MemberTopUp = () => {
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const [searchParams] = useSearchParams();
-  const memberId = searchParams.get("id");
+  const userId = searchParams.get("id");
   const didFetch = useRef(false);
   const [agentMembers, setAgentMembers] = useState<User[]>([]);
   const navigate = useNavigate();
-  type FormValues = InferType<typeof topUpSchema>;
+  type FormValues = InferType<typeof TopUpSchema>;
   const [formDataCache, setFormDataCache] = useState<FormValues | null>(null);
 
   const {
@@ -54,7 +54,7 @@ const MemberTopUp = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
-    resolver: yupResolver(topUpSchema),
+    resolver: yupResolver(TopUpSchema),
     defaultValues: {
       amount: 0,
       status: "",
@@ -68,7 +68,7 @@ const MemberTopUp = () => {
       setIsLoading(true);
       if (loginUser) {
         const payload = {
-          member_id: Number(memberId),
+          member_id: Number(userId),
           agent_id: Number(loginUser?.id),
         };
         const result = await getMemberAndUpperAgent(payload);
@@ -106,7 +106,7 @@ const MemberTopUp = () => {
         status: formDataCache.status?.trim(),
         remark: formDataCache.remark?.trim() || "",
       };
-      await updateUserBalance(Number(loginUser?.id), Number(memberId), payload);
+      await updateUserBalance(Number(loginUser?.id), Number(userId), payload);
       setIsLoading(false);
       setSuccessDialogOpen(true);
     } catch (err) {
@@ -139,7 +139,7 @@ const MemberTopUp = () => {
           <form onSubmit={handleSubmit(onSubmitValidate)}>
             <div className="overflow-x-auto max-h-[500px] mt-10 rounded-md border">
               <Table>
-                <TableHeader className="bg-gray-700">
+                <TableHeader className="bg-black">
                   <TableRow>
                     <TableHead className="!text-center !text-white">
                       金额
@@ -161,7 +161,7 @@ const MemberTopUp = () => {
                       <InputField
                         id="amount"
                         label=""
-                        type="text"
+                        type="number"
                         required={false}
                         registerProps={register("amount")}
                         placeholder="0"
@@ -246,7 +246,7 @@ const MemberTopUp = () => {
             onConfirm={() => {
               console.log("Confirmed unlock action");
               setErrorDialogOpen(false);
-              navigate(`/admin/member/topup?id=${memberId}`);
+              navigate(`/admin/member/topup?id=${userId}`);
             }}
             status="fail"
             title="错误消息"
@@ -256,11 +256,11 @@ const MemberTopUp = () => {
             open={successDialogOpen}
             onClose={() => {
               setSuccessDialogOpen(false);
-              navigate(`/admin/member/topup?id=${memberId}`);
+              navigate(`/admin/member/topup?id=${userId}`);
             }}
             onConfirm={() => {
               setSuccessDialogOpen(false);
-              navigate(`/admin/member/topup?id=${memberId}`);
+              navigate(`/admin/member/topup?id=${userId}`);
               fetchMemberAndUpperAgent();
             }}
             status="success"
@@ -283,4 +283,4 @@ const MemberTopUp = () => {
   );
 };
 
-export default MemberTopUp;
+export default TopUp;

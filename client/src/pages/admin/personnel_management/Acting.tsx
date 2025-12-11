@@ -80,6 +80,14 @@ const Acting = () => {
     {
       accessorKey: "status",
       header: "状态",
+      cell: ({ row }) => {
+        const isOnline = row.original.status == "normal" ? true : false;
+        return isOnline ? (
+          <p className="font-green font-medium">正常</p>
+        ) : (
+          <p className="font-red font-medium">停权</p>
+        );
+      },
     },
     {
       id: "actions",
@@ -121,7 +129,7 @@ const Acting = () => {
               label: d.name ?? "",
             }))}
             required={false}
-            selectWidth="w-full"
+            selectWidth="w-40"
             placeholder="操作"
           />
         );

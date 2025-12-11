@@ -62,17 +62,17 @@ const DailyReport = () => {
     <div>
       <div>
         <CommonSearchPanel onSearch={handleSearch} initFlg={false}>
-          <div className="filter-item">
-            <label className="filter-label">代理帐号</label>
-            <InputField
-              id="customerAccountInput"
-              defaultValue={customerAccount}
-              required={false}
-              onChange={(e) => {
-                setCustomerAccount(e.target.value);
-              }}
-            />
-          </div>
+          <InputField
+            id="customerAccountInput"
+            label="代理帐号"
+            defaultValue={customerAccount}
+            required={false}
+            labelWidth=""
+            inputWidth="w-50"
+            onChange={(e) => {
+              setCustomerAccount(e.target.value);
+            }}
+          />
         </CommonSearchPanel>
       </div>
       <div className="mt-3">

@@ -323,6 +323,7 @@ export type User = {
   role: Role;
   account: string;
   creator_account: string;
+  level: number;
   name: string;
   nick_name: string;
   password: string;

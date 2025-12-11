@@ -213,17 +213,17 @@ const SummaryReport = () => {
           changeAccount={changeAccount}
           initFlg={true}
         >
-          <div className="filter-item">
-            <label className="filter-label">代理帐号</label>
-            <InputField
-              id="targetAccountInput"
-              value={targetAccount}
-              required={false}
-              onChange={(e) => {
-                setTargetAccount(e.target.value);
-              }}
-            />
-          </div>
+          <InputField
+            id="targetAccountInput"
+            label="代理帐号"
+            value={targetAccount}
+            required={false}
+            labelWidth="md:w-14"
+            inputWidth="w-50"
+            onChange={(e) => {
+              setTargetAccount(e.target.value);
+            }}
+          />
         </CommonSearchPanel>
       </div>
       <div className="mt-3">

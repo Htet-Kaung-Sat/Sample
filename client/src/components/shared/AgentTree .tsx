@@ -98,11 +98,18 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
   };
 
   const handleSearchClick = async () => {
-    const res = await checkExistOrNotAgents({ account: commonAccount });
-    if (res.data.users.length > 0) {
-      triggerSearch(commonAccount);
+    if (commonAccount === "") {
+      if (loginUser?.account) {
+        triggerSearch(loginUser?.account);
+        setCommonAccount("");
+      }
     } else {
-      setErrorDialogOpen(true);
+      const res = await checkExistOrNotAgents({ account: commonAccount });
+      if (res.data.users.length > 0) {
+        triggerSearch(commonAccount);
+      } else {
+        setErrorDialogOpen(true);
+      }
     }
   };
 
@@ -123,16 +130,16 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
         <InputField
           id="commonAccountInput"
           label="代理帐号"
-          labelWidth="w-20"
+          labelWidth="w-14"
+          inputWidth="w-50"
           value={commonAccount}
           required={false}
-          horizontal={true}
           onChange={(e) => {
             setCommonAccount(e.target.value);
           }}
         />
         <Button
-          className="ml-4 flex-shrink-0"
+          className="ml-4 mt-1 flex-shrink-0"
           variant="info"
           size="sm"
           onClick={() => {

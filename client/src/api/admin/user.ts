@@ -81,15 +81,3 @@ export const updateUserBalance = async (
   );
   return data;
 };
-
-export const getUsersForManagement = async (
-  filters = {}
-): Promise<Response> => {
-  const params = {
-    ...filters,
-  };
-  const { data } = await API.get("/admin/users/user_management/users", {
-    params,
-  });
-  return data;
-};

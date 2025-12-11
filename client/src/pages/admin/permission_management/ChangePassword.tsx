@@ -132,7 +132,7 @@ const ChangePassword = () => {
                   label="管理员名称"
                   type="text"
                   defaultValue={user?.name || ""}
-                  required={false}
+                  required={true}
                   horizontal={true}
                   placeholder="管理员名称"
                   registerProps={register("name")}
@@ -145,7 +145,7 @@ const ChangePassword = () => {
                     id="password"
                     label="管理员密码"
                     type="password"
-                    required={false}
+                    required={true}
                     horizontal={true}
                     placeholder="管理员密码"
                     registerProps={register("password")}
@@ -164,7 +164,7 @@ const ChangePassword = () => {
                   id="new_password"
                   label="新管理员密码"
                   type="password"
-                  required={false}
+                  required={true}
                   horizontal={true}
                   placeholder="新管理员密码"
                   registerProps={register("new_password")}
@@ -176,7 +176,7 @@ const ChangePassword = () => {
                   id="confirm_password"
                   label="再次确认密码"
                   type="password"
-                  required={false}
+                  required={true}
                   horizontal={true}
                   placeholder="再次确认密码"
                   registerProps={register("confirm_password")}
