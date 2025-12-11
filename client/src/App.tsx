@@ -19,7 +19,7 @@ import {
   Acting,
   MemberLayout,
   Member,
-  MemberTopUp,
+  TopUp,
   MemberModifyStatus,
   MemberChangePassword,
   MemberRedLimitConfiguration,
@@ -98,7 +98,7 @@ function App() {
           path: "member",
           element: <MemberLayout />,
           children: [
-            { path: "topup", element: <MemberTopUp /> },
+            { path: "topup", element: <TopUp /> },
             { path: "modify_status", element: <MemberModifyStatus /> },
             { path: "user_change_password", element: <MemberChangePassword /> },
             {

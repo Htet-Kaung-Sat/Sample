@@ -107,46 +107,32 @@ const PlayerLoginLog = () => {
         commonPage={currentPage}
         commonPageSize={pageSize}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
-          <div className="filter-item">
-            <label
-              className="filter-label"
-              style={{
-                textAlign: "left",
+        <div className="flex">
+          <div>
+            <InputField
+              id="targetAccountInput"
+              label="帐号"
+              defaultValue={targetAccount}
+              required={false}
+              labelWidth=""
+              inputWidth="w-50"
+              onChange={(e) => {
+                setTargetAccount(e.target.value);
               }}
-            >
-              帐号
-            </label>
-            <div style={{ marginLeft: "-15px" }}>
-              <InputField
-                id="targetAccountInput"
-                defaultValue={targetAccount}
-                required={false}
-                onChange={(e) => {
-                  setTargetAccount(e.target.value);
-                }}
-              />
-            </div>
+            />
           </div>
-          <div className="filter-item">
-            <label
-              className="filter-label"
-              style={{
-                textAlign: "left",
+          <div className="ml-8">
+            <InputField
+              id="ipAddressInput"
+              label="IP位置"
+              defaultValue={ipAddress}
+              required={false}
+              labelWidth=""
+              inputWidth="w-50"
+              onChange={(e) => {
+                setIpAddress(e.target.value);
               }}
-            >
-              IP位置
-            </label>
-            <div style={{ marginLeft: "-10px" }}>
-              <InputField
-                id="ipAddressInput"
-                defaultValue={ipAddress}
-                required={false}
-                onChange={(e) => {
-                  setIpAddress(e.target.value);
-                }}
-              />
-            </div>
+            />
           </div>
         </div>
       </CommonSearchPanel>

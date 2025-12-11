@@ -300,130 +300,132 @@ const CodeLookup = () => {
         commonPage={codePage}
         commonPageSize={pageSize}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
-          <div className="filter-item">
-            <label className="filter-label">客户帐号</label>
-            <InputField
-              id="customerAccountInput"
-              defaultValue={customerAccount}
-              required={false}
-              onChange={(e) => {
-                setCustomerAccount(e.target.value);
-              }}
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">靴号</label>
-            <InputField
-              id="shoeSizeInput"
-              defaultValue={shoeSize}
-              required={false}
-              onChange={(e) => {
-                setShoeSize(e.target.value);
-              }}
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">口数</label>
-            <InputField
-              id="numberOfMouthsInput"
-              defaultValue={numberOfMouths}
-              required={false}
-              onChange={(e) => {
-                setNumberOfMouths(e.target.value);
-              }}
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">游戏类型</label>
-            <SelectField
-              id="game_id"
-              required={false}
-              value={gameType}
-              onChange={(newValue) => setGameType(newValue)}
-              options={games.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="全部"
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">桌台号</label>
-            <SelectField
-              id="desk_id"
-              required={false}
-              value={deskNo}
-              onChange={(newValue) => setDeskNo(newValue)}
-              options={desks.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="全部"
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">状态</label>
-            <SelectField
-              id="state_flg"
-              required={false}
-              value={stateFlg}
-              onChange={(newValue) => setStateFlg(newValue)}
-              options={states.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="全部"
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">撤销</label>
-            <SelectField
-              id="cancel_flg"
-              required={false}
-              value={cancelFlg}
-              onChange={(newValue) => setCancelFlg(newValue)}
-              options={cancels.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="全部"
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">重算</label>
-            <SelectField
-              id="recalculation_flg"
-              required={false}
-              value={recalculationFlg}
-              onChange={(newValue) => setRecalculationFlg(newValue)}
-              options={recalculations.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="全部"
-            />
-          </div>
-          <div className="filter-item">
-            <label className="filter-label">結算</label>
-            <SelectField
-              id="settlement_flg"
-              required={false}
-              value={settlementFlg}
-              onChange={(newValue) => setSettlementFlg(newValue)}
-              options={settlements.map((d) => ({
-                value: String(d.id),
-                label: d.name,
-              }))}
-              selectWidth="w-full"
-              placeholder="全部"
-            />
-          </div>
+        <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+          <InputField
+            id="customerAccountInput"
+            label="客户帐号"
+            defaultValue={customerAccount}
+            required={false}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            horizontal={true}
+            inputWidth="w-50"
+            onChange={(e) => {
+              setCustomerAccount(e.target.value);
+            }}
+          />
+          <InputField
+            id="shoeSizeInput"
+            label="靴号"
+            defaultValue={shoeSize}
+            required={false}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(e) => {
+              setShoeSize(e.target.value);
+            }}
+          />
+          <InputField
+            id="numberOfMouthsInput"
+            label="口数"
+            defaultValue={numberOfMouths}
+            required={false}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(e) => {
+              setNumberOfMouths(e.target.value);
+            }}
+          />
+          <SelectField
+            id="game_id"
+            label="游戏类型"
+            required={false}
+            value={gameType}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(newValue) => setGameType(newValue)}
+            options={games.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-full"
+            placeholder="全部"
+          />
+          <SelectField
+            id="desk_id"
+            label="桌台号"
+            required={false}
+            value={deskNo}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(newValue) => setDeskNo(newValue)}
+            options={desks.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-full"
+            placeholder="全部"
+          />
+          <SelectField
+            id="state_flg"
+            label="状态"
+            required={false}
+            value={stateFlg}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(newValue) => setStateFlg(newValue)}
+            options={states.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-full"
+            placeholder="全部"
+          />
+          <SelectField
+            id="cancel_flg"
+            label="撤销"
+            required={false}
+            value={cancelFlg}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(newValue) => setCancelFlg(newValue)}
+            options={cancels.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-full"
+            placeholder="全部"
+          />
+          <SelectField
+            id="recalculation_flg"
+            label="重算"
+            required={false}
+            value={recalculationFlg}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(newValue) => setRecalculationFlg(newValue)}
+            options={recalculations.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-full"
+            placeholder="全部"
+          />
+          <SelectField
+            id="settlement_flg"
+            label="結算"
+            required={false}
+            value={settlementFlg}
+            labelWidth="md:w-14"
+            labelClassName="justify-end"
+            onChange={(newValue) => setSettlementFlg(newValue)}
+            options={settlements.map((d) => ({
+              value: String(d.id),
+              label: d.name,
+            }))}
+            selectWidth="w-full"
+            placeholder="全部"
+          />
         </div>
       </CommonSearchPanel>
       <div className="mt-2">

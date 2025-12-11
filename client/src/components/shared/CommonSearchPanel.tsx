@@ -1,5 +1,6 @@
 import "@/assets/css/report_management/commonsearchpanel.css";
 import { DateTimePicker } from "@/components/shared/DateTimePicker";
+import { Label } from "@radix-ui/react-dropdown-menu";
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -276,6 +277,9 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
       )}
 
       <div className="date-input-row flex items-center justify-start">
+        {!showButton && (
+          <Label className="mr-2 w-16 whitespace-nowrap">创建时间</Label>
+        )}
         <DateTimePicker
           value={startDateObj || undefined}
           onChange={(date) => {

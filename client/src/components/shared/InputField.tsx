@@ -24,7 +24,7 @@ type InputFieldProps = {
   inputWidth?: string;
   labelClassName?: string;
   inputClassName?: string;
-  onChange?: (value: string | number) => void;
+  onChange?: (ve: React.ChangeEvent<HTMLInputElement>) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -42,9 +42,6 @@ const InputField = ({
   disabled = false,
   readOnly = false,
   placeholder = "",
-  registerProps,
-  error,
-  required = false,
   horizontal = true,
   labelSize = "text-sm",
   labelWidth = "md:w-28",
@@ -93,20 +90,11 @@ const InputField = ({
               placeholder={placeholder}
               disabled={disabled}
               readOnly={readOnly}
-              onChange={onChange}
               {...registerProps}
               min={min}
               max={max}
               step={step}
-              onChange={(e) => {
-                registerProps?.onChange?.(e);
-                if (type === "number") {
-                  const val = e.target.value;
-                  onChange?.(val === "" ? "" : Number(val));
-                } else {
-                  onChange?.(e.target.value);
-                }
-              }}
+              onChange={onChange}
               className={cn(
                 "w-full h-10 rounded-md border px-2 py-1 transition-shadow",
                 error

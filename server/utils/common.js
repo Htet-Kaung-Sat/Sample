@@ -121,7 +121,6 @@ const getAllHierarchyUsers = async (account) => {
     }
 };
 
-
 const getTotalBalance = async (account) => {
     let replacements = { account };
     const sqlQuery = `

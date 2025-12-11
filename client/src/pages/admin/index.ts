@@ -11,7 +11,7 @@ export { default as BasicInformation } from "./personnel_management/BasicInforma
 export { default as Member } from "./personnel_management/Member";
 export { default as MemberLayout } from "../../layouts/admin/MemberLayout";
 export { default as MemberChangePassword } from "./personnel_management/MemberChangePassword";
-export { default as MemberTopUp } from "./personnel_management/MemberTopUp";
+export { default as TopUp } from "./personnel_management/TopUp";
 export { default as MemberModifyStatus } from "./personnel_management/MemberModifyStatus";
 export { default as MemberNickName } from "./personnel_management/MemberNickName";
 export { default as MemberRedLimitConfiguration } from "./personnel_management/MemberRedLimitConfiguration";

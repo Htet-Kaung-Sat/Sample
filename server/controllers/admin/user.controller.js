@@ -7,7 +7,7 @@ const {
   updateUserSchema,
   updateUserBalanceSchema
 } = require("../../validations/user.validation.js");
-const { getAllHierarchyAgents, getTotalBalance } = require("../../utils/common.js");
+const { getAllHierarchyAgents, getTotalBalance, getAllHierarchyUsers } = require("../../utils/common.js");
 
 const getUsers = async (req, res) => {
   try {
@@ -51,6 +51,25 @@ const getUsers = async (req, res) => {
     const whereClause = {};
     if (req.query.creator_account) {
       whereClause.creator_account = req.query.creator_account;
+    }
+    if(req.query.allHierarchy) {
+      const users = await getAllHierarchyUsers(req.query.allHierarchy)
+      whereClause.id = {
+        [Op.in]: users
+      };
+    }
+    if (req.query.name && req.query.nameAccount) {
+      if (req.query.nameAccount === "account") {
+        whereClause.account = req.query.name;
+      } else if (req.query.nameAccount === "nick_name") {
+        whereClause.nick_name = req.query.name;
+      }
+    }
+    if (req.query.status) {
+      whereClause.status = req.query.status;
+    }
+    if (req.query.role) {
+      whereClause.role_id = req.query.role;
     }
     const options = {};
     if (Object.keys(whereClause).length) options.where = whereClause;
@@ -271,41 +290,6 @@ const checkExistOrNotAgents = async (req, res) => {
   }
 }
 
-const getMembers = async (req, res) => {
-  try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
-    const account = req.query.account;
-    const offset = (page - 1) * limit;
-
-    const users = await User.findAndCountAll({
-      where: {
-        creator_account: account,
-        "$role.name$": "member",
-      },
-      include: [
-        { model: Role, as: "role" }
-      ],
-      limit,
-      offset,
-      order: [["id", "DESC"]],
-    });
-
-    response(res, 200, true, "Members fetched successfully", {
-      users: users.rows,
-      pagination: {
-        total: users.count,
-        page,
-        limit,
-        totalPages: Math.ceil(users.count / limit),
-      },
-    });
-
-  } catch (error) {
-    response(res, 500, false, "Server error", { error: error.message });
-  }
-};
-
 const getMemberAndUpperAgent = async (req, res) => {
   try {
     const memberId = req.query.member_id
@@ -365,57 +349,6 @@ const updateUserBalance = async (req, res) => {
   }
 };
 
-const getUsersForManagement = async (req, res)=>{
-  try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
-    const offset = (page - 1) * limit;
-    const where = {}
-    const include = [{ model: Role, as: "role" }];
-    const {
-      name_select,
-      account,
-      status,
-      role,
-      dir_sub_flg,
-    } = req.query;
-    if (account && name_select) {
-      if (name_select === "account") {
-        where.account = account;
-      }
-      if (name_select === "nick_name") {
-        where.nick_name = account;
-      }
-    }
-    if (role) {
-      include[0].where = { name: role };
-      include[0].required = true;
-    } else {
-      include[0].required = false;
-    }
-    if (status) {
-      where.status = status;
-    }
-    const users = await User.findAndCountAll({
-      where,
-      include,
-      limit,
-      offset,
-      order: [["serial_number", "DESC"]],
-    });
-    response(res, 200, true, "Users fetch successfully.",{users: users.rows,
-      pagination: {
-        total: users.count,
-        page,
-        limit,
-        totalPages: Math.ceil(users.count / limit),
-      },
-    });
-  } catch (error) {
-    response(res, 500, false, "Server error", { error: error.message });
-  }
-}
-
 module.exports = {
   createUser,
   getUsers,
@@ -424,8 +357,6 @@ module.exports = {
   deleteUser,
   getAgentTrees,
   checkExistOrNotAgents,
-  getMembers,
   getMemberAndUpperAgent,
   updateUserBalance,
-  getUsersForManagement
 };

@@ -66,13 +66,21 @@ const MemberPage = () => {
       cell: ({ row }) => row.original.code_type ?? "-",
     },
     {
-      accessorKey: "status",
+      accessorKey: "washing_code",
       header: "显示洗码",
-      cell: ({ row }) => row.original.status ?? "-",
+      cell: ({ row }) => row.original.code_type ?? "-",
     },
     {
-      accessorKey: "state",
+      accessorKey: "status",
       header: "状态",
+      cell: ({ row }) => {
+        const isOnline = row.original.status == "normal" ? true : false;
+        return isOnline ? (
+          <p className="font-green font-medium">正常</p>
+        ) : (
+          <p className="font-red font-medium">停权</p>
+        );
+      },
     },
     {
       id: "actions",
@@ -114,7 +122,7 @@ const MemberPage = () => {
               label: d.name ?? "",
             }))}
             required={false}
-            selectWidth="w-full"
+            selectWidth="w-40"
             placeholder="操作"
           />
         );
@@ -124,7 +132,9 @@ const MemberPage = () => {
 
   return (
     <div className="relative min-h-[400px]">
-      <Button variant="info"> 导出 Excel </Button>
+      <Button variant="info" className="mb-1">
+        导出 Excel
+      </Button>
       <div className="overflow-x-auto max-h-[500px]">
         <DataTable columns={columns} data={members} />
       </div>
