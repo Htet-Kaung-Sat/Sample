@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import checkFill from "@iconify/icons-mingcute/check-fill";
 import { Icon } from "@iconify/react";
 import { DialogDescription } from "@radix-ui/react-dialog";
 
@@ -36,9 +37,7 @@ const ConfirmDialog = ({
 
         <div className="py-6 text-center justify-center">
           <div className="flex justify-center mb-3">
-            {status === "success" && (
-              <Icon icon="mingcute:check-fill" width="60" />
-            )}
+            {status === "success" && <Icon icon={checkFill} width={60} />}
             {(status === "fail" || status === "error") && (
               <Icon icon="maki:cross" width="60" />
             )}

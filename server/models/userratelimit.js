@@ -1,14 +1,8 @@
 'use strict';
-const {
-  Model
-} = require('sequelize');
+const { Model } = require('sequelize');
+
 module.exports = (sequelize, DataTypes) => {
   class UserRateLimit extends Model {
-    /**
-     * Helper method for defining associations.
-     * This method is not a part of Sequelize lifecycle.
-     * The `models/index` file will call this method automatically.
-     */
     static associate(models) {
       UserRateLimit.belongsTo(models.User, {
         foreignKey: "user_id",
@@ -20,12 +14,29 @@ module.exports = (sequelize, DataTypes) => {
       });
     }
   }
-  UserRateLimit.init({
-    user_id: DataTypes.INTEGER,
-    rate_limit_id: DataTypes.INTEGER
-  }, {
-    sequelize,
-    modelName: 'UserRateLimit',
-  });
+
+  UserRateLimit.init(
+    {
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      rate_limit_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+    },
+    {
+      sequelize,
+      modelName: 'UserRateLimit',
+      indexes: [
+        {
+          unique: true,
+          fields: ['user_id', 'rate_limit_id'],
+        },
+      ],
+    }
+  );
+
   return UserRateLimit;
 };

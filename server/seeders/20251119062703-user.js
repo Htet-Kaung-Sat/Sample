@@ -49,15 +49,31 @@ module.exports = {
         name: "Agent User2",
         roleName: "agent",
         password: "agent123",
-        creator_account: "admin",
+        creator_account: "agent1",
         level: 8
       },
       {
-        account: "member",
-        name: "Member User",
+        account: "member1",
+        name: "Member1",
         roleName: "member",
         password: "member123",
         creator_account: "agent1",
+        level: 9
+      },
+      {
+        account: "agent3",
+        name: "Agent3",
+        roleName: "agent",
+        password: "agent123",
+        creator_account: "agent2",
+        level: 8
+      },
+      {
+        account: "member2",
+        name: "Member2",
+        roleName: "member",
+        password: "member123",
+        creator_account: "agent2",
         level: 9
       },
     ];
