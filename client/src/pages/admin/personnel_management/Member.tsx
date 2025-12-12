@@ -17,7 +17,9 @@ const MemberPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
-  const [actionSelected, setActionSelected] = useState("");
+  const [actionSelectedMap, setActionSelectedMap] = useState<
+    Record<number, string>
+  >({});
   const { actions, setIsLoading } = useLoading();
   const navigate = useNavigate();
 
@@ -86,37 +88,40 @@ const MemberPage = () => {
       id: "actions",
       header: "操作",
       cell: ({ row }) => {
-        switch (actionSelected) {
-          case "topup":
-            navigate(`/admin/member/topup?id=${row.original.id}`);
-            break;
-
-          case "changestatus":
-            navigate(`/admin/member/modify_status?id=${row.original.id}`);
-            break;
-
-          case "changepassword":
-            navigate(
-              `/admin/member/user_change_password?id=${row.original.id}`
-            );
-            break;
-
-          case "cardlimit":
-            navigate(`/admin/member/red_limit_config?id=${row.original.id}`);
-            break;
-
-          case "changenickname":
-            navigate(`/admin/member/update_nickname?id=${row.original.id}`);
-            break;
-
-          default:
-            break;
-        }
+        const handleActionChange = (newValue: string) => {
+          switch (newValue) {
+            case "topup":
+              navigate(`/admin/member/topup?id=${row.original.id}`);
+              break;
+            case "changestatus":
+              navigate(`/admin/member/modify_status?id=${row.original.id}`);
+              break;
+            case "changepassword":
+              navigate(
+                `/admin/member/user_change_password?id=${row.original.id}`
+              );
+              break;
+            case "cardlimit":
+              navigate(`/admin/member/red_limit_config?id=${row.original.id}`);
+              break;
+            case "changenickname":
+              navigate(`/admin/member/update_nickname?id=${row.original.id}`);
+              break;
+            default:
+              break;
+          }
+        };
         return (
           <SelectField
-            id="actions"
-            value={actionSelected}
-            onChange={(newValue) => setActionSelected(newValue)}
+            id={`actions-${row.original.id}`}
+            value={actionSelectedMap[row.original.id] || ""}
+            onChange={(newValue) => {
+              setActionSelectedMap((prev) => ({
+                ...prev,
+                [row.original.id]: newValue,
+              }));
+              handleActionChange(newValue);
+            }}
             options={actions.map((d) => ({
               value: String(d.id),
               label: d.name ?? "",

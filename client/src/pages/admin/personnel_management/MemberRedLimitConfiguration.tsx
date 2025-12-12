@@ -1,6 +1,9 @@
 import { getUpperLevelAgentRangeLimit } from "@/api/admin/bet";
 import { getUser } from "@/api/admin/user";
-import { getUserRateLimits } from "@/api/admin/userRateLimit";
+import {
+  getUserRateLimits,
+  saveUserRateLimits,
+} from "@/api/admin/userRateLimit";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
@@ -9,12 +12,7 @@ import { Icons } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLoading } from "@/contexts/LoadingContext";
-import {
-  Role,
-  UpperLevelAgentBetRange,
-  User,
-  UserRateLimitType,
-} from "@/types";
+import { Role, UpperLevelAgentBetRange, UserRateLimitType } from "@/types";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -30,31 +28,23 @@ const RedLimitConfiguration = () => {
   const userId = searchParams.get("id");
 
   const [betRange, setBetRange] = useState<UpperLevelAgentBetRange[]>([]);
-
   const [selectedRateLimits, setSelectedRateLimits] = useState<
     Record<number, number>
   >({});
-
   const [selectedCheckboxes, setSelectedCheckboxes] = useState<
     Record<number, boolean>
   >({});
-
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
-
   const { isLoading, setIsLoading } = useLoading();
   const navigate = useNavigate();
 
-  const stored = localStorage.getItem("loginUser");
-  const authUser: User | null = stored ? JSON.parse(stored) : null;
   const [userRole, setUserRole] = useState<Role | null>(null);
-
   const [userRateLimitIds, setUserRateLimitIds] = useState<UserRateLimitType[]>(
     []
   );
-
-  const creator_account = authUser?.account;
 
   const {
     register,
@@ -75,16 +65,24 @@ const RedLimitConfiguration = () => {
       setUserRole(data.role ?? null);
       setValue("account", data.account);
       setValue("role_name", data.role?.chinese_name ?? "");
+
+      const creatorAccountFromUser = data.creator_account;
+
+      if (creatorAccountFromUser) {
+        await fetchUpperLevelAgentRateLimit(creatorAccountFromUser);
+      }
     } catch (error) {
       toast.error("Failed to fetch user");
       console.error(error);
     }
   };
 
-  const fetchUpperLevelAgentRateLimit = async () => {
-    if (!creator_account) return;
+  const fetchUpperLevelAgentRateLimit = async (
+    creator_account_param: string
+  ) => {
+    if (!creator_account_param) return;
     try {
-      const res = await getUpperLevelAgentRangeLimit(creator_account);
+      const res = await getUpperLevelAgentRangeLimit(creator_account_param);
       const ranges = res.data.agentBetLimitRanges || [];
       setBetRange(ranges);
     } catch (error) {
@@ -127,22 +125,16 @@ const RedLimitConfiguration = () => {
   }, [betRange, userRateLimitIds]);
 
   useEffect(() => {
-    fetchUserRateLimits();
-  }, [userId]);
-
-  useEffect(() => {
     if (!userId) return;
     fetchMember();
-    fetchUpperLevelAgentRateLimit();
+    fetchUserRateLimits();
   }, [userId]);
 
   const groupedBetRanges = useMemo(() => {
     const grouped: Record<number, UpperLevelAgentBetRange[]> = {};
 
     betRange.forEach((item) => {
-      if (!grouped[item.game_id]) {
-        grouped[item.game_id] = [];
-      }
+      if (!grouped[item.game_id]) grouped[item.game_id] = [];
       grouped[item.game_id].push(item);
     });
 
@@ -152,24 +144,22 @@ const RedLimitConfiguration = () => {
 
     return grouped;
   }, [betRange]);
+
   const validateByGame = () => {
     for (const [gameIdStr, ranges] of Object.entries(groupedBetRanges)) {
       const gameId = Number(gameIdStr);
 
       if (userRole?.name === "member") {
         if (!selectedRateLimits[gameId]) {
-          toast.error(`Please select a bet range for ${ranges[0].game_name}`);
+          toast.error(`請選擇投注範圍 ${ranges[0].game_name}`);
           return false;
         }
       } else {
         const hasChecked = ranges.some(
           (r) => selectedCheckboxes[r.rate_limit_id]
         );
-
         if (!hasChecked) {
-          toast.error(
-            `Please select at least one bet range for ${ranges[0].game_name}`
-          );
+          toast.error(`請至少選擇一個投注範圍 ${ranges[0].game_name}`);
           return false;
         }
       }
@@ -178,7 +168,9 @@ const RedLimitConfiguration = () => {
   };
 
   const onSubmitValidate = () => setConfirmDialogOpen(true);
+
   const onSubmit = async () => {
+    setErrorMessage(null);
     if (!validateByGame()) return;
 
     setIsLoading(true);
@@ -196,16 +188,25 @@ const RedLimitConfiguration = () => {
             }
           : {
               user_id: Number(userId),
-              rate_limits: Object.entries(selectedCheckboxes)
-                .filter(([_, checked]) => checked)
-                .map(([rate_limit_id]) => ({
+              rate_limits: Object.keys(selectedCheckboxes)
+                .filter(
+                  (rate_limit_id) => selectedCheckboxes[Number(rate_limit_id)]
+                )
+                .map((rate_limit_id) => ({
                   rate_limit_id: Number(rate_limit_id),
                 })),
             };
 
-      console.log("Submit payload:", payload);
-      setSuccessDialogOpen(true);
-    } catch (e) {
+      const result = await saveUserRateLimits(payload);
+
+      if (result.success) {
+        setSuccessDialogOpen(true);
+      } else {
+        toast.error(result.message || "Failed to save rate limits");
+        setErrorDialogOpen(true);
+      }
+    } catch (e: any) {
+      setErrorMessage(e?.response?.data?.message || e?.message || "保存失败");
       setErrorDialogOpen(true);
     } finally {
       setIsLoading(false);
@@ -300,7 +301,13 @@ const RedLimitConfiguration = () => {
               <Button
                 variant="secondary"
                 type="button"
-                onClick={() => navigate("/admin/user_management/member")}
+                onClick={() => {
+                  if (userRole?.name === "member") {
+                    navigate("/admin/user_management/member");
+                  } else {
+                    navigate("/admin/user_management/acting");
+                  }
+                }}
               >
                 <Icons.undo2 /> Cancel
               </Button>
@@ -341,10 +348,14 @@ const RedLimitConfiguration = () => {
 
       <ConfirmDialog
         open={errorDialogOpen}
-        onClose={() => setErrorDialogOpen(false)}
+        onClose={() => {
+          setErrorDialogOpen(false);
+          setConfirmDialogOpen(false);
+          setErrorMessage(null);
+        }}
         status="fail"
         title="错误"
-        message="保存失败"
+        message={errorMessage ?? "保存失败"}
       />
     </div>
   );

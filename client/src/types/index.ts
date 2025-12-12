@@ -367,6 +367,15 @@ export type UserRateLimitType = {
   rate_limit_id: number;
 };
 
+// user rate limit save
+export type UserRateLimit = {
+  user_id: number;
+  rate_limits: {
+    game_id?: number;
+    rate_limit_id: number;
+  }[];
+};
+
 /* export type FilterField = {
   key: keyof FilterValues;
   type: FieldType;
