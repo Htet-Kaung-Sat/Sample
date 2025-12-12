@@ -1,5 +1,7 @@
+import { getUpperLevelAgentRangeLimit } from "@/api/admin/bet";
 import { getRoles } from "@/api/admin/role";
 import { createUser } from "@/api/admin/user";
+import { saveUserRateLimits } from "@/api/admin/userRateLimit";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
@@ -8,29 +10,48 @@ import { Icons } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLoading } from "@/contexts/LoadingContext";
-import { Role, User } from "@/types";
+import { Role, UpperLevelAgentBetRange, User } from "@/types";
 import { NewUserSchema } from "@/validation/admin/NewUserSchema";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { InferType } from "yup";
-
-type FormValues = InferType<typeof NewUserSchema>;
 
 const NewUser = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const { isLoading, setIsLoading } = useLoading();
   const [roles, setRoles] = useState<Role[]>([]);
-
-  const [creatorAccount, setCreatorAccount] = useState(
-    loginUser?.account || ""
-  );
+  const [rolesId, setRolesId] = useState<number | string>();
+  const [selectedRoleName, setSelectedRoleName] = useState<string | null>(null);
+  const [betRange, setBetRange] = useState<UpperLevelAgentBetRange[]>([]);
   const [updownSubtype, setUpdownSubtype] = useState<string>("1");
-
+  const [selectedBetRanges, setSelectedBetRanges] = useState<
+    Record<number, number[]>
+  >({});
+  const didFetch = useRef(false);
+  type FormValues = InferType<typeof NewUserSchema> & {
+    bet_range: number[];
+    upper_lower_type: string;
+  };
   useEffect(() => {
-    fetchRoles();
+    if (!didFetch.current) {
+      fetchBetLimitRange();
+      fetchRoles();
+    }
   }, []);
+
+  const fetchBetLimitRange = async () => {
+    try {
+      setIsLoading(true);
+      const result = await getUpperLevelAgentRangeLimit(loginUser?.account);
+      setBetRange(result.data.agentBetLimitRanges);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const fetchRoles = async () => {
     try {
@@ -53,14 +74,28 @@ const NewUser = () => {
         password: "",
         password_confirmation: "",
         role_id: "",
-        baccarat: false,
-        dragon_tiger: false,
-        niuniu: false,
-        code_washing: "0",
-        wash_code_value: 0.9,
+        code_type: "0",
+        commission: 0.9,
         share: 10,
       },
     });
+
+  const groupedBetRanges = useMemo(() => {
+    const grouped: Record<number, UpperLevelAgentBetRange[]> = {};
+
+    betRange.forEach((item) => {
+      if (!grouped[item.game_id]) {
+        grouped[item.game_id] = [];
+      }
+      grouped[item.game_id].push(item);
+    });
+
+    Object.values(grouped).forEach((arr) =>
+      arr.sort((a, b) => a.rate_limit_id - b.rate_limit_id)
+    );
+
+    return grouped;
+  }, [betRange]);
 
   useEffect(() => {
     if (roles.length > 0) {
@@ -79,25 +114,34 @@ const NewUser = () => {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
-      const finalData: User = {
+      const bet_range = Object.values(selectedBetRanges).flat();
+      console.log(bet_range);
+      const payload = {
+        creator_account: data.creator_account,
         account: data.account,
         name: data.name,
         password: data.password,
-        role_id: Number(data.role_id),
-        creator_account: data.creator_account,
+        role_id: Number(rolesId),
+        code_type: data.code_type,
+        commission: Number(data.commission),
+        upper_lower_type: updownSubtype,
+        share: Number(data.share),
       };
-      if (updownSubtype === "1") {
-        const processedShare = data.share
-          ? Number(data.share) / 100
-          : undefined;
-        if (processedShare) {
-          finalData.share = processedShare;
-        }
-      }
-      const result = await createUser(finalData);
-      console.log(result);
+
+      const result = await createUser(payload);
+      const createdId = Number(result.data.user.id);
+      const rateLimitPayload = {
+        user_id: createdId,
+        rate_limits: bet_range.map((id) => ({
+          rate_limit_id: id,
+        })),
+      };
+      const res = await saveUserRateLimits(rateLimitPayload);
+      console.log(res);
+      toast.success("User created successfully!");
     } catch (error) {
       console.error("Submission failed:", error);
+      toast.error("Failed to create user.");
     } finally {
       setIsLoading(false);
     }
@@ -106,22 +150,26 @@ const NewUser = () => {
   return (
     <div>
       <fieldset disabled={isLoading}>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-          <div className="flex flex-col lg:flex-row gap-6">
-            <div className="flex-1 flex flex-col gap-4">
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="grid grid-cols-2 md:grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-x-8 gap-y-6 mt-3 w-full">
+            <div className="flex flex-col gap-6">
               <InputField
                 id="creator_account"
                 label="上级代理"
-                defaultValue={creatorAccount || ""}
+                defaultValue={loginUser?.account || ""}
                 disabled={true}
                 required={false}
-                type="text"
+                labelWidth="md:w-14"
+                inputWidth="w-full"
+                labelClassName="justify-end"
                 registerProps={register("creator_account")}
               />
               <InputField
                 id="account"
                 label="帐号"
-                type="text"
+                labelWidth="md:w-14"
+                inputWidth="w-full"
+                labelClassName="justify-end"
                 required={false}
                 placeholder="至少4码"
                 registerProps={register("account")}
@@ -129,7 +177,9 @@ const NewUser = () => {
               <InputField
                 id="name"
                 label="真实姓名"
-                type="text"
+                labelWidth="md:w-14"
+                inputWidth="w-full"
+                labelClassName="justify-end"
                 required={false}
                 registerProps={register("name")}
               />
@@ -139,6 +189,9 @@ const NewUser = () => {
                 type="password"
                 required={false}
                 placeholder="至少6码"
+                labelWidth="md:w-14"
+                inputWidth="w-full"
+                labelClassName="justify-end"
                 registerProps={register("password")}
               />
               <InputField
@@ -146,104 +199,136 @@ const NewUser = () => {
                 label="密码确认"
                 type="password"
                 required={false}
+                labelWidth="md:w-14"
+                inputWidth="w-full"
+                labelClassName="justify-end"
                 registerProps={register("password_confirmation")}
               />
               <SelectField
                 id="role_id"
                 label="身分"
                 options={roles.map((d) => ({
-                  value: String(d.id),
+                  value: String(d.name),
                   label: d.chinese_name ?? "",
                 }))}
                 required={false}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
                 selectWidth="w-full"
                 className="mb-2"
                 register={register("role_id")}
+                onChange={(val) => {
+                  const selectedRole = roles.find((r) => r.name === val);
+                  console.log(selectedRole);
+                  setSelectedRoleName(val);
+                  setRolesId(selectedRole?.id);
+                  setSelectedBetRanges({});
+                }}
               />
             </div>
-            <div className="flex-1 flex flex-col gap-6">
-              <div className="mb-4">
+            <div className="flex flex-col gap-3">
+              <div className="mb-3">
                 <h3 className="font-medium mb-4">投注区间</h3>
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <Controller
-                      name="baccarat"
-                      control={control}
-                      render={({ field }) => (
-                        <Checkbox
-                          id="baccarat"
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          onBlur={field.onBlur}
-                          name={field.name}
-                          ref={field.ref}
-                        />
-                      )}
-                    />
-                    <Label htmlFor="baccarat">百家乐 10-5000</Label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Controller
-                      name="dragon_tiger"
-                      control={control}
-                      render={({ field }) => (
-                        <Checkbox
-                          id="dragon_tiger"
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          onBlur={field.onBlur}
-                          name={field.name}
-                          ref={field.ref}
-                        />
-                      )}
-                    />
-                    <Label htmlFor="dragon-tiger">龙虎 10-5000</Label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Controller
-                      name="niuniu"
-                      control={control}
-                      render={({ field }) => (
-                        <Checkbox
-                          id="niuniu"
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          onBlur={field.onBlur}
-                          name={field.name}
-                          ref={field.ref}
-                        />
-                      )}
-                    />
-                    <Label htmlFor="niuniu">牛牛 10-5000</Label>
-                  </div>
+                  {Object.entries(groupedBetRanges).map(
+                    ([gameIdStr, ranges]) => {
+                      const gameId = Number(gameIdStr);
+                      const gameName = ranges[0].game_name;
+
+                      return (
+                        <div
+                          key={gameId}
+                          className="flex flex-col sm:flex-row sm:items-start sm:gap-12 sm:md:w-full lg:w-200"
+                        >
+                          <Label className="text-sm font-medium w-full sm:w-28 md:w-32 lg:w-15">
+                            {gameName}
+                          </Label>
+                          <div className="flex-1">
+                            {selectedRoleName !== "agent" ? (
+                              <RadioGroup
+                                value={
+                                  selectedBetRanges[gameId]?.[0]?.toString() ||
+                                  ""
+                                }
+                                onValueChange={(val) =>
+                                  setSelectedBetRanges((prev) => ({
+                                    ...prev,
+                                    [gameId]: [Number(val)],
+                                  }))
+                                }
+                                orientation="horizontal"
+                                className="flex flex-wrap gap-3"
+                              >
+                                {ranges.map((range) => (
+                                  <div
+                                    key={range.rate_limit_id}
+                                    className="flex items-center gap-2"
+                                  >
+                                    <RadioGroupItem
+                                      value={range.rate_limit_id.toString()}
+                                      id={`rate-${gameId}-${range.rate_limit_id}`}
+                                    />
+                                    <Label
+                                      htmlFor={`rate-${gameId}-${range.rate_limit_id}`}
+                                    >
+                                      {range.bet_range}
+                                    </Label>
+                                  </div>
+                                ))}
+                              </RadioGroup>
+                            ) : (
+                              <div className="flex flex-wrap gap-4">
+                                {ranges.map((range) => (
+                                  <div
+                                    key={range.rate_limit_id}
+                                    className="flex items-center gap-2"
+                                  >
+                                    <Checkbox
+                                      id={`checkbox-${range.rate_limit_id}`}
+                                      checked={
+                                        selectedBetRanges[gameId]?.includes(
+                                          range.rate_limit_id
+                                        ) || false
+                                      }
+                                      onCheckedChange={(checked) => {
+                                        setSelectedBetRanges((prev) => {
+                                          const current = prev[gameId] || [];
+                                          return {
+                                            ...prev,
+                                            [gameId]: checked
+                                              ? [
+                                                  ...current,
+                                                  range.rate_limit_id,
+                                                ]
+                                              : current.filter(
+                                                  (id) =>
+                                                    id !== range.rate_limit_id
+                                                ),
+                                          };
+                                        });
+                                      }}
+                                    />
+                                    <Label
+                                      htmlFor={`checkbox-${range.rate_limit_id}`}
+                                    >
+                                      {range.bet_range}
+                                    </Label>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+                  )}
                 </div>
               </div>
+
               <div>
                 <Label className="block mb-5">洗码设置</Label>
-                {/* <RadioGroup
-                  defaultValue="0"
-                  orientation="horizontal"
-                  id="code_washing"
-                >
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      value="0"
-                      id="unilateral"
-                      {...register("code_washing")}
-                    />
-                    <Label htmlFor="unilateral">单边洗码</Label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      value="1"
-                      id="bilateral"
-                      {...register("code_washing")}
-                    />
-                    <Label htmlFor="bilateral">双边洗码</Label>
-                  </div>
-                </RadioGroup> */}
                 <Controller
-                  name="code_washing"
+                  name="code_type"
                   control={control}
                   render={({ field }) => (
                     <RadioGroup
@@ -251,7 +336,7 @@ const NewUser = () => {
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                       orientation="horizontal"
-                      id="code_washing"
+                      id="code_type"
                     >
                       <div className="flex items-center gap-3">
                         <RadioGroupItem value="0" id="unilateral" />
@@ -265,59 +350,82 @@ const NewUser = () => {
                   )}
                 />
               </div>
-              <div
-                className="flex items-center w-full gap-2"
-                style={{ marginTop: "2px" }}
-              >
-                <div className="flex-1">
+              <div className="flex md:flex-row lg:flex-row sm:flex-col sm:items-start lg:justify-start lg:items-end w-full">
+                <div>
                   <InputField
-                    id="wash_code_value"
+                    id="commission"
                     label="洗码值"
-                    type="text"
+                    labelWidth="md:w-14"
+                    inputWidth="w-70"
+                    labelClassName="justify-end"
                     defaultValue="0.9"
                     required={false}
-                    registerProps={register("wash_code_value")}
+                    registerProps={register("commission")}
                   />
                 </div>
-                <span className="text-sm text-gray-500 whitespace-nowrap pt-6">
+                <div className="text-sm text-gray-500 whitespace-nowrap mt-1">
                   上级洗码值:0.9%
-                </span>
+                </div>
               </div>
-              <div className="mt-n2">
-                <Label className="block mb-3">上下分类型</Label>
-                <RadioGroup
-                  defaultValue="1"
-                  orientation="horizontal"
-                  id="updown_subtype"
-                  value={updownSubtype}
-                  onValueChange={handleRadioChange}
-                >
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem value="0" id="realpoint" />
-                    <Label htmlFor="realpoint">按实上分</Label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem value="1" id="proportional" />
-                    <Label htmlFor="proportional">比例上分</Label>
-                  </div>
-                </RadioGroup>
-              </div>
-              {updownSubtype === "1" && (
-                <div className="flex items-center w-full gap-2">
-                  <div className="flex-1">
+              {selectedRoleName !== "member" ? (
+                <div className="mt-n2">
+                  <Label className="block mb-3">上下分类型</Label>
+                  <RadioGroup
+                    defaultValue="1"
+                    orientation="horizontal"
+                    id="upper_lower_type"
+                    value={updownSubtype}
+                    onValueChange={handleRadioChange}
+                  >
+                    <div className="flex items-center gap-3">
+                      <RadioGroupItem value="0" id="realpoint" />
+                      <Label htmlFor="realpoint">按实上分</Label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <RadioGroupItem value="1" id="proportional" />
+                      <Label htmlFor="proportional">比例上分</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              ) : (
+                <div className="mt-n2">
+                  <Label className="block mb-3">查看洗码</Label>
+                  <RadioGroup
+                    defaultValue="A"
+                    orientation="horizontal"
+                    id="new_radio"
+                  >
+                    <div className="flex items-center gap-3">
+                      <RadioGroupItem value="0" id="yes" />
+                      <Label htmlFor="yes">是</Label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <RadioGroupItem value="1" id="no" />
+                      <Label htmlFor="no">否</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              )}
+              {updownSubtype === "1" && selectedRoleName !== "member" ? (
+                <div className="flex md:flex-row lg:flex-row sm:flex-col sm:items-start lg:justify-start lg:items-end w-full">
+                  <div>
                     <InputField
                       id="share"
                       label="占成"
-                      type="text"
+                      labelWidth="md:w-14"
+                      inputWidth="w-70"
+                      labelClassName="justify-end"
                       defaultValue="10"
                       required={false}
                       registerProps={register("share")}
                     />
                   </div>
-                  <span className="text-sm text-gray-500 whitespace-nowrap pt-6">
+                  <div className="text-sm text-gray-500 whitespace-nowrap mt-1">
                     上级占成:10%
-                  </span>
+                  </div>
                 </div>
+              ) : (
+                <div className="flex items-center w-full gap-2"></div>
               )}
             </div>
           </div>
