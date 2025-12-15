@@ -1,11 +1,13 @@
 import { getSummaryReports } from "@/api/admin/betResult";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
 import { DirectMembers, SummaryReports, TotalData } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
+import { AxiosError } from "axios";
 import { useMemo, useState } from "react";
 
 const SummaryReport = () => {
@@ -14,6 +16,8 @@ const SummaryReport = () => {
   const [summaryReports, setSummaryReports] = useState<SummaryReports[]>([]);
   const [directMembers, setDirectMembers] = useState<DirectMembers[]>([]);
   const [changeAccount, setChangeAccount] = useState("");
+  const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { setIsLoading } = useLoading();
 
   const handleSearch = async (startDate: string, endDate: string) => {
@@ -29,10 +33,15 @@ const SummaryReport = () => {
       setTotalData(result.data.totalData);
       setSummaryReports(result.data.summaryReports);
       setDirectMembers(result.data.directMembers);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-    } finally {
       setIsLoading(false);
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        setErrorMessage(error.response?.data?.message || "查无资料");
+      } else {
+        setErrorMessage("An unexpected error occurred");
+      }
+      setIsLoading(false);
+      setErrorDialogOpen(true);
     }
   };
   const handleExport = () => console.log("Excel Export Function.");
@@ -183,7 +192,6 @@ const SummaryReport = () => {
       account: "",
       real_name: "合計",
       name: "",
-      washing_ratio: "",
       remaining_amount:
         directMembers.length === 0 ? 0 : sum("remaining_amount"),
       total_amount: directMembers.length === 0 ? 0 : sum("total_amount"),
@@ -193,6 +201,7 @@ const SummaryReport = () => {
         directMembers.length === 0 ? 0 : sum("wash_code_amount"),
       win_lose_total_amount:
         directMembers.length === 0 ? 0 : sum("win_lose_total_amount"),
+      washing_ratio: "",
       wash_code_payment:
         directMembers.length === 0 ? 0 : sum("wash_code_payment"),
       actual_win_lose: directMembers.length === 0 ? 0 : sum("actual_win_lose"),
@@ -206,47 +215,65 @@ const SummaryReport = () => {
   );
   return (
     <div>
-      <div>
-        <CommonSearchPanel
-          onSearch={handleSearch}
-          onExport={handleExport}
-          changeAccount={changeAccount}
-          initFlg={true}
+      {!errorDialogOpen ? (
+        <div>
+          <div>
+            <CommonSearchPanel
+              onSearch={handleSearch}
+              onExport={handleExport}
+              changeAccount={changeAccount}
+              initFlg={true}
+            >
+              <InputField
+                id="targetAccountInput"
+                label="代理帐号"
+                value={targetAccount}
+                required={false}
+                labelWidth="md:w-14"
+                inputWidth="w-50"
+                onChange={(e) => {
+                  setTargetAccount(e.target.value);
+                }}
+              />
+            </CommonSearchPanel>
+          </div>
+          <div className="mt-3">
+            <DataTable
+              columns={totalDataColumns}
+              data={totalData}
+              title="合計(下一级代理与直系下级会员合计)"
+            />
+          </div>
+          <div className="mt-3">
+            <DataTable
+              columns={summaryReportColumns}
+              data={summaryReports}
+              title="汇总报表"
+            />
+          </div>
+          <div className="mt-3">
+            <DataTable
+              columns={directMemberColumns}
+              data={directMemberTotal}
+              title="直系下级会员"
+            />
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`min-h-screen flex flex-col items-center justify-center relative text-white bg-gray-200`}
         >
-          <InputField
-            id="targetAccountInput"
-            label="代理帐号"
-            value={targetAccount}
-            required={false}
-            labelWidth="md:w-14"
-            inputWidth="w-50"
-            onChange={(e) => {
-              setTargetAccount(e.target.value);
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
+              setTargetAccount("");
+              setErrorDialogOpen(false);
             }}
+            status="fail"
+            message={errorMessage ?? ""}
           />
-        </CommonSearchPanel>
-      </div>
-      <div className="mt-3">
-        <DataTable
-          columns={totalDataColumns}
-          data={totalData}
-          title="合計(下一级代理与直系下级会员合计)"
-        />
-      </div>
-      <div className="mt-3">
-        <DataTable
-          columns={summaryReportColumns}
-          data={summaryReports}
-          title="汇总报表"
-        />
-      </div>
-      <div className="mt-3">
-        <DataTable
-          columns={directMemberColumns}
-          data={directMemberTotal}
-          title="直系下级会员"
-        />
-      </div>
+        </div>
+      )}
     </div>
   );
 };
