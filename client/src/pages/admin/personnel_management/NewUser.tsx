@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLoading } from "@/contexts/LoadingContext";
 import { Role, UpperLevelAgentBetRange, User } from "@/types";
 import { NewUserSchema } from "@/validation/admin/NewUserSchema";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,8 +32,8 @@ const NewUser = () => {
   >({});
   const didFetch = useRef(false);
   type FormValues = InferType<typeof NewUserSchema> & {
-    bet_range: number[];
-    upper_lower_type: string;
+    upper_lower_type?: string | null;
+    share?: number | null;
   };
   useEffect(() => {
     if (!didFetch.current) {
@@ -40,6 +41,29 @@ const NewUser = () => {
       fetchRoles();
     }
   }, []);
+
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: yupResolver(NewUserSchema) as any,
+    defaultValues: {
+      creator_account: loginUser?.account,
+      account: "",
+      name: "",
+      password: "",
+      password_confirmation: "",
+      role_id: "",
+      code_type: undefined,
+      commission: 0.9,
+      upper_lower_type: null,
+      share: null,
+    },
+  });
 
   const fetchBetLimitRange = async () => {
     try {
@@ -64,21 +88,6 @@ const NewUser = () => {
       console.error("Failed to fetch roles", error);
     }
   };
-
-  const { register, handleSubmit, getValues, setValue, control } =
-    useForm<FormValues>({
-      defaultValues: {
-        creator_account: loginUser?.account,
-        account: "",
-        name: "",
-        password: "",
-        password_confirmation: "",
-        role_id: "",
-        code_type: "0",
-        commission: 0.9,
-        share: 10,
-      },
-    });
 
   const groupedBetRanges = useMemo(() => {
     const grouped: Record<number, UpperLevelAgentBetRange[]> = {};
@@ -107,15 +116,11 @@ const NewUser = () => {
     }
   }, [roles, getValues, setValue]);
 
-  const handleRadioChange = (value: string) => {
-    setUpdownSubtype(value);
-  };
-
   const onSubmit = async (data: FormValues) => {
+    if (selectedRoleName === "agent" && !validateSelectedBetRanges()) return;
     setIsLoading(true);
     try {
       const bet_range = Object.values(selectedBetRanges).flat();
-      console.log(bet_range);
       const payload = {
         creator_account: data.creator_account,
         account: data.account,
@@ -125,19 +130,15 @@ const NewUser = () => {
         code_type: data.code_type,
         commission: Number(data.commission),
         upper_lower_type: updownSubtype,
-        share: Number(data.share),
+        share: data.share ? Number(data.share) : undefined,
       };
-
       const result = await createUser(payload);
       const createdId = Number(result.data.user.id);
       const rateLimitPayload = {
         user_id: createdId,
-        rate_limits: bet_range.map((id) => ({
-          rate_limit_id: id,
-        })),
+        rate_limits: bet_range.map((id) => ({ rate_limit_id: id })),
       };
-      const res = await saveUserRateLimits(rateLimitPayload);
-      console.log(res);
+      await saveUserRateLimits(rateLimitPayload);
       toast.success("User created successfully!");
     } catch (error) {
       console.error("Submission failed:", error);
@@ -146,6 +147,31 @@ const NewUser = () => {
       setIsLoading(false);
     }
   };
+
+  const validateSelectedBetRanges = () => {
+    for (const [gameIdStr, ranges] of Object.entries(groupedBetRanges)) {
+      const gameId = Number(gameIdStr);
+      const selected = selectedBetRanges[gameId];
+      if (!selected || selected.length === 0) {
+        toast.error(`請至少選擇一個投注範圍：${ranges[0].game_name}`);
+        return false;
+      }
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    if (selectedRoleName === "member") {
+      setValue("upper_lower_type", null);
+      setValue("share", null);
+    }
+  }, [selectedRoleName, setValue]);
+
+  useEffect(() => {
+    if (updownSubtype !== "1") {
+      setValue("share", null);
+    }
+  }, [updownSubtype, setValue]);
 
   return (
     <div>
@@ -163,6 +189,7 @@ const NewUser = () => {
                 inputWidth="w-full"
                 labelClassName="justify-end"
                 registerProps={register("creator_account")}
+                error={errors.creator_account?.message}
               />
               <InputField
                 id="account"
@@ -173,6 +200,7 @@ const NewUser = () => {
                 required={false}
                 placeholder="至少4码"
                 registerProps={register("account")}
+                error={errors.account?.message}
               />
               <InputField
                 id="name"
@@ -182,6 +210,7 @@ const NewUser = () => {
                 labelClassName="justify-end"
                 required={false}
                 registerProps={register("name")}
+                error={errors.name?.message}
               />
               <InputField
                 id="password"
@@ -193,6 +222,7 @@ const NewUser = () => {
                 inputWidth="w-full"
                 labelClassName="justify-end"
                 registerProps={register("password")}
+                error={errors.password?.message}
               />
               <InputField
                 id="password_confirmation"
@@ -203,6 +233,7 @@ const NewUser = () => {
                 inputWidth="w-full"
                 labelClassName="justify-end"
                 registerProps={register("password_confirmation")}
+                error={errors.password_confirmation?.message}
               />
               <SelectField
                 id="role_id"
@@ -224,6 +255,7 @@ const NewUser = () => {
                   setRolesId(selectedRole?.id);
                   setSelectedBetRanges({});
                 }}
+                error={errors.role_id?.message}
               />
             </div>
             <div className="flex flex-col gap-3">
@@ -361,6 +393,7 @@ const NewUser = () => {
                     defaultValue="0.9"
                     required={false}
                     registerProps={register("commission")}
+                    error={errors.commission?.message}
                   />
                 </div>
                 <div className="text-sm text-gray-500 whitespace-nowrap mt-1">
@@ -370,22 +403,30 @@ const NewUser = () => {
               {selectedRoleName !== "member" ? (
                 <div className="mt-n2">
                   <Label className="block mb-3">上下分类型</Label>
-                  <RadioGroup
-                    defaultValue="1"
-                    orientation="horizontal"
-                    id="upper_lower_type"
-                    value={updownSubtype}
-                    onValueChange={handleRadioChange}
-                  >
-                    <div className="flex items-center gap-3">
-                      <RadioGroupItem value="0" id="realpoint" />
-                      <Label htmlFor="realpoint">按实上分</Label>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <RadioGroupItem value="1" id="proportional" />
-                      <Label htmlFor="proportional">比例上分</Label>
-                    </div>
-                  </RadioGroup>
+                  <Controller
+                    name="upper_lower_type"
+                    control={control}
+                    render={({ field }) => (
+                      <RadioGroup
+                        {...field}
+                        value={field.value ?? ""}
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          setUpdownSubtype(val);
+                        }}
+                        orientation="horizontal"
+                      >
+                        <div className="flex items-center gap-3">
+                          <RadioGroupItem value="0" id="realpoint" />
+                          <Label htmlFor="realpoint">按实上分</Label>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <RadioGroupItem value="1" id="proportional" />
+                          <Label htmlFor="proportional">比例上分</Label>
+                        </div>
+                      </RadioGroup>
+                    )}
+                  />
                 </div>
               ) : (
                 <div className="mt-n2">
@@ -418,6 +459,7 @@ const NewUser = () => {
                       defaultValue="10"
                       required={false}
                       registerProps={register("share")}
+                      error={errors.share?.message}
                     />
                   </div>
                   <div className="text-sm text-gray-500 whitespace-nowrap mt-1">

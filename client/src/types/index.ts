@@ -330,9 +330,9 @@ export type User = {
   state?: string;
   status?: string;
   balance?: number;
-  code_type?: string;
-  commission?: number;
-  upper_lower_type?: string;
+  code_type: string;
+  commission: number;
+  upper_lower_type: string | undefined;
   share?: number;
   createdAt?: Date;
   updatedAt?: Date;

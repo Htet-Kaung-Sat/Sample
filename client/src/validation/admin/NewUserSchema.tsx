@@ -21,7 +21,23 @@ export const NewUserSchema = yup.object({
     .required(requiredMsg("密码确认"))
     .oneOf([yup.ref("password")], passwordMatchMsg("密码", "密码确认")),
   role_id: yup.string().required(requiredMsg("身分")),
-  code_type: yup.string().optional(),
-  commission: yup.number().nullable().optional(),
-  share: yup.number().nullable().optional(),
+  code_type: yup.string().required(),
+  commission: yup.number().required(),
+  upper_lower_type: yup
+    .string()
+    .nullable()
+    .notRequired()
+    .when("role_id", {
+      is: (role_id: string) => role_id !== "member",
+      then: (schema) => schema.required("请选择上下分类型"),
+    }),
+  share: yup
+    .number()
+    .nullable()
+    .notRequired()
+    .when(["role_id", "upper_lower_type"], {
+      is: (role_id: string, upper_lower_type: string) =>
+        role_id !== "member" && upper_lower_type === "1",
+      then: (schema) => schema.required("请输入占成"),
+    }),
 });
