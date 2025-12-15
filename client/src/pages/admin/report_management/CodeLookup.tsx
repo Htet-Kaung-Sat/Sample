@@ -4,6 +4,7 @@ import { getGames } from "@/api/admin/game";
 import "@/assets/css/report_management/codelookup.css";
 import BasePagination from "@/components/shared/BasePagination";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
@@ -11,6 +12,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import type { DefaultSelect } from "@/types";
 import { CodeLookups, Desk, Game, SummaryResults } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
+import { AxiosError } from "axios";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 const CodeLookup = () => {
@@ -33,9 +35,11 @@ const CodeLookup = () => {
   const [settlements, setSettlements] = useState<DefaultSelect[]>([]);
   const [codeLookups, setCodeLookUps] = useState<CodeLookups[]>([]);
   const [summaryResults, setSummaryResults] = useState<SummaryResults[]>([]);
-  const [codePage, setCodePage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
+  const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { setIsLoading } = useLoading();
   const didFetch = useRef(false);
 
@@ -85,18 +89,22 @@ const CodeLookup = () => {
   }, []);
 
   const handlePageChange = async (page: number) => {
-    setCodePage(page);
-    const finalStartStr = startDate;
-    const finalEndStr = endDate;
-    await handleSearch(finalStartStr, finalEndStr, page, pageSize);
+    if (currentPage !== page) {
+      setCurrentPage(page);
+      const finalStartStr = startDate;
+      const finalEndStr = endDate;
+      await handleSearch(finalStartStr, finalEndStr, page, pageSize);
+    }
   };
 
   const handleLimitChange = async (limit: number) => {
-    setPageSize(limit);
-    setCodePage(1);
-    const finalStartStr = startDate;
-    const finalEndStr = endDate;
-    await handleSearch(finalStartStr, finalEndStr, 1, limit);
+    if (limit !== pageSize) {
+      setPageSize(limit);
+      setCurrentPage(1);
+      const finalStartStr = startDate;
+      const finalEndStr = endDate;
+      await handleSearch(finalStartStr, finalEndStr, 1, limit);
+    }
   };
 
   const handleSearch = async (
@@ -128,12 +136,17 @@ const CodeLookup = () => {
       const result = await getCodeLookUps(filters);
       setCodeLookUps(result.data.codeLookups);
       setSummaryResults(result.data.summaryResult);
-      setCodePage(result.data.pagination.page);
+      setCurrentPage(result.data.pagination.page);
       setTotalItems(result.data.pagination.total);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-    } finally {
       setIsLoading(false);
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        setErrorMessage(error.response?.data?.message || "查无资料");
+      } else {
+        setErrorMessage("An unexpected error occurred");
+      }
+      setIsLoading(false);
+      setErrorDialogOpen(true);
     }
   };
   const handleExport = () => console.log("Image 2 Export");
@@ -293,156 +306,182 @@ const CodeLookup = () => {
 
   return (
     <div>
-      <CommonSearchPanel
-        onSearch={handleSearch}
-        onExport={handleExport}
-        initFlg={true}
-        commonPage={codePage}
-        commonPageSize={pageSize}
-      >
-        <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
-          <InputField
-            id="customerAccountInput"
-            label="客户帐号"
-            defaultValue={customerAccount}
-            required={false}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            horizontal={true}
-            inputWidth="w-50"
-            onChange={(e) => {
-              setCustomerAccount(e.target.value);
+      {!errorDialogOpen ? (
+        <div>
+          <CommonSearchPanel
+            onSearch={handleSearch}
+            onExport={handleExport}
+            initFlg={true}
+            commonPage={currentPage}
+            commonPageSize={pageSize}
+          >
+            <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+              <InputField
+                id="customerAccountInput"
+                label="客户帐号"
+                defaultValue={customerAccount}
+                required={false}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                horizontal={true}
+                inputWidth="w-50"
+                onChange={(e) => {
+                  setCustomerAccount(e.target.value);
+                }}
+              />
+              <InputField
+                id="shoeSizeInput"
+                label="靴号"
+                defaultValue={shoeSize}
+                required={false}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(e) => {
+                  setShoeSize(e.target.value);
+                }}
+              />
+              <InputField
+                id="numberOfMouthsInput"
+                label="口数"
+                defaultValue={numberOfMouths}
+                required={false}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(e) => {
+                  setNumberOfMouths(e.target.value);
+                }}
+              />
+              <SelectField
+                id="game_id"
+                label="游戏类型"
+                required={false}
+                value={gameType}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(newValue) => setGameType(newValue)}
+                options={games.map((d) => ({
+                  value: String(d.id),
+                  label: d.name,
+                }))}
+                selectWidth="w-full"
+                placeholder="全部"
+              />
+              <SelectField
+                id="desk_id"
+                label="桌台号"
+                required={false}
+                value={deskNo}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(newValue) => setDeskNo(newValue)}
+                options={desks.map((d) => ({
+                  value: String(d.id),
+                  label: d.name,
+                }))}
+                selectWidth="w-full"
+                placeholder="全部"
+              />
+              <SelectField
+                id="state_flg"
+                label="状态"
+                required={false}
+                value={stateFlg}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(newValue) => setStateFlg(newValue)}
+                options={states.map((d) => ({
+                  value: String(d.id),
+                  label: d.name,
+                }))}
+                selectWidth="w-full"
+                placeholder="全部"
+              />
+              <SelectField
+                id="cancel_flg"
+                label="撤销"
+                required={false}
+                value={cancelFlg}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(newValue) => setCancelFlg(newValue)}
+                options={cancels.map((d) => ({
+                  value: String(d.id),
+                  label: d.name,
+                }))}
+                selectWidth="w-full"
+                placeholder="全部"
+              />
+              <SelectField
+                id="recalculation_flg"
+                label="重算"
+                required={false}
+                value={recalculationFlg}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(newValue) => setRecalculationFlg(newValue)}
+                options={recalculations.map((d) => ({
+                  value: String(d.id),
+                  label: d.name,
+                }))}
+                selectWidth="w-full"
+                placeholder="全部"
+              />
+              <SelectField
+                id="settlement_flg"
+                label="結算"
+                required={false}
+                value={settlementFlg}
+                labelWidth="md:w-14"
+                labelClassName="justify-end"
+                onChange={(newValue) => setSettlementFlg(newValue)}
+                options={settlements.map((d) => ({
+                  value: String(d.id),
+                  label: d.name,
+                }))}
+                selectWidth="w-full"
+                placeholder="全部"
+              />
+            </div>
+          </CommonSearchPanel>
+          <div className="mt-2">
+            <DataTable columns={columnSummary} data={summaryResults} />
+          </div>
+          <div className="mt-2">
+            <DataTable columns={columns} data={codeLookups} />
+          </div>
+          <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+            <BasePagination
+              currentPage={currentPage}
+              totalItems={totalItems}
+              initialLimit={pageSize}
+              onPageChange={handlePageChange}
+              onLimitChange={handleLimitChange}
+            />
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`min-h-screen flex flex-col items-center justify-center relative text-white bg-gray-200`}
+        >
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
+              setCustomerAccount("");
+              setShoeSize("");
+              setNumberOfMouths("");
+              setGameType("");
+              setDeskNo("");
+              setStateFlg("");
+              setCancelFlg("");
+              setRecalculationFlg("");
+              setSettlementFlg("");
+              setErrorDialogOpen(false);
             }}
-          />
-          <InputField
-            id="shoeSizeInput"
-            label="靴号"
-            defaultValue={shoeSize}
-            required={false}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(e) => {
-              setShoeSize(e.target.value);
-            }}
-          />
-          <InputField
-            id="numberOfMouthsInput"
-            label="口数"
-            defaultValue={numberOfMouths}
-            required={false}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(e) => {
-              setNumberOfMouths(e.target.value);
-            }}
-          />
-          <SelectField
-            id="game_id"
-            label="游戏类型"
-            required={false}
-            value={gameType}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(newValue) => setGameType(newValue)}
-            options={games.map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            }))}
-            selectWidth="w-full"
-            placeholder="全部"
-          />
-          <SelectField
-            id="desk_id"
-            label="桌台号"
-            required={false}
-            value={deskNo}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(newValue) => setDeskNo(newValue)}
-            options={desks.map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            }))}
-            selectWidth="w-full"
-            placeholder="全部"
-          />
-          <SelectField
-            id="state_flg"
-            label="状态"
-            required={false}
-            value={stateFlg}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(newValue) => setStateFlg(newValue)}
-            options={states.map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            }))}
-            selectWidth="w-full"
-            placeholder="全部"
-          />
-          <SelectField
-            id="cancel_flg"
-            label="撤销"
-            required={false}
-            value={cancelFlg}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(newValue) => setCancelFlg(newValue)}
-            options={cancels.map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            }))}
-            selectWidth="w-full"
-            placeholder="全部"
-          />
-          <SelectField
-            id="recalculation_flg"
-            label="重算"
-            required={false}
-            value={recalculationFlg}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(newValue) => setRecalculationFlg(newValue)}
-            options={recalculations.map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            }))}
-            selectWidth="w-full"
-            placeholder="全部"
-          />
-          <SelectField
-            id="settlement_flg"
-            label="結算"
-            required={false}
-            value={settlementFlg}
-            labelWidth="md:w-14"
-            labelClassName="justify-end"
-            onChange={(newValue) => setSettlementFlg(newValue)}
-            options={settlements.map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            }))}
-            selectWidth="w-full"
-            placeholder="全部"
+            status="fail"
+            message={errorMessage ?? ""}
           />
         </div>
-      </CommonSearchPanel>
-      <div className="mt-2">
-        <DataTable columns={columnSummary} data={summaryResults} />
-      </div>
-      <div className="mt-2">
-        <DataTable columns={columns} data={codeLookups} />
-      </div>
-      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
-        <BasePagination
-          currentPage={codePage}
-          totalItems={totalItems}
-          initialLimit={pageSize}
-          onPageChange={handlePageChange}
-          onLimitChange={handleLimitChange}
-        />
-      </div>
+      )}
     </div>
   );
 };

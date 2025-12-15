@@ -127,8 +127,21 @@ const getCodeLookUps = async (req, res) => {
       replacements.endDate = endDate;
     }
     if(customerAccount) {
-      whereClauses.push(`u.account = :customerAccount`);
-      replacements.customerAccount = customerAccount;
+      let allUsers = await getAllHierarchyUsers(creatorAccount);
+      const user = await User.findOne({
+        where: {
+          account: customerAccount,
+          id: { 
+            [Op.in]: allUsers 
+          } 
+        },
+      });
+      if (!user) {
+        return response(res, 403, false, "查无资料");
+      } else {
+        whereClauses.push(`u.account = :customerAccount`);
+        replacements.customerAccount = customerAccount;
+      }
     }
     if(shoeSize) {
       whereClauses.push(`gs.session_no = :shoeSize`);
@@ -329,11 +342,7 @@ const getSummaryReports = async (req, res) => {
         include: [{ model: Role, as: "role" }],
       });
       if (!user) {
-        return response(res, 200, true, "User not found", { 
-          totalData: [],
-          summaryReports: [],
-          directMembers: [] 
-        });
+        return response(res, 403, false, "查无资料");
       } else {
         if(user.role.name === 'member') {
           isMember = true;
@@ -644,23 +653,30 @@ const getDailyReports = async (req, res) => {
       replacements.endDate = endDate + " 23:59:59";
     }
     if (customerAccount) {
-      const users = await User.findAll({
-        where: {
-          [Op.or]: [
-            { account: customerAccount },
-            { creator_account: customerAccount }
-          ]
-        },
-        attributes: ["id"]
+      const userRole = await Role.findOne({
+        where: { id: req.user.role_id }
       });
-      if (!users || users.length === 0) {
-        return response(res, 404, false, "User not found");
+      const loginUserAccount = userRole.name === 'sub_account' ? req.user.creator_account : req.user.account;
+      let allUsers = await getAllHierarchyUsers(loginUserAccount);
+      const user = await User.findOne({
+        where: {
+          account: customerAccount,
+          id: { 
+            [Op.in]: allUsers 
+          } 
+        },
+      });
+      if (!user) {
+        return response(res, 403, false, "查无资料");
+      } else {
+        const relatedMembers = await getAllHierarchyMembers(customerAccount)
+        if(relatedMembers && relatedMembers.length > 0) {
+          whereClauses.push(`b.user_id IN (:relatedMembers)`);
+          replacements.relatedMembers = relatedMembers;
+        }
       }
-      const userIds = users.map(u => u.id);
-      whereClauses.push(`b.user_id IN (:userIds)`);
-      replacements.userIds = userIds;
     } else {
-      response(res, 200, true, "Daily Reports fetched successfully",  {});
+      return response(res, 200, true, "Daily Reports fetched successfully",  {});
     }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
