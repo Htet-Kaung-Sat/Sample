@@ -9,6 +9,9 @@ const createUserSchema = Joi.object({
   role_id: Joi.number().integer().required(),
   creator_account: Joi.string().min(2).max(50).optional(),
   share: Joi.number().optional(),
+  code_type: Joi.string(),
+  commission: Joi.number(),
+  upper_lower_type: Joi.string()
 });
 
 // Update User Validation

@@ -318,27 +318,24 @@ export type Transaction = {
 
 // users table
 export type User = {
-  id: number;
-  role_id: number;
-  role: Role;
+  id?: number;
+  role_id?: number;
+  role?: Role;
   account: string;
   creator_account: string;
-  level: number;
+  level?: number;
   name: string;
-  nick_name: string;
-  password: string;
-  state: string;
-  status: string;
-  baccarat_flg: boolean;
-  dragon_tiger_flg: boolean;
-  niu_niu_flg: boolean;
-  balance: number;
+  nick_name?: string;
+  password?: string;
+  state?: string;
+  status?: string;
+  balance?: number;
   code_type: string;
   commission: number;
-  upper_lower_type: string;
-  share: number;
-  createdAt: Date;
-  updatedAt: Date;
+  upper_lower_type: string | undefined;
+  share?: number;
+  createdAt?: Date;
+  updatedAt?: Date;
 };
 
 //result rate limit
