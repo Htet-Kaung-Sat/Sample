@@ -52,6 +52,9 @@ const getUsers = async (req, res) => {
     if (req.query.creator_account) {
       whereClause.creator_account = req.query.creator_account;
     }
+    if (req.query.account) {
+      whereClause.account = req.query.account;
+    }
     if(req.query.allHierarchy) {
       const users = await getAllHierarchyUsers(req.query.allHierarchy)
       whereClause.id = {
