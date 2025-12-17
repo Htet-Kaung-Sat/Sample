@@ -7,8 +7,8 @@ let socket: Socket | null = null;
 export const getSocket = () => {
   if (!socket) {
     socket = io(API_BASE_URL, {
-      autoConnect: true,
-      transports: ["websocket"],
+      withCredentials: true,
+      transports: ["polling", "websocket"],
     });
   }
   return socket;

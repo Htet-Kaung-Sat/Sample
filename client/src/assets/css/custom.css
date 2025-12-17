@@ -79,3 +79,17 @@ a[data-slot="tabs-trigger"][aria-selected="false"] {
 .flash-win {
   animation: flashWin 1s ease-in-out 3;
 }
+
+@keyframes flash-border {
+  0%,
+  100% {
+    border-color: transparent;
+  }
+  50% {
+    border-color: yellow;
+  }
+}
+
+.animate-flash-border {
+  animation: flash-border 0.6s ease-in-out 3;
+}

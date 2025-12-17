@@ -1,0 +1,394 @@
+import { createResult, getGameInfos } from "@/api/operator";
+import { ChangeDialog } from "@/components/shared/ChangeDialog";
+import { ConfirmResultDialog } from "@/components/shared/ConfirmResultDialog";
+import { SettingMenu } from "@/components/shared/SettingMenu";
+import { Button } from "@/components/ui/button";
+import { TypographyH1 } from "@/components/ui/typographyH1";
+import { TypographyH4 } from "@/components/ui/typographyH4";
+import { useLoading } from "@/contexts/LoadingContext";
+import { disconnectSocket, getSocket } from "@/lib/socket";
+import { cn } from "@/lib/utils";
+import { Desk, GameRound, Result } from "@/types";
+import { formatResultDisplay } from "@/utils/formatResultDisplay";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
+const showResults = [
+  { key: "banker|bankerPair", name: "庄|(庄对)" },
+  { key: "player|bankerPair", name: "闲|(庄对)" },
+  { key: "tie|bankerPair", name: "和|(庄对)" },
+  { key: "banker|supertwoSix|bankerPair", name: "超6(两张)|(庄对)" },
+  { key: "banker|superthreeSix|bankerPair", name: "6(三张)|(庄对)" },
+  { key: "banker|playerPair", name: "庄|(闲对)" },
+  { key: "player|playerPair", name: "闲|(闲对)" },
+  { key: "tie|playerPair", name: "和|(闲对)" },
+  { key: "banker|supertwoSix|playerPair", name: "超6(两张)|(闲对)" },
+  { key: "banker|superthreeSix|playerPair", name: "6(三张)|(闲对)" },
+  { key: "banker|bankerPair|playerPair", name: "庄|(庄/闲对)" },
+  { key: "player|bankerPair|playerPair", name: "闲|(庄/闲对)" },
+  { key: "tie|bankerPair|playerPair", name: "和|(庄/闲对)" },
+  {
+    key: "banker|supertwoSix|bankerPair|playerPair",
+    name: "超6(两张)|(庄/闲对)",
+  },
+  {
+    key: "banker|superthreeSix|bankerPair|playerPair",
+    name: "6(三张)|(庄/闲对)",
+  },
+  { key: "banker", name: "庄" },
+  { key: "player", name: "闲" },
+  { key: "tie", name: "和" },
+  { key: "banker|supertwoSix", name: "超6(两张)" },
+  { key: "banker|superthreeSix", name: "6(三张)" },
+];
+
+const Index = () => {
+  const navigate = useNavigate();
+  const desk_id = localStorage.getItem("desk_id");
+  useEffect(() => {
+    if (!desk_id) {
+      navigate("/operator/login");
+    }
+  }, [desk_id, navigate]);
+
+  const socket = getSocket();
+  const [timer, setTimer] = useState(0);
+  const [progressTimer, setProgressTimer] = useState(0);
+  const [time, setTime] = useState(new Date());
+  const dateStr = time.toISOString().split("T")[0];
+  const timeStr = time.toLocaleTimeString("en-GB");
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [selectedResult, setSelectedResult] = useState<Result | null>(null);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [changeDialogOpen, setChangeDialogOpen] = useState(false);
+  const [desk, setDesk] = useState<Desk>();
+  const [lastRound, setLastRound] = useState<GameRound>();
+  const [gameResults, setGameResults] = useState<Result[]>([]);
+  const [sessionCount, setSessionCount] = useState<number>();
+  const { setIsLoading } = useLoading();
+  const [status, setStatus] = useState<
+    "active" | "betting" | "dealing" | "finished"
+  >("active");
+
+  useEffect(() => {
+    return () => {
+      disconnectSocket();
+    };
+  }, []);
+
+  const fetchGameInfos = async () => {
+    if (!desk_id) return;
+    try {
+      setIsLoading(true);
+      const result = await getGameInfos(Number(desk_id));
+      setDesk(result.data.desk);
+      setSessionCount(result.data.sessionCount);
+      setLastRound(result.data.lastRound);
+      setGameResults(result.data.results);
+    } catch (error) {
+      console.error("Error fetching desk", error);
+      toast.error("Something went wrong.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchGameInfos();
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleResultClick = (result: Result) => {
+    setSelectedResult(result);
+    setConfirmDialogOpen(true);
+  };
+
+  const confirmResult = async () => {
+    if (!lastRound || !selectedResult || !desk || !desk.game) return;
+    await createResult({
+      round_id: lastRound?.id,
+      result: selectedResult.key,
+      game_id: desk.game?.id,
+      baccarat_type: desk.baccarat_type,
+    });
+
+    setConfirmDialogOpen(false);
+    await fetchGameInfos();
+    setStatus("finished");
+    socket.emit(`desk:${desk?.id}:status`, "finished");
+    socket.emit(`desk:${desk?.id}:result`, selectedResult.key);
+    setProgressTimer(5);
+
+    const interval = setInterval(() => {
+      setProgressTimer((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setStatus("active");
+          socket.emit(`desk:${desk?.id}:status`, "active");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const confirmChange = async () => {
+    setChangeDialogOpen(false);
+  };
+
+  const startBetting = () => {
+    setStatus("betting");
+    socket.emit(`desk:${desk?.id}:status`, "betting");
+    if (timer > 0) {
+      stopBetting();
+      return;
+    }
+
+    setTimer(30);
+    socket.emit(`desk:${desk?.id}:startTimer`, 30);
+
+    intervalRef.current = setInterval(() => {
+      setTimer((prev) => {
+        const newTime = prev - 1;
+
+        socket.emit(`desk:${desk?.id}:startTimer`, newTime <= 0 ? 0 : newTime);
+
+        if (newTime <= 0) {
+          setStatus("dealing");
+          socket.emit(`desk:${desk?.id}:status`, "dealing");
+          clearInterval(intervalRef.current!);
+          return 0;
+        }
+        return newTime;
+      });
+    }, 1000);
+  };
+
+  const stopBetting = () => {
+    setStatus("dealing");
+    socket.emit(`desk:${desk?.id}:status`, "dealing");
+    setTimer(0);
+    socket.emit(`desk:${desk?.id}:startTimer`, 0);
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
+  return (
+    <>
+      <header className="w-full bg-black text-white flex justify-between items-center px-6 py-3 text-2xl font-bold">
+        <div className="flex gap-4">
+          <TypographyH4>台号</TypographyH4>
+          <span className="text-blue-300">
+            {desk?.desk_no} {desk?.name} 百家Status:{" "}
+            {status === "active"
+              ? 4
+              : status === "betting"
+                ? 0
+                : status === "dealing"
+                  ? 1
+                  : status === "finished"
+                    ? 4
+                    : "-"}
+          </span>
+        </div>
+        <div className="flex gap-10">
+          <div className="flex gap-5">
+            <span>操作员</span>
+            <span className="text-blue-300">{desk?.name}</span>
+          </div>
+          <div className="flex gap-5">
+            <span>靴号</span>
+            <span className="text-blue-300">{sessionCount}</span>
+          </div>
+          <div className="flex gap-5">
+            <span>局数</span>
+            <span className="text-blue-300">{lastRound?.round_no}</span>
+          </div>
+          <div className="flex gap-5">
+            <SettingMenu />
+          </div>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-4">
+        <div className="col-span-3">
+          <div className="bg-yellow-100 text-black flex justify-between items-center p-4">
+            <div className="text-8xl font-bold bg-blue-600 text-yellow-300 px-6 py-2 rounded-lg">
+              {desk?.name}
+            </div>
+            <div className="text-8xl font-bold">
+              {dateStr} {timeStr}
+            </div>
+          </div>
+
+          <div className="relative bg-cover bg-center h-[calc(100vh-200px)] overflow-hidden">
+            <div
+              className="absolute inset-0 bg-cover bg-center blur-sm scale-110"
+              style={{ backgroundImage: "url('/images/casino_bg.jpg')" }}
+            />
+
+            <div className="relative z-10 flex flex-col items-center justify-center h-full text-4xl font-bold">
+              <img
+                src="/images/logo.png"
+                alt="Logo"
+                className="w-24 rounded-full mb-4"
+              />
+              <TypographyH1 className="text-yellow-200">新金宝</TypographyH1>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-yellow-100 p-1">
+          <div className="flex">
+            <div className="overflow-x-auto bg-white">
+              <div className="grid grid-rows-6 grid-cols-[repeat(15,32px)]">
+                {Array.from({ length: 6 }).map((_, rowIndex) =>
+                  Array.from({ length: 15 }).map((_, colIndex) => {
+                    const index = colIndex * 6 + rowIndex;
+                    const result = gameResults[index];
+
+                    if (!result) {
+                      return (
+                        <div
+                          key={`${rowIndex}-${colIndex}`}
+                          className="border border-gray-300 w-[32px] h-[32px]"
+                        />
+                      );
+                    }
+
+                    const {
+                      displayName,
+                      isBankerPair,
+                      isPlayerPair,
+                      operatorClass,
+                    } = formatResultDisplay(result);
+
+                    return (
+                      <div
+                        key={`${rowIndex}-${colIndex}`}
+                        className="border border-gray-300 w-[32px] h-[32px] flex justify-center items-center"
+                      >
+                        <div
+                          className={cn(
+                            "relative flex justify-center items-center w-[28px] h-[28px] border-2 rounded-full text-lg font-bold",
+                            operatorClass
+                          )}
+                        >
+                          {isBankerPair && (
+                            <div
+                              className="absolute w-2 h-2 bg-red-600 rounded-full"
+                              style={{ top: "1px", left: "1px" }}
+                            />
+                          )}
+
+                          {isPlayerPair && (
+                            <div
+                              className="absolute w-2 h-2 bg-blue-600 rounded-full"
+                              style={{ bottom: "1px", right: "1px" }}
+                            />
+                          )}
+
+                          <span>{displayName}</span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-5 gap-1 w-full">
+            {showResults.map((result, i) => {
+              const firstKey = result.key.split("|")[0];
+
+              return (
+                <Button
+                  key={i}
+                  onClick={() => handleResultClick(result)}
+                  disabled={status !== "dealing"}
+                  className={cn(
+                    "h-22 flex flex-col items-center justify-center text-lg text-white rounded-none",
+                    "font-bold shadow-md cursor-pointer transition-colors duration-200",
+
+                    firstKey === "banker" && "bg-red-600 hover:bg-red-500",
+                    firstKey === "supertwoSix" && "bg-red-600 hover:bg-red-500",
+                    firstKey === "superthreeSix" &&
+                      "bg-red-600 hover:bg-red-500",
+                    firstKey === "player" && "bg-blue-600 hover:bg-blue-500",
+                    firstKey === "tie" && "bg-green-600 hover:bg-green-500"
+                  )}
+                >
+                  {result.name.includes("|") ? (
+                    <>
+                      <span className="text-sm">
+                        {result.name.split("|")[0]}
+                      </span>
+
+                      <span className="text-sm">
+                        {result.name.split("|")[1]}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-sm">{result.name}</span>
+                  )}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-1 mt-1">
+            <Button
+              onClick={startBetting}
+              disabled={status === "dealing" || status === "finished"}
+              className="flex-[1] text-2xl py-8 rounded-none"
+            >
+              {status === "betting" && `停止下注 (${timer})`}
+              {status === "dealing" && "停止下注"}
+              {status === "active" && "开始下注"}
+              {status === "finished" && `牌局结算中 (${progressTimer})`}
+            </Button>
+
+            <Button
+              onClick={() => setChangeDialogOpen(true)}
+              disabled={!(status === "active" || status === "finished")}
+              className="flex-[0.5] text-3xl py-8 rounded-none"
+            >
+              换靴
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {selectedResult && (
+        <ConfirmResultDialog
+          open={confirmDialogOpen}
+          onConfirm={confirmResult}
+          onCancel={() => setConfirmDialogOpen(false)}
+          result={selectedResult}
+        />
+      )}
+
+      <ChangeDialog
+        open={changeDialogOpen}
+        onConfirm={confirmChange}
+        onCancel={() => setChangeDialogOpen(false)}
+        result={selectedResult}
+      />
+    </>
+  );
+};
+
+export default Index;

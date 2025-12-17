@@ -21,6 +21,12 @@ type BigRoadCell = {
 
 type BigRoadColumn = Array<BigRoadCell | null>;
 
+type SmallRoadCell = {
+  main: "banker" | "player" | "";
+  tieCount: number;
+  key: string;
+};
+
 type Result = BaseResult & {
   tieCount?: number;
 };
@@ -47,6 +53,20 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
     }
   };
 
+  const bankerCount = results.filter((r) =>
+    r.key.split("|").includes("banker")
+  ).length;
+
+  const playerCount = results.filter((r) =>
+    r.key.split("|").includes("player")
+  ).length;
+
+  const tieCount = results.filter((r) =>
+    r.key.split("|").includes("tie")
+  ).length;
+
+  const totalCount = bankerCount + playerCount + tieCount;
+
   return (
     <div className="w-full">
       <BettingBoard desk={desk} />
@@ -68,19 +88,19 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
             <div className="flex flex-col bg-[#3a2f1d] text-white text-center font-bold text-xl min-w-[140px]">
               <div className="flex items-center justify-between px-2 py-2 border-none">
                 <span className="text-red-500">庄</span>
-                <span className="text-white">0</span>
+                <span className="text-white">{bankerCount}</span>
               </div>
               <div className="flex items-center justify-between px-2 py-2 border-none">
                 <span className="text-sky-300">闲</span>
-                <span className="text-white">0</span>
+                <span className="text-white">{playerCount}</span>
               </div>
               <div className="flex items-center justify-between px-2 py-2 border-none">
                 <span className="text-green-500">和</span>
-                <span className="text-white">0</span>
+                <span className="text-white">{tieCount}</span>
               </div>
               <div className="flex items-center justify-between px-2 py-2 border-none">
                 <span className="text-white">总数</span>
-                <span className="text-white">0</span>
+                <span className="text-white">{totalCount}</span>
               </div>
             </div>
 
@@ -184,6 +204,8 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
                       return;
                     }
 
+                    tieCount = 0;
+
                     if (group !== prevGroup) tieCount = 0;
 
                     let lastCol = columns[columns.length - 1];
@@ -248,7 +270,7 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
                               />
 
                               {cell.tieCount > 0 && (
-                                <div className="absolute inset-0 flex items-center justify-center text-gray-900 text-xl font-bold z-10">
+                                <div className="absolute inset-0 flex items-center justify-center text-gray-900 text-xl font-bold z-1">
                                   {cell.tieCount}
                                 </div>
                               )}
@@ -299,65 +321,91 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
             <div className="min-w-[220px]">
               <div className="min-w-[220px]">
                 <div className="fourth-table1 grid grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-3 gap-[1px] bg-gray-400 w-full">
-                  {Array.from({ length: 3 }).map((_, rowIndex) =>
-                    Array.from({ length: 8 }).map((_, colIndex) => {
-                      const index = colIndex * 3 + rowIndex;
-                      const result = results[index];
+                  {(() => {
+                    const displayCells: React.ReactNode[] = [];
+                    const compactResults: SmallRoadCell[] = [];
+                    let lastRealIndex: number | null = null;
 
-                      if (!result) {
-                        return (
-                          <div
-                            key={`${rowIndex}-${colIndex}`}
-                            className="w-7 h-7 bg-white border border-gray-300 aspect-square"
-                          />
-                        );
+                    results.forEach((res) => {
+                      const keys = res.key.split("|");
+                      const isTie = keys.includes("tie");
+
+                      const isBanker =
+                        keys.includes("banker") ||
+                        keys.includes("supertwoSix") ||
+                        keys.includes("superthreeSix");
+
+                      const isPlayer = keys.includes("player");
+
+                      if (isTie) {
+                        if (lastRealIndex !== null) {
+                          compactResults[lastRealIndex].tieCount++;
+                        }
+                        return;
                       }
 
-                      const keys = result.key.split("|");
+                      compactResults.push({
+                        main: isBanker ? "banker" : isPlayer ? "player" : "",
+                        tieCount: 0,
+                        key: res.key,
+                      });
 
-                      let main = "";
-                      if (keys.includes("banker")) main = "banker";
-                      if (keys.includes("player")) main = "player";
-                      if (keys.includes("tie")) main = "tie";
-                      if (keys.includes("supertwoSix")) main = "banker";
-                      if (keys.includes("superthreeSix")) main = "banker";
+                      lastRealIndex = compactResults.length - 1;
+                    });
 
-                      let ringColor = "";
-                      if (main === "banker") ringColor = "ring-red-500";
-                      if (main === "player") ringColor = "ring-blue-500";
-                      if (main === "tie") ringColor = "ring-green-500";
+                    for (let row = 0; row < 3; row++) {
+                      for (let col = 0; col < 8; col++) {
+                        const index = col * 3 + row;
+                        const cell = compactResults[index];
 
-                      const tieCount = result.tieCount || 0;
+                        if (!cell) {
+                          displayCells.push(
+                            <div
+                              key={`${row}-${col}`}
+                              className="w-7 h-7 bg-white border border-gray-300 aspect-square"
+                            />
+                          );
+                          continue;
+                        }
 
-                      return (
-                        <div
-                          key={`${rowIndex}-${colIndex}`}
-                          className="w-7 h-7 bg-white border border-gray-300 aspect-square flex items-center justify-center relative"
-                        >
+                        const ringColor =
+                          cell.main === "banker"
+                            ? "ring-red-500"
+                            : cell.main === "player"
+                              ? "ring-blue-500"
+                              : "";
+
+                        displayCells.push(
                           <div
-                            className={`w-4 h-4 rounded-full ring-3 ${ringColor} ${
-                              result.key === "TEMP" ? "animate-pulse" : ""
-                            }`}
-                          />
+                            key={`${row}-${col}`}
+                            className="w-7 h-7 bg-white border border-gray-300 aspect-square flex items-center justify-center relative"
+                          >
+                            <div
+                              className={`w-4 h-4 rounded-full ring-3 ${ringColor} ${
+                                cell.key === "TEMP" ? "animate-pulse" : ""
+                              }`}
+                            />
 
-                          {tieCount > 0 && (
-                            <div className="absolute inset-0 flex items-center justify-center text-gray-900 text-xl font-bold z-10">
-                              {tieCount}
-                            </div>
-                          )}
+                            {cell.tieCount > 0 && (
+                              <>
+                                <div className="absolute inset-0 flex items-center justify-center text-gray-900 text-xl font-bold z-1">
+                                  {cell.tieCount}
+                                </div>
+                                <div className="absolute top-[2px] right-[2px] text-green-500">
+                                  <Icon
+                                    icon="game-icons:lightning-slashes"
+                                    width="22"
+                                  />
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        );
+                      }
+                    }
 
-                          {tieCount > 0 && (
-                            <div className="absolute top-[2px] right-[2px] text-green-500">
-                              <Icon
-                                icon="game-icons:lightning-slashes"
-                                width="22"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
+                    return displayCells;
+                  })()}
                 </div>
               </div>
 

@@ -4,10 +4,13 @@ import { Icon } from "@iconify/react";
 import { Icons } from "@/components/ui/icons";
 import { Desk } from "@/types";
 import { getGameInfos } from "@/api/user";
-import ResultTable from "./Baccarat/ResultTable";
+import NResultTable from "./baccarat_n/ResultTable";
+import BResultTable from "./baccarat_b/ResultTable";
+import GResultTable from "./baccarat_g/ResultTable";
 import { getSocket } from "@/lib/socket";
 import { getUser } from "@/api/admin/user";
 import { useGameContext } from "@/contexts/GameContext";
+import CardBoard from "./baccarat_g/CardBoard";
 
 interface GamePlayerProps {
   desk: Desk;
@@ -209,7 +212,16 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
         {desk.game?.type === "BACCARAT" && (
           <>
             <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
-              <ResultTable desk={desk} />
+              {desk?.baccarat_type === "N" && <NResultTable desk={desk} />}
+              {desk?.baccarat_type === "G" && (
+                <>
+                  <GResultTable desk={desk} />
+                  <div className="absolute bottom-0 left-0 w-full">
+                    <CardBoard desk={desk} />
+                  </div>
+                </>
+              )}
+              {desk?.baccarat_type === "B" && <BResultTable desk={desk} />}
             </div>
           </>
         )}

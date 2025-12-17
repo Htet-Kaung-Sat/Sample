@@ -255,7 +255,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
         (sum, bet) => sum + bet.amount,
         0
       );
-      if (player) player.balance -= totalAmount;
+      if (player && player.balance) player.balance -= totalAmount;
 
       const totalConfirmed = Object.values(newConfirmedBets).reduce(
         (sum, bet) => sum + bet.amount,
@@ -280,7 +280,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     setConfirmMessage("pending");
 
     try {
-      if (player) {
+      if (player && player.balance) {
         player.balance = player.balance + betBalance;
       }
 
@@ -326,7 +326,6 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
                 winners.includes(result.key) && "flash-win"
               )}
             >
-              <span className="text-sm text-white">1:{result.ratio}</span>
               <span
                 className={`text-3xl font-bold ${
                   result.key === "player" || result.key === "playerPair"
@@ -343,6 +342,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
               >
                 {result.name}
               </span>
+              <span className="text-sm text-white">1:{result.ratio}</span>
               {(confirmedBets[result.key] || pendingBets[result.key]) && (
                 <div className="absolute top-1 right-1">
                   <span className="bg-green-700 text-white px-2 rounded-sm">
