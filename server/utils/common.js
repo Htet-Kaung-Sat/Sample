@@ -111,6 +111,8 @@ const getAllHierarchyUsers = async (account) => {
         da.id 
       FROM
         AllDescendants da 
+      WHERE
+        da.role_name in ('agent', 'member')
       ORDER BY
         da.id DESC`;
     const results = await sequelize.query(sqlQuery, { replacements });
