@@ -199,11 +199,9 @@ const getTabletopReports = async (req, res) => {
           ${dateCondition}
         LEFT JOIN Bets b 
           ON b.round_id = gr.id
+          ${userCondition}
         LEFT JOIN BetResults br 
           ON br.bet_id = b.id
-        LEFT JOIN Users u 
-          ON b.user_id = u.id
-          ${userCondition}
       GROUP BY d.id
       ORDER BY d.id;
     `, { replacements });
