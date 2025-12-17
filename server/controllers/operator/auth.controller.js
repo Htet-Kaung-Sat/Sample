@@ -3,8 +3,7 @@ const bcrypt = require("bcryptjs");
 const generateToken = require("../../utils/jwt");
 
 const login = async (req, res) => {
-  const { account, password, equipment, browser, ip_address, desk_no } =
-    req.body;
+  const { account, password, desk_no } = req.body;
 
   try {
     const user = await User.findOne({
@@ -37,15 +36,6 @@ const login = async (req, res) => {
     }
 
     const roleName = user.role?.name;
-
-    await LoginInfo.create({
-      user_id: user.id,
-      state: roleName === "staff",
-      equipment,
-      browser,
-      ip_address,
-      site: "operator",
-    });
 
     if (roleName !== "staff") {
       return res.status(403).json({
