@@ -48,6 +48,8 @@ module.exports = (sequelize, DataTypes) => {
       commission: DataTypes.DECIMAL(10, 2),
       upper_lower_type: DataTypes.STRING,
       share: DataTypes.DECIMAL(10, 2),
+      permissions: DataTypes.STRING,
+      days_limit:  DataTypes.INTEGER,
     },
     {
       sequelize,

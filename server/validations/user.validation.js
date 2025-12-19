@@ -11,7 +11,9 @@ const createUserSchema = Joi.object({
   share: Joi.number().optional(),
   code_type: Joi.string(),
   commission: Joi.number(),
-  upper_lower_type: Joi.string()
+  upper_lower_type: Joi.string(),
+  permissions: Joi.string().optional(),
+  days_limit: Joi.number().integer().optional(),
 });
 
 // Update User Validation
@@ -23,6 +25,9 @@ const updateUserSchema = Joi.object({
   state: Joi.string().max(255).optional(),
   role_id: Joi.number().integer().optional(),
   nick_name: Joi.string().max(255).optional(),
+  permissions: Joi.string().allow("").optional(),
+  days_limit: Joi.number().integer().optional(),
+  authUserId: Joi.number().integer().optional(),
 });
 
 const updateUserBalanceSchema = Joi.object({
