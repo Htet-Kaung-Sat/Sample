@@ -38,6 +38,7 @@ import {
   DeskForm,
   DeskList,
   OperationLog,
+  SubAccountForm,
 } from "./pages/admin";
 import Error from "./pages/Error";
 import { OperatorHome, OperatorLogin } from "./pages/operator";
@@ -79,7 +80,9 @@ function App() {
       children: [
         { index: true, element: <Dashboard /> },
         { path: "change_password", element: <ChangePassword /> },
-        { path: "sub_account", element: <SubAccount /> },
+        { path: "sub_accounts", element: <SubAccount /> },
+        { path: "sub_accounts/create", element: <SubAccountForm /> },
+        { path: "sub_accounts/edit/:id", element: <SubAccountForm /> },
         {
           path: "user_management",
           element: <UserManagement />,

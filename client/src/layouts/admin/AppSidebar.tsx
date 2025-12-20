@@ -31,7 +31,7 @@ const sidebarItems = [
       },
       {
         title: "子帐号",
-        url: "sub_account",
+        url: "sub_accounts",
       },
     ],
   },

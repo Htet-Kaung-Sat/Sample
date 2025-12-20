@@ -151,12 +151,20 @@ const createUser = async (req, res) => {
     const exists = await User.findOne({ where: { account: value.account } });
     if (exists) return response(res, 400, false, "Account already exists");
 
-    const user = await User.create(value);
+    let permissionString = "";
+    if (Array.isArray(value.permissions) && value.permissions.length > 0) {
+      permissionString = value.permissions.join("|");
+    }
+    const user = await User.create({
+      ...value,
+      permission: permissionString,
+    });
     response(res, 201, true, "User created successfully", { user });
   } catch (err) {
     response(res, 500, false, "Server error", { error: err.message });
   }
 };
+
 
 const updateUser = async (req, res) => {
   try {
@@ -164,14 +172,19 @@ const updateUser = async (req, res) => {
     if (error) return response(res, 400, false, error.details[0].message);
     const user = await User.findByPk(req.params.id);
     if (!user) return response(res, 404, false, "User not found");
-    if(req.body.oldPassword) {
-      const isMatch = await bcrypt.compare(req.body.oldPassword, user.password);
-      if (!isMatch) return response(res, 401, false, "管理员密码与旧管理员密码不相符");
-    }
-    await user.update(value);
-    response(res, 200, true, "User updated successfully", { user });
+   
+    const authUser = value.authUserId
+      ? await User.findByPk(value.authUserId)
+      : user;
+    const isMatch = await bcrypt.compare(value.oldPassword,authUser.password);
+    if (!isMatch) {return response(res,401,false,"管理员密码与旧管理员密码不相符");}
+
+    if (value.password) {value.password = await bcrypt.hash(value.password, 10);}
+    delete value.oldPassword;
+    await authUser.update(value);
+    return response(res, 200, true, "User updated successfully", { authUser });
   } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
+    return response(res, 500, false, "Server error", { error: err.message,});
   }
 };
 

@@ -69,6 +69,14 @@ module.exports = {
       share: {
         type: Sequelize.DECIMAL(10, 2),
       },
+      permissions: {
+        type: Sequelize.STRING,
+        defaultValue: null,
+      },
+      days_limit: {
+        type: Sequelize.INTEGER,
+        defaultValue: null,
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,
