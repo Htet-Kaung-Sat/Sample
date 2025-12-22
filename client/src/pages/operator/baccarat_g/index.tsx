@@ -1,5 +1,5 @@
 import { createResult, getGameInfos } from "@/api/operator";
-import { formatResultDisplay } from "@/utils/formatResultDisplay";
+import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";

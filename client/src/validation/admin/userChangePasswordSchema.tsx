@@ -3,26 +3,17 @@ import {
   minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
-  strongPasswordMsg,
-} from "../messages/validationMessages";
+} from "../messages/ValidationMessages";
 
-export const userChangePasswordSchema = yup.object({
+export const UserChangePasswordSchema = yup.object({
   account: yup.string().required(requiredMsg("帐户")),
   new_password: yup
     .string()
     .required(requiredMsg("新密码"))
-    .min(8, minLengthMsg("新密码", 8))
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      strongPasswordMsg
-    ),
+    .min(6, minLengthMsg("新密码", 8)),
   confirm_password: yup
     .string()
-    .required("确认密码")
-    .min(8, minLengthMsg("确认密码", 8))
-    .oneOf([yup.ref("new_password")], passwordMatchMsg("确认密码", "新密码"))
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      strongPasswordMsg
-    ),
+    .required(requiredMsg("确认密码"))
+    .min(6, minLengthMsg("确认密码", 6))
+    .oneOf([yup.ref("new_password")], passwordMatchMsg("确认密码", "新密码")),
 });

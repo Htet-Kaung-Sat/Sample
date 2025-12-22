@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Result } from "@/types";
-import { formatResultDisplay } from "@/utils/formatResultDisplay";
+import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 
 interface Props {
   open: boolean;

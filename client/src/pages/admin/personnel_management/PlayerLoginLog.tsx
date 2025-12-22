@@ -6,7 +6,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { LoginInfo } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
-import { formatLocalDateTime } from "@/utils/dateFormat";
+import { formatLocalDateTime } from "@/utils/DateFormat";
 import InputField from "@/components/shared/InputField";
 
 const PlayerLoginLog = () => {
@@ -21,18 +21,22 @@ const PlayerLoginLog = () => {
   const { setIsLoading } = useLoading();
 
   const handlePageChange = async (page: number) => {
-    setCurrentPage(page);
-    const finalStartStr = startDate;
-    const finalEndStr = endDate;
-    await handleSearch(finalStartStr, finalEndStr, page, pageSize);
+    if (currentPage !== page) {
+      setCurrentPage(page);
+      const finalStartStr = startDate;
+      const finalEndStr = endDate;
+      await handleSearch(finalStartStr, finalEndStr, page, pageSize);
+    }
   };
 
   const handleLimitChange = async (limit: number) => {
-    setPageSize(limit);
-    setCurrentPage(1);
-    const finalStartStr = startDate;
-    const finalEndStr = endDate;
-    await handleSearch(finalStartStr, finalEndStr, 1, limit);
+    if (limit !== pageSize) {
+      setPageSize(limit);
+      setCurrentPage(1);
+      const finalStartStr = startDate;
+      const finalEndStr = endDate;
+      await handleSearch(finalStartStr, finalEndStr, 1, limit);
+    }
   };
 
   const handleSearch = async (
@@ -52,6 +56,7 @@ const PlayerLoginLog = () => {
       page: commonPage,
       limit: commonPageSize,
       include: "user",
+      order: "id:DESC",
     };
     try {
       setIsLoading(true);

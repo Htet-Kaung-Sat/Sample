@@ -47,10 +47,16 @@ const getLoginInfos = async (req, res) => {
         userInclude = includeMap.user;
         include = [...(include || []), userInclude];
       }
-      userInclude.where = { account: req.query.targetAccount };
+      userInclude.where = {
+        account: {
+          [Op.like]: `%${req.query.targetAccount}%`
+        }
+      };
     }
     if (req.query.ipAddress) {
-      whereClause.ip_address = req.query.ipAddress;
+      whereClause.ip_address = {
+        [Op.like]: `%${req.query.ipAddress}%`
+      };
     }
     if(req.query.startDate && req.query.endDate) {
       const dateRange = {};

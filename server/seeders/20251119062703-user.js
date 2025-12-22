@@ -42,6 +42,8 @@ module.exports = {
         roleName: "agent",
         password: "agent123",
         creator_account: "admin",
+        state: "normal",
+        balance: "10000",
         level: 7
       },
       {
@@ -50,6 +52,8 @@ module.exports = {
         roleName: "agent",
         password: "agent123",
         creator_account: "agent1",
+        state: "normal",
+        balance: "10000",
         level: 8
       },
       {
@@ -58,6 +62,8 @@ module.exports = {
         roleName: "member",
         password: "member123",
         creator_account: "agent1",
+        state: "normal",
+        balance: "3000",
         level: 9
       },
       {
@@ -66,6 +72,8 @@ module.exports = {
         roleName: "agent",
         password: "agent123",
         creator_account: "agent2",
+        state: "normal",
+        balance: "5000",
         level: 8
       },
       {
@@ -74,6 +82,8 @@ module.exports = {
         roleName: "member",
         password: "member123",
         creator_account: "agent2",
+        state: "normal",
+        balance: "4000",
         level: 9
       },
     ];
@@ -91,13 +101,15 @@ module.exports = {
       const hashedPassword = await bcrypt.hash(u.password, 10);
 
       usersToInsert.push({
+        role_id: role.id,
         account: u.account,
-        level: u.level,
+        creator_account: u.creator_account || null,
         name: u.name,
         password: hashedPassword,
-        state: "online",
-        role_id: role.id,
-        creator_account: u.creator_account || null,
+        level: u.level,
+        state: "normal",
+        status: "online",
+        balance: u.balance ?? 0,
         createdAt: timestamp,
         updatedAt: timestamp,
       });

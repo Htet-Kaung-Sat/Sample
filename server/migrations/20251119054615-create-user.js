@@ -32,10 +32,6 @@ module.exports = {
         allowNull: false,
         type: Sequelize.STRING,
       },
-      nick_name: {
-        allowNull: true,
-        type: Sequelize.STRING,
-      },
       password: {
         allowNull: false,
         type: Sequelize.STRING,
@@ -47,33 +43,38 @@ module.exports = {
       },
       state: {
         allowNull: false,
-        defaultValue: "online",
+        defaultValue: "normal",
         type: Sequelize.STRING,
       },
       status: {
+        allowNull: false,
+        defaultValue: "online",
         type: Sequelize.STRING,
       },
       balance: {
         defaultValue: 0,
         type: Sequelize.INTEGER,
       },
-      code_type: {
+      bonus_type: {
         type: Sequelize.STRING,
       },
-      commission: {
+      bonus_rate: {
         type: Sequelize.DECIMAL(10, 2),
       },
-      upper_lower_type: {
-        type: Sequelize.STRING,
+      display_bonus: {
+        type: Sequelize.BOOLEAN,
       },
-      share: {
+      share_type: {
+        type: Sequelize.BOOLEAN,
+      },
+      share_rate: {
         type: Sequelize.DECIMAL(10, 2),
       },
-      permissions: {
+      permission: {
         type: Sequelize.STRING,
         defaultValue: null,
       },
-      days_limit: {
+      day_limit: {
         type: Sequelize.INTEGER,
         defaultValue: null,
       },

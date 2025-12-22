@@ -1,4 +1,6 @@
-// Common
+import { Role } from "./Role";
+import { User } from "./User";
+
 /* import dayjs from "dayjs"; */
 export type Response = {
   success: boolean;
@@ -290,15 +292,6 @@ export type Result = {
   updatedAt?: Date;
 };
 
-// roles table
-export type Role = {
-  id: number;
-  name: string;
-  chinese_name: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
 // roundresults table
 export type RoundResult = {
   id: number;
@@ -317,30 +310,6 @@ export type Transaction = {
   after_amount: number;
   createdAt: Date;
   updatedAt: Date;
-};
-
-// users table
-export type User = {
-  id?: number;
-  role_id?: number;
-  role?: Role;
-  account?: string;
-  creator_account?: string;
-  level?: number;
-  name?: string;
-  nick_name?: string;
-  password?: string;
-  state?: string;
-  status?: string;
-  balance?: number;
-  code_type?: string;
-  commission?: number;
-  upper_lower_type?: string;
-  share?: number;
-  permissions?: string;
-  days_limit?: number;
-  createdAt?: Date;
-  updatedAt?: Date;
 };
 
 //result rate limit

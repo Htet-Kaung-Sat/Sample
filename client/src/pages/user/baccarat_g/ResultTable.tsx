@@ -7,7 +7,7 @@ import { getGameInfos } from "@/api/operator";
 import BettingBoard from "./BettingBoard";
 import { cn } from "@/lib/utils";
 import { Icon } from "@iconify/react";
-import { formatResultDisplay } from "@/utils/formatResultDisplay";
+import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { useGameContext } from "@/contexts/GameContext";
 
 type GamePlayerProps = {

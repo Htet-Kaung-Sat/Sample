@@ -37,7 +37,7 @@ const CheckboxField = ({
   onCheckedChange,
 }: CheckboxFieldProps) => {
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("space-y-1.5 rounded", className)}>
       <div
         className={cn(
           "flex items-start gap-2",

@@ -10,8 +10,6 @@ const maxLengthMsg = (field: string, len: number) =>
 //Password
 const passwordMatchMsg = (field1: string, field2: string) =>
   `${field1}与${field2}不相符`;
-const strongPasswordMsg = () =>
-  `密码必须至少包含1个大写字母、1个小写字母、1个数字和、1个特殊字符。`;
 // Generic pattern / regex
 const patternMismatchMsg = (field: string, format: string) =>
   `${field}格式不正确.格式:${format}`;
@@ -56,7 +54,6 @@ export {
   minLengthMsg,
   maxLengthMsg,
   passwordMatchMsg,
-  strongPasswordMsg,
   patternMismatchMsg,
   passwordEqualMsg,
   invalidEmailMsg,

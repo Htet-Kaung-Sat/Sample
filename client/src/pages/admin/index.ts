@@ -1,4 +1,4 @@
-export { default as MemberLayout } from "../../layouts/admin/MemberLayout";
+/* export { default as MemberLayout } from "../../layouts/admin/MemberLayout"; */
 export { default as Dashboard } from "./Dashboard";
 export { default as DeskList } from "./desks";
 export { default as DeskDetail } from "./desks/detail";
@@ -6,14 +6,14 @@ export { default as DeskForm } from "./desks/form";
 export { default as AdminLogin } from "./Login";
 export { default as ChangePassword } from "./permission_management/ChangePassword";
 export { default as SubAccount } from "./permission_management/sub_account";
-export { default as SubAccountForm } from "./permission_management/sub_account/form";
+export { default as SubAccountForm } from "./permission_management/sub_account/Form";
 export { default as AccountInformation } from "./personnel_management/AccountInformation";
 export { default as Acting } from "./personnel_management/Acting";
 export { default as BasicInformation } from "./personnel_management/BasicInformation";
 export { default as Member } from "./personnel_management/Member";
-export { default as MemberChangePassword } from "./personnel_management/MemberChangePassword";
+/* export { default as MemberChangePassword } from "./personnel_management/MemberChangePassword";
 export { default as MemberModifyStatus } from "./personnel_management/MemberModifyStatus";
-export { default as MemberNickName } from "./personnel_management/MemberNickName";
+export { default as MemberNickName } from "./personnel_management/MemberNickName"; */
 export { default as MemberRedLimitConfiguration } from "./personnel_management/MemberRedLimitConfiguration";
 export { default as NewUser } from "./personnel_management/NewUser";
 export { default as OnlinePlayer } from "./personnel_management/OnlinePlayer";
