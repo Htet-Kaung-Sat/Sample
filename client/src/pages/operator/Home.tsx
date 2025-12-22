@@ -1,5 +1,6 @@
 import { getDesk } from "@/api/admin/desk";
 import { useLoading } from "@/contexts/LoadingContext";
+import { useScaleLayout } from "@/hooks/useScaleLayout";
 import { Desk } from "@/types";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +12,9 @@ import BaccaratB from "./baccarat_b";
 export default function Home() {
   const navigate = useNavigate();
   const { setIsLoading } = useLoading();
+
+  const scale = useScaleLayout();
+
   const desk_id = localStorage.getItem("desk_id");
   const [desk, setDesk] = useState<Desk>();
 
@@ -39,14 +43,24 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col h-screen ">
-      {desk?.game?.type === "BACCARAT" && (
-        <>
-          {desk?.baccarat_type === "N" && <BaccaratN />}
-          {desk?.baccarat_type === "G" && <BaccaratG />}
-          {desk?.baccarat_type === "B" && <BaccaratB />}
-        </>
-      )}
+    <div className="h-screen w-screen overflow-hidden bg-black flex items-center justify-center">
+      <div
+        style={{
+          width: "1920px",
+          height: "1080px",
+          transform: `scale(${scale})`,
+          transformOrigin: "center center",
+        }}
+        className="flex flex-col shrink-0 overflow-hidden relative"
+      >
+        {desk?.game?.type === "BACCARAT" && (
+          <>
+            {desk?.baccarat_type === "N" && <BaccaratN />}
+            {desk?.baccarat_type === "G" && <BaccaratG />}
+            {desk?.baccarat_type === "B" && <BaccaratB />}
+          </>
+        )}
+      </div>
     </div>
   );
 }

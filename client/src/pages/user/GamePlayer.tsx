@@ -21,6 +21,7 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
   const [showInfo, setShowInfo] = useState(true);
   const [sessionCount, setSessionCount] = useState<number>();
   const [deskTimer, setDeskTimer] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const playerID = Number(localStorage.getItem("playerID"));
   const {
     status,
@@ -32,6 +33,23 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
     setLastRound,
     refreshKey,
   } = useGameContext();
+
+  const toggleFullScreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch((err) => {
+        console.error("Fullscreen error:", err);
+        toast.error("Error enabling fullscreen");
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  };
+
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", handler);
+    return () => document.removeEventListener("fullscreenchange", handler);
+  }, []);
 
   useEffect(() => {
     if (!playerID) return;
@@ -92,8 +110,8 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
   };
 
   return (
-    <>
-      <div className="fixed top-15 left-100 transform -translate-x-1/2 w-28 h-28 z-50">
+    <div className="relative flex flex-col w-full h-full bg-black overflow-hidden">
+      <div className="absolute top-15 left-100 transform -translate-x-1/2 w-28 h-28 z-50">
         {status === "betting" ? (
           <div className="relative w-28 h-28 flex items-center justify-center">
             <svg className="w-full h-full -rotate-90">
@@ -134,99 +152,103 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
           </div>
         )}
       </div>
-      <div className="relative w-full h-full bg-black overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden bg-black">
-          <iframe
-            src="https://cctv.yarchang.net/5efd5130-e4ef-499f-9c88-a153dfc9cf76.html?controls=0&autoplay=1&mute=1"
-            allow="autoplay; encrypted-media"
-            allowFullScreen={false}
-            className="absolute top-1/2 left-1/2 w-[120%] h-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          />
-        </div>
+      <div className="relative flex-grow w-full overflow-hidden bg-black">
+        <iframe
+          src="https://cctv.yarchang.net/5efd5130-e4ef-499f-9c88-a153dfc9cf76.html?controls=0&autoplay=1&mute=1"
+          allow="autoplay; encrypted-media"
+          allowFullScreen={false}
+          className="absolute top-1/2 left-1/2 w-full h-full -translate-x-1/2 -translate-y-1/2 pointer-events-none border-none"
+        />
 
-        <div className="absolute top-1 gap-5 right-2 flex items-center justify-between px-4 bg-gradient-to-b from-[#8b5e34]/90 to-[#4a362a]/70 z-10">
-          <div className="flex gap-2">
-            {showInfo ? (
-              <button
-                onClick={() => setShowInfo(false)}
-                className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1"
-              >
-                <Icon icon="mdi:arrow-down-drop-circle" width="28" />
-              </button>
-            ) : (
-              <button
-                onClick={() => setShowInfo(true)}
-                className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1"
-              >
-                <Icon icon="mdi:arrow-up-drop-circle" width="28" />
-              </button>
-            )}
-            <button className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1">
+        <div className="absolute top-1 gap-5 right-2 flex flex-col items-end z-40">
+          <div className="flex gap-2 px-4 py-1 bg-gradient-to-b from-[#8b5e34]/90 to-[#4a362a]/70 rounded-bl-lg">
+            <button
+              onClick={() => setShowInfo(!showInfo)}
+              className="text-yellow-500 hover:scale-150 px-1 transition-transform"
+            >
+              <Icon
+                icon={
+                  showInfo
+                    ? "mdi:arrow-down-drop-circle"
+                    : "mdi:arrow-up-drop-circle"
+                }
+                width="28"
+              />
+            </button>
+            <button className="text-yellow-500 hover:scale-150 px-1 transition-transform">
               <Icon icon="solar:question-circle-bold" width="28" />
             </button>
-            <button className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1">
-              <Icon icon="bx:expand" width="28" />
+
+            <button
+              onClick={toggleFullScreen}
+              className="text-yellow-500 hover:scale-150 px-1 transition-transform"
+            >
+              <Icon
+                icon={isFullscreen ? "flowbite:minimize-outline" : "bx:expand"}
+                width="28"
+              />
             </button>
-            <button className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1">
+
+            <button className="text-yellow-500 hover:scale-150 px-1 transition-transform">
               <Icon icon="lsicon:setting-filled" width="28" />
             </button>
             <button
               onClick={() => onBack()}
-              className="text-yellow-500 transform transition-transform duration-200 hover:scale-150 px-1"
+              className="text-yellow-500 hover:scale-150 px-1 transition-transform"
             >
               <Icon icon="ion:arrow-redo" width="28" />
             </button>
           </div>
-        </div>
 
-        {showInfo && (
-          <div className="absolute top-8 right-2 bg-[#3b2c1a]/95 text-yellow-100 text-sm p-3 rounded-bl-xl w-48 mt-1 shadow-lg border border-yellow-700">
-            <div className="flex">
-              <span>房间：</span>
-              <span className="font-semibold">{desk.name}</span>
+          {showInfo && (
+            <div className="bg-[#3b2c1a]/95 text-yellow-100 text-sm p-3 rounded-bl-xl w-48 shadow-lg border border-yellow-700 backdrop-blur-sm">
+              <div className="flex justify-between">
+                <span>房间：</span>
+                <span className="font-semibold">{desk.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>场次：</span>
+                <span className="font-semibold">
+                  第{sessionCount}-{lastRound?.round_no}局
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>限红：</span>
+                <span className="font-semibold flex items-center gap-1">
+                  <Icons.circleAlert size={14} className="text-yellow-400" />
+                  10-5000
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>余额：</span>
+                <span className="font-semibold">{player?.balance}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>已下注：</span>
+                <span className="font-semibold">{betBalance}</span>
+              </div>
             </div>
-            <div className="flex">
-              <span>场次：</span>
-              <span className="font-semibold">
-                第{sessionCount}-{lastRound?.round_no}局
-              </span>
-            </div>
-            <div className="flex items-center">
-              <span>限红：</span>
-              <span className="font-semibold flex items-center gap-1">
-                <Icons.circleAlert size={14} className="text-yellow-400" />
-                10-5000
-              </span>
-            </div>
-            <div className="flex">
-              <span>余额：</span>
-              <span className="font-semibold">{player?.balance}</span>
-            </div>
-            <div className="flex">
-              <span>已下注：</span>
-              <span className="font-semibold">{betBalance}</span>
-            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="w-full shrink-0 z-20">
+        {desk.game?.type === "BACCARAT" && (
+          <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
+            {desk?.baccarat_type === "N" && <NResultTable desk={desk} />}
+            {desk?.baccarat_type === "G" && (
+              <div className="relative w-full">
+                <GResultTable desk={desk} />
+                <div className="absolute bottom-0 left-0 w-full z-50 pointer-events-none">
+                  <CardBoard desk={desk} />
+                </div>
+              </div>
+            )}
+            {desk?.baccarat_type === "B" && <BResultTable desk={desk} />}
           </div>
         )}
-
-        {desk.game?.type === "BACCARAT" && (
-          <>
-            <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
-              {desk?.baccarat_type === "N" && <NResultTable desk={desk} />}
-              {desk?.baccarat_type === "G" && (
-                <>
-                  <GResultTable desk={desk} />
-                  <div className="absolute bottom-0 left-0 w-full">
-                    <CardBoard desk={desk} />
-                  </div>
-                </>
-              )}
-              {desk?.baccarat_type === "B" && <BResultTable desk={desk} />}
-            </div>
-          </>
-        )}
       </div>
-    </>
+    </div>
   );
 };
 
