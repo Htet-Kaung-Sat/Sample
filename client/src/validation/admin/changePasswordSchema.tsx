@@ -4,7 +4,7 @@ import {
   passwordEqualMsg,
   passwordMatchMsg,
   requiredMsg,
-} from "../messages/validationMessages";
+} from "../messages/ValidationMessages";
 
 export const ChangePasswordSchema = yup.object({
   account: yup.string().required(requiredMsg("管理员帐号")),

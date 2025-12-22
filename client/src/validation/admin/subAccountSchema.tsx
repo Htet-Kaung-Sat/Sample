@@ -3,7 +3,7 @@ import {
   minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
-} from "../messages/validationMessages";
+} from "../messages/ValidationMessages";
 
 export const SubAccountSchema = yup
   .object({

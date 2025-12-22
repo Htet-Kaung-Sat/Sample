@@ -3,7 +3,7 @@ import {
   minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
-} from "../messages/validationMessages";
+} from "../messages/ValidationMessages";
 
 export const UserChangePasswordSchema = yup.object({
   account: yup.string().required(requiredMsg("帐户")),

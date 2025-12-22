@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import { requiredMsg } from "../messages/validationMessages";
+import { requiredMsg } from "../messages/ValidationMessages";
 
 export const ModifyStatusSchema = yup.object({
   account: yup.string().required(requiredMsg("帐户")),

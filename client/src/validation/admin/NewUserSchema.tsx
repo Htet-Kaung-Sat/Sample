@@ -3,7 +3,7 @@ import {
   minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
-} from "../messages/validationMessages";
+} from "../messages/ValidationMessages";
 
 export const NewUserSchema = yup.object({
   creator_account: yup.string().required(requiredMsg("上级代理")),

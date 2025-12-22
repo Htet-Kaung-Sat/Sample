@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import { integerMsg, requiredMsg } from "../messages/validationMessages";
+import { integerMsg, requiredMsg } from "../messages/ValidationMessages";
 
 export const TopUpSchema = yup.object({
   amount: yup
