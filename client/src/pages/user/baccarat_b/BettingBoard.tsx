@@ -6,7 +6,7 @@ import { useGameContext } from "@/contexts/GameContext";
 import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { Desk, Result } from "@/types";
-import { getPublicIp } from "@/utils/publicIp";
+import { getPublicIp } from "@/utils/PublicIp";
 import { Icon } from "@iconify/react";
 import { useEffect, useRef, useState } from "react";
 

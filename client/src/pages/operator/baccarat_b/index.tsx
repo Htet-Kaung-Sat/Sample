@@ -9,7 +9,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { disconnectSocket, getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { Desk, GameRound, Result } from "@/types";
-import { formatResultDisplay } from "@/utils/formatResultDisplay";
+import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";

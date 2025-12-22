@@ -6,7 +6,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { LoginInfo } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
-import { formatLocalDateTime } from "@/utils/dateFormat";
+import { formatLocalDateTime } from "@/utils/DateFormat";
 import InputField from "@/components/shared/InputField";
 
 const PlayerLoginLog = () => {

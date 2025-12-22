@@ -1,5 +1,5 @@
-import { getDeviceInfo } from "@/utils/deviceInfo";
-import { getPublicIp } from "@/utils/publicIp";
+import { getDeviceInfo } from "@/utils/DeviceInfo";
+import { getPublicIp } from "@/utils/PublicIp";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { playerLogin } from "@/api/user/playerAuth";
