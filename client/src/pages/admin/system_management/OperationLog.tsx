@@ -1,24 +1,25 @@
-import { getLoginInfos } from "@/api/admin/logininfo";
+import { getOperationLog } from "@/api/admin/operationLog";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { useLoading } from "@/contexts/LoadingContext";
-import { LoginInfo } from "@/types";
+import { OperationLogs } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
+import dayjs from "dayjs";
 import { useState } from "react";
 import { toast } from "sonner";
 
 const OperationLog = () => {
-  const [loginInfos, setLoginInfos] = useState<LoginInfo[]>([]);
+  const [operationLog, setOperationLog] = useState<OperationLogs[]>([]);
   const { setIsLoading } = useLoading();
   const [operatorAccount, setOperatorAccount] = useState("");
   const [operatedAccount, setOperatedAccount] = useState("");
   const [ipLocation, setIpLocation] = useState("");
   const [selectedAction, setSelectedAction] = useState("");
   const options = [
-    { value: "all", label: "全部" },
-    { value: "top_up", label: "充值" },
+    { value: "", label: "全部" },
+    { value: "topup", label: "充值" },
     { value: "modify_status", label: "修改状态" },
     { value: "login", label: "登录" },
     { value: "wash_code", label: "修改洗码设置" },
@@ -44,8 +45,8 @@ const OperationLog = () => {
     };
     try {
       setIsLoading(true);
-      const result = await getLoginInfos(filters);
-      setLoginInfos(result.data.loginInfos);
+      const result = await getOperationLog(filters);
+      setOperationLog(result.data.operationLogs);
     } catch (error) {
       console.error("Error fetching roles", error);
       toast.error("Something went wrong.");
@@ -55,45 +56,39 @@ const OperationLog = () => {
   };
   const handleExport = () => console.log("Excel Export Function.");
 
-  const columns: ColumnDef<LoginInfo>[] = [
+  const columns: ColumnDef<OperationLogs>[] = [
     {
       accessorKey: "id",
       header: "No.",
     },
     {
-      accessorKey: "user_id",
+      accessorKey: "operator.account",
       header: "操作人帐号",
     },
     {
-      accessorKey: "user_id",
+      accessorKey: "action_display",
       header: "操作动作",
     },
     {
-      accessorKey: "user_id",
+      accessorKey: "operatedUser.account",
       header: "被操作人帐号",
     },
     {
-      accessorKey: "user_id",
+      accessorKey: "description",
       header: "操作描述",
     },
     {
-      accessorKey: "user_id",
+      accessorKey: "operation_id",
       header: "操作id",
     },
     {
       accessorKey: "createdAt",
       header: "操作时间",
-      cell: ({ row }) => {
-        const rawDate = row.original.createdAt;
-        const formattedDate = new Date(rawDate)
-          .toISOString()
-          .replace("T", " ")
-          .split(".")[0];
-        return formattedDate;
-      },
+      cell: ({ row }) =>
+        dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm:ss"),
     },
     {
-      accessorKey: "user_id",
+      accessorKey: "ip_location",
       header: "IP位置",
     },
   ];
@@ -108,7 +103,7 @@ const OperationLog = () => {
         <div className="flex gap-5">
           <InputField
             id="operator_account"
-            label="代理帐号"
+            label="操作人帐号"
             type="text"
             required={false}
             defaultValue={operatorAccount}
@@ -147,7 +142,7 @@ const OperationLog = () => {
         </div>
       </CommonSearchPanel>
       <div className="space-y-4">
-        <DataTable columns={columns} data={loginInfos} title="操作日志" />
+        <DataTable columns={columns} data={operationLog} title="操作日志" />
       </div>
     </div>
   );

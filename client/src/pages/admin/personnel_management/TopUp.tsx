@@ -1,3 +1,4 @@
+import { createOperationLog } from "@/api/admin/operationLog";
 import { getMemberAndUpperAgent, updateUserBalance } from "@/api/admin/user";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
+import { getPublicIp } from "@/utils/publicIp";
 import { TopUpSchema } from "@/validation";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ColumnDef } from "@tanstack/react-table";
@@ -104,9 +106,31 @@ const TopUp = () => {
       const payload = {
         amount: formDataCache.amount,
         status: formDataCache.status?.trim(),
-        remark: formDataCache.remark?.trim() || "",
       };
-      await updateUserBalance(Number(loginUser?.id), Number(userId), payload);
+      const result = await updateUserBalance(
+        Number(loginUser?.id),
+        Number(userId),
+        payload
+      );
+      if (result && result.success) {
+        const users = result.data.users;
+        const operator_user_id = Number(users[0].id);
+        const operated_user_id = Number(users[1].id);
+        const action =
+          formDataCache.status === "1" ? "points_boost" : "deposit";
+        const operation_time = new Date().toISOString();
+        const ip_location = await getPublicIp();
+        const payload = {
+          operator_user_id,
+          operated_user_id,
+          action,
+          operation_time,
+          ip_location,
+          amount: formDataCache.amount,
+          remark: formDataCache.remark?.trim() || "",
+        };
+        await createOperationLog(payload);
+      }
       setIsLoading(false);
       setSuccessDialogOpen(true);
     } catch (err) {
