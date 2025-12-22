@@ -1,5 +1,5 @@
 import { getRoles } from "@/api/admin/role";
-import { createUser, getUser, updateUser } from "@/api/admin/user";
+import { createUser, getUser, updateUser } from "@/api/admin/User";
 import CheckboxField from "@/components/shared/CheckboxField";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";

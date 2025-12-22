@@ -1,4 +1,4 @@
-import { getUser, updateUser } from "@/api/admin/user";
+import { getUser, updateUser } from "@/api/admin/User";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";

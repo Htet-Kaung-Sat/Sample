@@ -1,4 +1,4 @@
-import { getUsers } from "@/api/admin/user";
+import { getUsers } from "@/api/admin/User";
 import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
@@ -81,9 +81,9 @@ const SubAccount = () => {
       cell: ({ row }) => {
         const isOnline = row.original.state == "online" ? true : false;
         return isOnline ? (
-          <p className="font-green font-medium">上线</p>
+          <p className="font-green font-medium">{t("saf_online")}</p>
         ) : (
-          <p className="font-red font-medium">下线</p>
+          <p className="font-red font-medium">{t("saf_offline")}</p>
         );
       },
     },
