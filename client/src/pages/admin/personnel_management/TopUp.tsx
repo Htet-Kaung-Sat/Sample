@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/table";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
+import { getPublicIp } from "@/utils/publicIp";
 import { TopUpSchema } from "@/validation";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ColumnDef } from "@tanstack/react-table";
@@ -101,9 +102,14 @@ const TopUp = () => {
       return;
     }
     try {
+      const ip_location = await getPublicIp();
       const payload = {
         amount: formDataCache.amount,
         status: formDataCache.status?.trim(),
+        operator_user_id: Number(loginUser?.id),
+        operated_user_id: Number(userId),
+        action: formDataCache.status === "1" ? "points_boost" : "deposit",
+        ip_location,
         remark: formDataCache.remark?.trim() || "",
       };
       await updateUserBalance(Number(loginUser?.id), Number(userId), payload);
