@@ -73,8 +73,7 @@ const getOperationLog = async (req, res) => {
   }
 };
 
-const createOperationLog = async(req, res)=>{
-  const t = await sequelize.transaction();
+const createOperationLog = async(t, logsData)=>{
   try {
     const {operator_user_id,
           operated_user_id,
@@ -82,14 +81,14 @@ const createOperationLog = async(req, res)=>{
           ip_location,
           amount,
           remark,
-        } = req.body
+        } = logsData
     const operation_id = "";
     let description = "";
     const users = await User.findAll({ where: { id: operated_user_id  } });
     const descriptions = {
       points_boost: "对玩家["+ users[0].account +"]执行了[上分]操作，充值金额["+ amount +"]分数为["+ amount +"]，操作后余额为["+ users[0].balance +"]",
       deposit: "对玩家["+ users[0].account +"]执行了[下分]操作，充值金额["+ amount +"]，分数为["+ amount +"]，操作后余额为["+ users[0].balance +"]",
-      login: users[0].account +"登录操作",
+      login: users[0].account +" 登录操作",
     }
      switch (action) {
         case 'points_boost':
@@ -101,7 +100,7 @@ const createOperationLog = async(req, res)=>{
           description = descriptions.deposit
         break;
         case 'login':
-          actionInsert = "代理手动下分"
+          actionInsert = "登录"
           description = descriptions.login
         break;
       default:
@@ -117,12 +116,12 @@ const createOperationLog = async(req, res)=>{
       ip_location,
       remark
     }
+    console.log(value);
     await OperationLog.create(value,{ transaction: t });
-    await t.commit(); 
-    return response(res, 201, true, "Operation Log created successfully");
+    return { success: true };
   } catch (err) {
     await t.rollback();
-    response(res, 500, false, "Server error", { error: err.message });
+    return { success: false, error: err };
   }
 }
 

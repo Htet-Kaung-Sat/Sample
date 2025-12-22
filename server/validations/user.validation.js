@@ -34,6 +34,16 @@ const updateUserBalanceSchema = Joi.object({
   amount: Joi.number().required(),
   remark: Joi.string().min(2).max(100).optional(),
   status: Joi.string().required(),
+  operator_user_id: Joi.number().integer().required(),
+  operated_user_id: Joi.number().integer().required(),
+  action: Joi.string().valid("points_boost",
+          "deposit",
+          "modify",
+          "login",
+          "wash_code",
+          "recalculate",
+          "cancel").required(),
+  ip_location: Joi.string().max(255).required(),
 });
 
 module.exports = {

@@ -1,4 +1,3 @@
-import { createOperationLog } from "@/api/admin/operationLog";
 import { getMemberAndUpperAgent, updateUserBalance } from "@/api/admin/user";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
@@ -103,34 +102,17 @@ const TopUp = () => {
       return;
     }
     try {
+      const ip_location = await getPublicIp();
       const payload = {
         amount: formDataCache.amount,
         status: formDataCache.status?.trim(),
+        operator_user_id: Number(loginUser?.id),
+        operated_user_id: Number(userId),
+        action: formDataCache.status === "1" ? "points_boost" : "deposit",
+        ip_location,
+        remark: formDataCache.remark?.trim() || "",
       };
-      const result = await updateUserBalance(
-        Number(loginUser?.id),
-        Number(userId),
-        payload
-      );
-      if (result && result.success) {
-        const users = result.data.users;
-        const operator_user_id = Number(users[0].id);
-        const operated_user_id = Number(users[1].id);
-        const action =
-          formDataCache.status === "1" ? "points_boost" : "deposit";
-        const operation_time = new Date().toISOString();
-        const ip_location = await getPublicIp();
-        const payload = {
-          operator_user_id,
-          operated_user_id,
-          action,
-          operation_time,
-          ip_location,
-          amount: formDataCache.amount,
-          remark: formDataCache.remark?.trim() || "",
-        };
-        await createOperationLog(payload);
-      }
+      await updateUserBalance(Number(loginUser?.id), Number(userId), payload);
       setIsLoading(false);
       setSuccessDialogOpen(true);
     } catch (err) {

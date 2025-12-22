@@ -56,6 +56,10 @@ export interface updateUserBalance {
   amount: number;
   status: string;
   remark?: string;
+  operator_user_id: number;
+  operated_user_id: number;
+  action: string;
+  ip_location: string;
 }
 
 export const getMemberAndUpperAgent = async (

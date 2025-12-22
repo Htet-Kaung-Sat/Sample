@@ -8,6 +8,7 @@ const {
   updateUserBalanceSchema
 } = require("../../validations/user.validation.js");
 const { getAllHierarchyAgents, getTotalBalance, getAllHierarchyUsers } = require("../../utils/common.js");
+const { createOperationLog } = require("./operationLog.controller.js");
 
 const getUsers = async (req, res) => {
   try {
@@ -83,6 +84,19 @@ const getUsers = async (req, res) => {
     if (order) options.order = order;
     if (include) options.include = include;
     if (usePagination && include) options.distinct = true;
+    if (req.query.onlyMemberAgent === 'true') {
+      options.include = options.include || [];
+      options.include.push({
+        model: Role,
+        as: 'role',
+        where: {
+          name: {
+            [Op.in]: ['member', 'agent'],
+          },
+        },
+      });
+      options.distinct = true;
+    }
     if (req.query.role_name) {
       options.include = options.include || [];
       options.include.push({
@@ -164,7 +178,6 @@ const createUser = async (req, res) => {
     response(res, 500, false, "Server error", { error: err.message });
   }
 };
-
 
 const updateUser = async (req, res) => {
   try {
@@ -326,7 +339,15 @@ const updateUserBalance = async (req, res) => {
   try {
     const { error, value } = updateUserBalanceSchema.validate(req.body);
     if (error) return response(res, 400, false, error.details[0].message);
-    const { amount, status, remark } = value;
+    const { amount, status, remark, operator_user_id, operated_user_id, action, ip_location } = value;
+    const logsData = {
+      operator_user_id,
+      operated_user_id,
+      action,
+      ip_location,
+      amount,
+      remark,
+    };
     const memberId = req.params.memberId
     const agentId = req.params.agentId
     const users = await User.findAll({
@@ -356,9 +377,14 @@ const updateUserBalance = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid status" });
     }
     await member.save({ transaction: t });
-    await agent.save({ transaction: t });
-    await t.commit(); 
-    response(res, 200, true, "Balance Update Sucessfully.");
+    await agent.save({ transaction: t }); 
+    const result = await createOperationLog(t, logsData);
+    if (!result.success) {
+      await t.rollback();
+      return response(res, 500, false, "Failed to create operation log");
+    }
+    await t.commit();
+    response(res, 200, true, "Balance Update Sucessfully.", { users });
   } catch (err) {
     await t.rollback();
     response(res, 500, false, "Server error", { error: err.message });
