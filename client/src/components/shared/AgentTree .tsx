@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import InputField from "./InputField";
 import { Button } from "../ui/button";
 import { checkExistOrNotAgents, getAgentTrees } from "@/api/admin/user";
-import { User } from "@/types";
 import ConfirmDialog from "./ConfirmDialog";
 import { useNavigate } from "react-router-dom";
 import { useUserManagement } from "@/contexts/UserManagementContext";
+import { User } from "@/types/User";
 
 interface AgentTreePanelProps {
   onSearch: (
@@ -86,6 +86,7 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
     if (!didFetch1.current && loginUser?.account) {
       setSelected(selected ? selected : loginUser?.account);
       fetchAgents(selected ? selected : loginUser?.account);
+      triggerSearch(selected ? selected : loginUser?.account);
       didFetch1.current = true;
     }
   }, []);
@@ -153,7 +154,7 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
         {ancestorsForDisplay.map((a, idx) => (
           <div
             key={a.id}
-            onClick={() => triggerSearch(a.id)}
+            onClick={() => triggerSearch(String(a.id))}
             className={`familOne cursor-pointer ${
               selected === a.id ? "FontRed" : ""
             }`}
@@ -170,7 +171,7 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
         {selectedAgentForDisplay && (
           <div
             key={selectedAgentForDisplay.id}
-            onClick={() => triggerSearch(selectedAgentForDisplay.id)}
+            onClick={() => triggerSearch(String(selectedAgentForDisplay.id))}
             className={`familOne cursor-pointer ${
               selected === selectedAgentForDisplay.id ? "FontRed" : ""
             }`}
@@ -202,7 +203,7 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
             {selectedAgentChildren.map((child) => (
               <div
                 key={child.account}
-                onClick={() => triggerSearch(child.account)}
+                onClick={() => triggerSearch(String(child.account))}
                 className="familBlock cursor-pointer"
                 style={{
                   width: "calc(100%/4.3)",
@@ -237,7 +238,6 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
           navigate("/admin/user_management/basic_information");
         }}
         status="fail"
-        title="错误消息"
         message={"查无资料"}
       />
     </div>

@@ -3,67 +3,81 @@ import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
-import { User } from "@/types";
+import { User } from "@/types/User";
 import { ColumnDef } from "@tanstack/react-table";
 import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const SubAccount = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const message = location.state?.message;
-  const showOnceToast = useRef(false);
+  const stored = localStorage.getItem("loginUser");
+  const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-
+  const [pageSize, setPageSize] = useState(20);
   const [subAccounts, setSubAccounts] = useState<User[]>([]);
   const { setIsLoading } = useLoading();
+  const navigate = useNavigate();
+  const didFetch = useRef(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
-    fetchLoginInfos(currentPage, pageSize);
-  }, [currentPage, pageSize]);
+    if (!didFetch.current) {
+      fetchSubAccounts(currentPage, pageSize);
+      didFetch.current = true;
+    }
+  }, []);
 
-  const fetchLoginInfos = async (page = 1, limit = pageSize) => {
+  const handlePageChange = async (page: number) => {
+    if (currentPage !== page) {
+      setCurrentPage(page);
+      await fetchSubAccounts(page, pageSize);
+    }
+  };
+
+  const handleLimitChange = async (limit: number) => {
+    if (limit !== pageSize) {
+      setPageSize(limit);
+      setCurrentPage(1);
+      await fetchSubAccounts(1, limit);
+    }
+  };
+
+  const fetchSubAccounts = async (page: number, limit: number) => {
     try {
       setIsLoading(true);
-      const result = await getUsers({ role_name: "sub_account", page, limit });
+      const result = await getUsers({
+        creator_account: loginUser?.login_account,
+        role_name: "sub_account",
+        page,
+        limit,
+      });
       setSubAccounts(result.data.users);
       setTotalItems(result.data.pagination.total);
     } catch (error) {
       console.error("Error fetching subaccount", error);
-      toast.error("Something went wrong.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (message && !showOnceToast.current) {
-      showOnceToast.current = true;
-      toast.success(message);
-      window.history.replaceState({}, document.title);
-    }
-  }, [message]);
-
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "account",
-      header: "帐号",
+      header: t("sa_account"),
     },
     {
       accessorKey: "name",
-      header: "姓名",
+      header: t("sa_name"),
     },
     {
-      accessorKey: "days_limit",
-      header: "可查询天数",
+      accessorKey: "day_limit",
+      header: t("sa_day"),
     },
     {
       accessorKey: "state",
-      header: "状态",
+      header: t("sa_state"),
       cell: ({ row }) => {
         const isOnline = row.original.state == "online" ? true : false;
         return isOnline ? (
@@ -75,11 +89,11 @@ const SubAccount = () => {
     },
     {
       id: "actions",
-      header: "操作",
+      header: t("sa_operate"),
       cell: ({ row }) => (
         <button
           onClick={() =>
-            navigate(`/admin/sub_accounts/edit/${row.original.id}`)
+            navigate(`/admin/sub_account/${row.original.id}/sub_account_edit`)
           }
           className="p-1 bg-blue-700 text-white rounded hover:bg-blue-600"
         >
@@ -92,19 +106,23 @@ const SubAccount = () => {
     <>
       <Button
         variant="info"
-        className="bg-[#FFE4BD]  text-black mb-2"
-        onClick={() => navigate("create")}
+        className="bg-[#FFE4BD] hover:bg-[#ffcf8d] text-black mb-2"
+        onClick={() => navigate("sub_account_create")}
       >
-        添加子帐号
+        {t("sa_add")}
       </Button>
-      <DataTable columns={columns} data={subAccounts} title="子帐号" />
+      <DataTable
+        columns={columns}
+        data={subAccounts}
+        title={t("sub_account")}
+      />
       <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
         <BasePagination
           currentPage={currentPage}
           totalItems={totalItems}
           initialLimit={pageSize}
-          onPageChange={(page) => setCurrentPage(page)}
-          onLimitChange={(limit) => setPageSize(limit)}
+          onPageChange={handlePageChange}
+          onLimitChange={handleLimitChange}
         />
       </div>
     </>

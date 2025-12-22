@@ -12,6 +12,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { useTranslation } from "react-i18next";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -29,6 +30,7 @@ const DataTable = <TData, TValue>({
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+  const { t } = useTranslation();
 
   return (
     <div className="rounded-md border">
@@ -82,8 +84,8 @@ const DataTable = <TData, TValue>({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                "No results found."
+              <TableCell colSpan={columns.length} className="h-12 text-center">
+                {t("no_data")}
               </TableCell>
             </TableRow>
           )}

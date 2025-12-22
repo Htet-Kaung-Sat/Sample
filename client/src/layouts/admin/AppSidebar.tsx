@@ -17,100 +17,104 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { TypographyH3 } from "@/components/ui/typographyH3";
+import { useLoading } from "@/contexts/LoadingContext";
 import { cn } from "@/lib/utils";
+import { User } from "@/types/User";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router-dom";
 
-const sidebarItems = [
+const allMenus = [
   {
-    title: "管理权限",
+    title: "permission_management",
     url: "#",
     items: [
       {
-        title: "修改密码",
+        title: "change_password",
         url: "change_password",
       },
       {
-        title: "子帐号",
-        url: "sub_accounts",
+        title: "sub_account",
+        url: "sub_account",
       },
     ],
   },
   {
-    title: "人员管理",
+    title: "personnel_management1",
     url: "#",
     items: [
       {
-        title: "用户管理",
+        title: "user_management",
         url: "user_management",
       },
       {
-        title: "用户搜索",
+        title: "user_search",
         url: "user_search",
       },
       {
-        title: "玩家登录日誌",
+        title: "player_login_log",
         url: "player_login_log",
       },
       {
-        title: "帐户信息",
+        title: "account_information",
         url: "account_information",
       },
       {
-        title: "在线玩家",
+        title: "online_player",
         url: "online_player",
       },
       {
-        title: "人员管理",
+        title: "personnel_management",
         url: "personnel_management",
       },
     ],
   },
   {
-    title: "报表管理",
+    title: "report_management",
     url: "#",
     items: [
       {
-        title: "压码查询",
+        title: "code_lookup",
         url: "code_lookup",
       },
       {
-        title: "汇总报表",
+        title: "summary_report",
         url: "summary_report",
       },
       {
-        title: "台面报表",
+        title: "tabletop_report",
         url: "tabletop_report",
       },
       {
-        title: "靴报表",
+        title: "boot_report",
         url: "boot_report",
       },
       {
-        title: "每日报表",
+        title: "daily_report",
         url: "daily_report",
       },
     ],
   },
   {
-    title: "系统管理",
+    title: "system_management",
     url: "#",
     items: [
       {
-        title: "操作日志",
+        title: "operation_log",
         url: "operation_log",
       },
     ],
   },
   {
-    title: "在线客服",
+    title: "customer_service",
     url: "customer_service",
   },
   {
-    title: "Game Management",
+    title: "game_management",
     url: "#",
     items: [
       {
-        title: "Game Desk",
+        title: "desks",
         url: "desks",
       },
     ],
@@ -119,14 +123,58 @@ const sidebarItems = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const stored = localStorage.getItem("loginUser");
+  const loginUser: User | null = useMemo(
+    () => (stored ? JSON.parse(stored) : null),
+    [stored]
+  );
+  const { permission } = useLoading();
+  const { t } = useTranslation();
+
+  const sidebarItems = useMemo(() => {
+    if (String(loginUser?.role) === "agent") {
+      return allMenus;
+    }
+    if (permission && permission.trim() !== "") {
+      const allowedPaths = [
+        ...permission.split("|"),
+        "customer_service",
+        "desks",
+      ];
+
+      return allMenus
+        .map((group) => {
+          if (group.items) {
+            const filteredSubItems = group.items.filter((subItem) =>
+              allowedPaths.includes(subItem.url)
+            );
+            return { ...group, items: filteredSubItems };
+          }
+          return allowedPaths.includes(group.url) ? group : null;
+        })
+        .filter(
+          (group) => group !== null && (!group.items || group.items.length > 0)
+        );
+    }
+    return [
+      { title: "customer_service", url: "customer_service" },
+      {
+        title: "game_management",
+        url: "#",
+        items: [{ title: "desks", url: "desks" }],
+      },
+    ];
+  }, [permission]);
 
   return (
     <Sidebar>
       <SidebarHeader className="text-white admin-sidebar">
         <div className="flex flex-col items-center">
-          <div className="px-18 py-2">
+          <div className="py-2">
             <NavLink to="/admin">
-              <TypographyH3 className="text-[#D8B87A]">新金宝</TypographyH3>
+              <TypographyH3 className="text-[#D8B87A]">
+                {t("dashboard")}
+              </TypographyH3>
             </NavLink>
           </div>
         </div>
@@ -135,11 +183,11 @@ export function AppSidebar() {
         <SidebarGroupContent>
           <SidebarMenu>
             {sidebarItems.map((item) => {
-              const isCollapsibleActive = item.items?.some((subItem) =>
+              const isCollapsibleActive = item?.items?.some((subItem) =>
                 location.pathname.startsWith(subItem.url)
               );
 
-              return item.items ? (
+              return item?.items ? (
                 <Collapsible
                   key={item.title}
                   asChild
@@ -152,7 +200,7 @@ export function AppSidebar() {
                       className="cursor-pointer text-[#FBEBC6] text-xl py-6"
                     >
                       <SidebarMenuButton tooltip={item.title}>
-                        <span>{item.title}</span>
+                        <span>{t(item.title)}</span>
                         <Icons.chevronRight
                           className={cn(
                             "ml-auto transition-transform duration-200",
@@ -179,7 +227,7 @@ export function AppSidebar() {
                                 }
                                 end={false}
                               >
-                                <span>{subItem.title}</span>
+                                <span>{t(subItem.title)}</span>
                               </NavLink>
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>
@@ -189,13 +237,13 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 </Collapsible>
               ) : (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item?.title}>
                   <SidebarMenuButton
                     asChild
                     className="text-[#FBEBC6] text-xl py-6"
                   >
-                    <NavLink to={item.url} end>
-                      <span>{item.title}</span>
+                    <NavLink to={item?.url ?? "#"} end>
+                      <span>{t(String(item?.title))}</span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

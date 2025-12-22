@@ -5,7 +5,6 @@ const { createOperationLog } = require("../admin/operationLog.controller.js");
 
 const login = async (req, res) => {
   const { account, password, equipment, browser, ip_address } = req.body;
-  const t = await sequelize.transaction();
   try {
     const user = await User.findOne({
       where: { account },
@@ -31,19 +30,34 @@ const login = async (req, res) => {
       });
     }
     const roleName = user.role?.name;
-    if (roleName !== "agent") {
+    if (roleName !== "agent" && roleName !== "sub_account") {
       return res.status(403).json({
         message: "帐号密码错误",
       });
     }
+
+    const parent = await User.findOne({
+      where: { account: user.creator_account },
+    });
+
+    if(roleName === "sub_account" && user.state !== "online") {
+      return res.status(403).json({
+        message: "帐号密码错误",
+      });
+    } else if(roleName === "agent" && user.state !== "normal") {
+      return res.status(403).json({
+        message: "登录失败 帐号禁止登录",
+      });
+    }
+    const t = await sequelize.transaction();
     await createOperationLog(t, logsData);
     await t.commit(); 
     return res.json({
-      id: user.id,
-      account: user.account,
-      name: user.name,
+      id: roleName === "sub_account" ? parent.id : user.id,
+      account: roleName === "sub_account" ? parent.account : user.account,
       role: roleName,
-      creator_account: user.creator_account,
+      login_id: user.id,
+      login_account: user.account,
       token: generateToken(user.id),
     });
   } catch (error) {

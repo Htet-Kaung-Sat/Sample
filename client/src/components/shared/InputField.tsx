@@ -10,6 +10,7 @@ type InputFieldProps = {
   id: string;
   label?: string;
   type?: string;
+  autocomplete?: string;
   registerProps?: UseFormRegisterReturn;
   error?: string;
   required?: boolean;
@@ -34,6 +35,7 @@ const InputField = ({
   id,
   label = "",
   type = "text",
+  autocomplete,
   registerProps,
   error,
   required = true,
@@ -69,6 +71,10 @@ const InputField = ({
   );
 
   const valueProps = value !== undefined ? { value } : { defaultValue };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    registerProps?.onChange?.(e);
+    onChange?.(e);
+  };
   return (
     <div className={wrapperClass}>
       <Label htmlFor={id} className={labelClass}>
@@ -87,6 +93,7 @@ const InputField = ({
               id={id}
               type={currentType}
               {...valueProps}
+              autoComplete={autocomplete}
               placeholder={placeholder}
               disabled={disabled}
               readOnly={readOnly}
@@ -94,7 +101,7 @@ const InputField = ({
               min={min}
               max={max}
               step={step}
-              onChange={onChange}
+              onChange={handleChange}
               className={cn(
                 "w-full h-10 rounded-md border px-2 py-1 transition-shadow",
                 error

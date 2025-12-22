@@ -1,8 +1,8 @@
 import * as yup from "yup";
 import {
+  minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
-  strongPasswordMsg,
 } from "../messages/validationMessages";
 
 export const NewUserSchema = yup.object({
@@ -12,10 +12,7 @@ export const NewUserSchema = yup.object({
   password: yup
     .string()
     .required(requiredMsg("密码"))
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      strongPasswordMsg
-    ),
+    .min(6, minLengthMsg("新管理员密码", 6)),
   password_confirmation: yup
     .string()
     .required(requiredMsg("密码确认"))

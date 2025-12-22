@@ -3,15 +3,20 @@ import DataTable from "@/components/shared/DataTable";
 import { useLoading } from "@/contexts/LoadingContext";
 import { Role } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const Dashboard = () => {
   const [roles, setRoles] = useState<Role[]>([]);
   const { setIsLoading } = useLoading();
+  const { t } = useTranslation();
+  const didFetch = useRef(false);
 
   useEffect(() => {
-    fetchRoles();
+    if (!didFetch.current) {
+      fetchRoles();
+      didFetch.current = true;
+    }
   }, []);
 
   const fetchRoles = async () => {
@@ -21,7 +26,6 @@ const Dashboard = () => {
       setRoles(result.data.roles);
     } catch (error) {
       console.error("Error fetching roles", error);
-      toast.error("Something went wrong.");
     } finally {
       setIsLoading(false);
     }
@@ -30,21 +34,24 @@ const Dashboard = () => {
   const columns: ColumnDef<Role>[] = [
     {
       accessorKey: "id",
-      header: "标题",
+      header: t("d_title"),
       size: 300,
     },
     {
       accessorKey: "name",
-      header: "内容",
+      header: t("d_content"),
       size: 300,
     },
     {
       accessorKey: "createdAt",
-      header: "时间",
+      header: t("d_time"),
       size: 300,
       cell: ({ row }) => {
         const rawDate = row.original.createdAt;
-        const formattedDate = new Date(rawDate).toISOString().replace("T", " ").split(".")[0];
+        const formattedDate = new Date(rawDate)
+          .toISOString()
+          .replace("T", " ")
+          .split(".")[0];
         return formattedDate;
       },
     },
@@ -52,7 +59,7 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-4">
-      <DataTable columns={columns} data={roles} title="代理消息"/>
+      <DataTable columns={columns} data={roles} title={t("d_main_title")} />
     </div>
   );
 };

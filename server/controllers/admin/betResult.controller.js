@@ -665,14 +665,19 @@ const getDailyReports = async (req, res) => {
             [Op.in]: allUsers 
           } 
         },
+        include: [{ model: Role, as: "role" }],
       });
       if (!user) {
         return response(res, 403, false, "查无资料");
       } else {
         const relatedMembers = await getAllHierarchyMembers(customerAccount)
-        if(relatedMembers && relatedMembers.length > 0) {
+        if (relatedMembers && relatedMembers.length > 0) {
           whereClauses.push(`b.user_id IN (:relatedMembers)`);
           replacements.relatedMembers = relatedMembers;
+        } else {
+          const memberId = user.id
+          whereClauses.push(`b.user_id = :memberId`);
+          replacements.memberId = memberId;
         }
       }
     } else {

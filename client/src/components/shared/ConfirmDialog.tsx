@@ -9,13 +9,14 @@ import {
 import checkFill from "@iconify/icons-mingcute/check-fill";
 import { Icon } from "@iconify/react";
 import { DialogDescription } from "@radix-ui/react-dialog";
+import { useTranslation } from "react-i18next";
 
 type ConfirmDialogProps = {
   open: boolean;
   onClose: () => void;
   onConfirm?: () => void;
-  message: string;
-  title: string;
+  message?: string;
+  title?: string;
   status: "success" | "fail" | "error" | "confirm";
 };
 
@@ -27,11 +28,38 @@ const ConfirmDialog = ({
   title,
   status,
 }: ConfirmDialogProps) => {
+  const { t } = useTranslation();
+  const getTitle = () => {
+    if (title) return title;
+    switch (status) {
+      case "success":
+        return t("dialog_success_title");
+      case "fail":
+        return t("dialog_error_title");
+      case "error":
+        return t("dialog_error_title");
+      case "confirm":
+        return t("dialog_confirm_title");
+      default:
+        return t("dialog_confirm_title");
+    }
+  };
+  const getMessage = () => {
+    switch (status) {
+      case "confirm":
+        if (message) return message;
+        return t("dialog_confirm_message");
+      default:
+        return message;
+    }
+  };
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="bg-[#3a332f] text-white border-3 border-[#e3c67d] rounded-xl shadow-xl p-0 max-w-sm overflow-hidden">
         <DialogHeader className="bg-black/30 py-4 text-center items-center border-b border-[#e3c67d]">
-          <DialogTitle className="text-[#e3c67d] text-lg">{title}</DialogTitle>
+          <DialogTitle className="text-[#e3c67d] text-lg">
+            {getTitle()}
+          </DialogTitle>
           <DialogDescription className="sr-only">{message}</DialogDescription>
         </DialogHeader>
 
@@ -42,7 +70,7 @@ const ConfirmDialog = ({
               <Icon icon="maki:cross" width="60" />
             )}
           </div>
-          <p className="text-lg">{message}</p>
+          <p className="text-lg">{getMessage()}</p>
         </div>
 
         <DialogFooter className="flex gap-2 p-4">
@@ -53,7 +81,7 @@ const ConfirmDialog = ({
               className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold"
               onClick={onConfirm ?? onClose}
             >
-              确认
+              {t("dialog_only_confirm")}
             </Button>
           )}
 
@@ -63,14 +91,14 @@ const ConfirmDialog = ({
                 className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold"
                 onClick={onConfirm}
               >
-                確認
+                {t("dialog_confirm")}
               </Button>
 
               <Button
                 className="flex-1 bg-red-500 text-white font-bold"
                 onClick={onClose}
               >
-                取消
+                {t("dialog_cancel")}
               </Button>
             </>
           )}

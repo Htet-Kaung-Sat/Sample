@@ -36,7 +36,6 @@ const Login = () => {
         ip_address,
       });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("account", data.account);
       localStorage.setItem("loginUser", JSON.stringify(data));
       setSuccessDialogOpen(true);
     } catch (error: unknown) {
@@ -127,7 +126,6 @@ const Login = () => {
       <ConfirmDialog
         open={errorDialogOpen}
         onClose={() => setErrorDialogOpen(false)}
-        title="错误消息"
         message={errorMessage ?? "发生错误，请稍后再试"}
         status="fail"
       />
@@ -139,7 +137,6 @@ const Login = () => {
           setSuccessDialogOpen(false);
           navigate("/admin");
         }}
-        title="确认消息"
         message="登录成功"
         status="success"
       />

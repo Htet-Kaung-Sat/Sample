@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
 
-export default function MemberLayout() {
+export default function UserUpdateLayout() {
   return <Outlet />;
 }

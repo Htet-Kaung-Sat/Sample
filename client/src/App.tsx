@@ -17,13 +17,13 @@ import {
   BasicInformation,
   NewUser,
   Acting,
-  MemberLayout,
+  /* MemberLayout, */
   Member,
   TopUp,
-  MemberModifyStatus,
-  MemberChangePassword,
+  /* MemberModifyStatus,
+  MemberChangePassword, */
   MemberRedLimitConfiguration,
-  MemberNickName,
+  /* MemberNickName, */
   UserSearch,
   PlayerLoginLog,
   AccountInformation,
@@ -80,9 +80,12 @@ function App() {
       children: [
         { index: true, element: <Dashboard /> },
         { path: "change_password", element: <ChangePassword /> },
-        { path: "sub_accounts", element: <SubAccount /> },
-        { path: "sub_accounts/create", element: <SubAccountForm /> },
-        { path: "sub_accounts/edit/:id", element: <SubAccountForm /> },
+        { path: "sub_account", element: <SubAccount /> },
+        { path: "sub_account/sub_account_create", element: <SubAccountForm /> },
+        {
+          path: "sub_account/:id/sub_account_edit",
+          element: <SubAccountForm />,
+        },
         {
           path: "user_management",
           element: <UserManagement />,
@@ -99,16 +102,16 @@ function App() {
         },
         {
           path: "member",
-          element: <MemberLayout />,
+          /* element: <MemberLayout />, */
           children: [
             { path: "topup", element: <TopUp /> },
-            { path: "modify_status", element: <MemberModifyStatus /> },
-            { path: "user_change_password", element: <MemberChangePassword /> },
+            /* { path: "modify_status", element: <MemberModifyStatus /> },
+            { path: "user_change_password", element: <MemberChangePassword /> }, */
             {
               path: "red_limit_config",
               element: <MemberRedLimitConfiguration />,
             },
-            { path: "update_nickname", element: <MemberNickName /> },
+            /* { path: "update_nickname", element: <MemberNickName /> }, */
           ],
         },
         { path: "user_search", element: <UserSearch /> },

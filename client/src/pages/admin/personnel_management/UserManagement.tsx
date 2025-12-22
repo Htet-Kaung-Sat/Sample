@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Outlet } from "react-router-dom";
-import { UserManagementProvider } from "@/contexts/UserManagementContext";
 
 const UserManagement = () => {
   const location = useLocation();
@@ -45,11 +44,8 @@ const UserManagement = () => {
         <TabsContent value="acting" />
         <TabsContent value="member" />
       </Tabs>
-
       <div>
-        <UserManagementProvider>
-          <Outlet />
-        </UserManagementProvider>
+        <Outlet />
       </div>
     </div>
   );

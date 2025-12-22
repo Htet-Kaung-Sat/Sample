@@ -8,6 +8,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface AppPaginationProps {
   currentPage: number;
@@ -26,6 +27,7 @@ const BasePagination = ({
 }: AppPaginationProps) => {
   const [pageSize, setPageSize] = useState(initialLimit);
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const { t } = useTranslation();
   const getPageNumbers = () => {
     let start = Math.max(1, currentPage - 1);
     const end = Math.min(totalPages, start + 2);
@@ -51,7 +53,7 @@ const BasePagination = ({
 
   return (
     <div className="flex items-center justify-between w-full gap-4">
-      <label htmlFor="rows-per-page">Rows per Page:</label>
+      <label htmlFor="rows-per-page">{t("row_per_page")}</label>
       <select
         id="rows-per-page"
         value={pageSize}
@@ -100,7 +102,7 @@ const BasePagination = ({
         </PaginationContent>
       </Pagination>
       <div className="flex items-center justify-between">
-        Total: {totalItems}
+        {t("total_data")} {totalItems}
       </div>
     </div>
   );
