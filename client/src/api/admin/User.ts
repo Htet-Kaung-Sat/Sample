@@ -1,5 +1,6 @@
-import { Response, User } from "@/types";
+import { Response, TopUpParam } from "@/types";
 import API from "../axios";
+import { User } from "@/types/User";
 
 export const getUsers = async (filters = {}): Promise<Response> => {
   const params = {
@@ -75,12 +76,12 @@ export const getMemberAndUpperAgent = async (
 };
 
 export const updateUserBalance = async (
-  agentId: number,
-  memberId: number,
-  payload: updateUserBalance
+  upperUserId: string,
+  lowerUserId: string,
+  payload: TopUpParam
 ) => {
   const { data } = await API.put(
-    `/admin/users/user_management/topup_update/${agentId}/${memberId}`,
+    `/admin/users/lower_user/topup/${upperUserId}/${lowerUserId}`,
     payload
   );
   return data;

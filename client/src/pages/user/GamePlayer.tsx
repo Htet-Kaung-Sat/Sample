@@ -8,7 +8,7 @@ import NResultTable from "./baccarat_n/ResultTable";
 import BResultTable from "./baccarat_b/ResultTable";
 import GResultTable from "./baccarat_g/ResultTable";
 import { getSocket } from "@/lib/socket";
-import { getUser } from "@/api/admin/user";
+import { getUser } from "@/api/admin/User";
 import { useGameContext } from "@/contexts/GameContext";
 import CardBoard from "./baccarat_g/CardBoard";
 
