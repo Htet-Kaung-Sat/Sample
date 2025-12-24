@@ -4,16 +4,18 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { BetLimitRange, User } from "@/types";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const AccountInformation = () => {
   const [user, setUser] = useState<User | null>(null);
   const [betLimitRange, setBetLimitRange] = useState<BetLimitRange[] | null>(
     null
   );
-
   const stored = localStorage.getItem("loginUser");
   const authUser: User | null = stored ? JSON.parse(stored) : null;
   const { setIsLoading } = useLoading();
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === "en";
 
   useEffect(() => {
     if (!authUser?.id) return;
@@ -75,30 +77,38 @@ const AccountInformation = () => {
       <div className="w-full p-1">
         {!user ? null : (
           <>
-            <InfoRow label="ID：" value={user.id} />
-            <InfoRow label="帐号：" value={user.account} />
-            <InfoRow label="姓名：" value={user.name} />
-            <InfoRow label="帐号状态：" value={user.status} />
-            <InfoRow label="馀额：" value={user.balance} />
+            <InfoRow label={t("ai_id") + " :"} value={user.id} />
+            <InfoRow label={t("ai_account") + " :"} value={user.account} />
+            <InfoRow label={t("ai_name") + " :"} value={user.name} />
             <InfoRow
-              label="注册时间："
+              label={t("ai_account_status") + " :"}
+              value={user.status}
+            />
+            <InfoRow label={t("ai_balance") + " :"} value={user.balance} />
+            <InfoRow
+              label={t("ai_register_time") + " :"}
               value={format(new Date(user.createdAt), "yyyy-MM-dd HH:mm:ss")}
             />
-            <InfoRow label="占成：" value={user.share} isPercent />
-            <InfoRow label="重製类型：" value={user.code_type} />
-            <InfoRow label="洗码比例：" value={user.commission} isPercent />
-            <InfoRow label="洗码类型：" value={user.code_type} />
+            <InfoRow label={t("ai_share_ratio")} value={user.share} isPercent />
+            <InfoRow label={t("ai_reset_type")} value={user.code_type} />
+            <InfoRow
+              label={t("ai_wash_code_ratio")}
+              value={user.commission}
+              isPercent
+            />
+            <InfoRow label={t("ai_wash_code_type")} value={user.code_type} />
           </>
         )}
 
-        <h2 className="my-2">投注限红</h2>
+        <h2 className="my-2">{t("ai_bet_limit")}</h2>
 
         {betLimitRange && (
           <div className="space-y-6 w-full">
             {Object.entries(
               betLimitRange.reduce((acc, bet) => {
-                if (!acc[bet.game_name]) acc[bet.game_name] = [];
-                acc[bet.game_name].push(bet);
+                const key = bet.id;
+                if (!acc[key]) acc[key] = [];
+                acc[key].push(bet);
                 return acc;
               }, {} as Record<string, BetLimitRange[]>)
             )
@@ -119,7 +129,9 @@ const AccountInformation = () => {
 
                 return (
                   <div key={gameName}>
-                    <div className="text-lg">{gameName}</div>
+                    <div className="text-lg">
+                      {isEn ? gameBets[0].game_eng_name : gameBets[0].game_name}
+                    </div>
 
                     {rangeGroups.map(([range, bets]) => (
                       <div key={range}>
@@ -134,7 +146,7 @@ const AccountInformation = () => {
                                     key={index}
                                     className="border m-0 px-1 font-normal"
                                   >
-                                    {bet.bet_name}
+                                    {isEn ? bet.bet_eng_name : bet.bet_name}
                                   </th>
                                 ))}
                               </tr>

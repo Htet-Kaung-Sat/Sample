@@ -11,6 +11,7 @@ import { OnlinePlayers } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 type FormValues = {
@@ -19,39 +20,40 @@ type FormValues = {
 
 const OnlinePlayer = () => {
   const { watch } = useForm<FormValues>();
+  const { t } = useTranslation();
   const [openDialog, setOpenDialog] = useState(false);
   const columns: ColumnDef<OnlinePlayers>[] = [
     {
       accessorKey: "bet_slip",
-      header: "查注单",
+      header: t("op_search_bet"),
     },
     {
       accessorKey: "id",
-      header: "ID",
+      header: t("op_no"),
     },
     {
       accessorKey: "account_no",
-      header: "帐号",
+      header: t("op_account_name"),
     },
     {
       accessorKey: "name",
-      header: "姓名",
+      header: t("op_full_name"),
     },
     {
       accessorKey: "upper_agent",
-      header: "上级代理",
+      header: t("op_parent_agent"),
     },
     {
       accessorKey: "general_agent",
-      header: "总代",
+      header: t("op_master_agent"),
     },
     {
       accessorKey: "memeber_balance",
-      header: "会员馀额",
+      header: t("op_member_balance"),
     },
     {
       id: "actions",
-      header: "操作",
+      header: t("op_operation"),
       cell: () => {
         return (
           <ActionDropdown
@@ -139,22 +141,22 @@ const OnlinePlayer = () => {
                 <div className="w-full">
                   <SelectField
                     id="identity_id"
-                    label="秒"
+                    label={t("op_second")}
                     required={false}
                     value={watch("id")}
                     options={[
-                      { value: 1, label: "1秒" },
-                      { value: 3, label: "3秒" },
-                      { value: 5, label: "5秒" },
-                      { value: 10, label: "10秒" },
-                      { value: 15, label: "15秒" },
+                      { value: 1, label: String("1 " + t("op_second")) },
+                      { value: 3, label: String("3 " + t("op_second")) },
+                      { value: 5, label: String("5 " + t("op_second")) },
+                      { value: 10, label: String("10 " + t("op_second")) },
+                      { value: 15, label: String("15 " + t("op_second")) },
                     ]}
                   />
                 </div>
                 <div className="w-full">
                   <InputField
                     id="parent\_name"
-                    label="名称"
+                    label={t("op_name")}
                     required={false}
                     type="text"
                   />
@@ -163,7 +165,7 @@ const OnlinePlayer = () => {
               <div>
                 <Button variant="info" type="submit">
                   <Icons.save />
-                  查找
+                  {t("common_search")}
                 </Button>
               </div>
             </form>

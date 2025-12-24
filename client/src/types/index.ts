@@ -82,6 +82,7 @@ export type ResponseData = {
 export type DefaultSelect = {
   id: number;
   name: string;
+  name_eng?: string;
 };
 
 // betResult.ts
@@ -316,7 +317,9 @@ export type Transaction = {
 export type BetLimitRange = {
   id: number;
   game_name: string;
+  game_eng_name?: string;
   bet_name: string;
+  bet_eng_name?: string;
   game_min_bet: number;
   game_max_bet: number;
   result_min_bet: number;
@@ -328,6 +331,7 @@ export type UpperLevelAgentBetRange = {
   account: string;
   game_id: number;
   game_name: string;
+  game_eng_name: string;
   rate_limit_id: number;
   bet_range: string;
 };

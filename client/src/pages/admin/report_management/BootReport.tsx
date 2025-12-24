@@ -7,6 +7,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { BootReports, Desk } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 const BootReport = () => {
@@ -15,6 +16,7 @@ const BootReport = () => {
   const [selectedDesk, setSelectedDesk] = useState<string>("");
   const { setIsLoading } = useLoading();
   const didFetch = useRef(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!didFetch.current) {
@@ -52,12 +54,12 @@ const BootReport = () => {
   const handleExport = () => console.log("Image 2 Export");
 
   const columns: ColumnDef<BootReports>[] = [
-    { accessorKey: "shoe_size", header: "靴号" },
-    { accessorKey: "total_amount", header: "下注" },
-    { accessorKey: "valid_total_amount", header: "有效投注" },
+    { accessorKey: "shoe_size", header: t("br_number") },
+    { accessorKey: "total_amount", header: t("br_bet") },
+    { accessorKey: "valid_total_amount", header: t("br_valid_bet") },
     {
       accessorKey: "win_lose_total_amount",
-      header: "输赢",
+      header: t("br_win_lose"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
@@ -65,8 +67,8 @@ const BootReport = () => {
         );
       },
     },
-    { accessorKey: "wash_code_volume", header: "洗码量" },
-    { accessorKey: "commission_fee", header: "洗码费" },
+    { accessorKey: "wash_code_volume", header: t("br_wash_code_volume") },
+    { accessorKey: "commission_fee", header: t("br_commission") },
   ];
 
   return (
@@ -79,7 +81,7 @@ const BootReport = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
           <SelectField
             id="desk_id"
-            label="桌台"
+            label={t("br_table")}
             required={false}
             value={selectedDesk}
             labelWidth=""
@@ -89,12 +91,12 @@ const BootReport = () => {
               label: d.name,
             }))}
             selectWidth="w-50"
-            placeholder="请选择"
+            placeholder={t("br_select_holder")}
           />
         </div>
       </CommonSearchPanel>
       <div className="mt-2">
-        <DataTable columns={columns} data={bootReports} title="靴报表" />
+        <DataTable columns={columns} data={bootReports} title={t("br_title")} />
       </div>
     </div>
   );

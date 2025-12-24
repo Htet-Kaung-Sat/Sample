@@ -13,6 +13,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import dayjs from "dayjs";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 const PersonnelManagement = () => {
@@ -29,14 +30,15 @@ const PersonnelManagement = () => {
   const [roles, setRoles] = useState<Role[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const didFetch = useRef(false);
+  const { t, i18n } = useTranslation();
   const nameAccounts = [
-    { id: "account", name: "帐号" },
-    { id: "nick_name", name: "昵称" },
+    { id: "account", name: "帐号", name_eng: "Account" },
+    { id: "nick_name", name: "昵称", name_eng: "Nickname" },
   ];
   const statusData = [
-    { id: "", name: "请选择状态" },
-    { id: "normal", name: "正常" },
-    { id: "suspension", name: "停权" },
+    { id: "", name: "请选择状态", name_eng: "Please Select Status" },
+    { id: "normal", name: "正常", name_eng: "Active" },
+    { id: "suspension", name: "停权", name_eng: "Suspended" },
   ];
   useEffect(() => {
     if (!didFetch.current) {
@@ -90,10 +92,10 @@ const PersonnelManagement = () => {
   };
 
   const columns: ColumnDef<User>[] = [
-    { accessorKey: "id", header: "编号" },
+    { accessorKey: "id", header: t("pm_id") },
     {
       accessorKey: "level",
-      header: "[层级] 身分",
+      header: t("pm_level_role"),
       cell: ({ row }) => {
         return (
           <span>
@@ -102,11 +104,11 @@ const PersonnelManagement = () => {
         );
       },
     },
-    { accessorKey: "account", header: "帐号" },
-    { accessorKey: "nick_name", header: "昵称" },
+    { accessorKey: "account", header: t("pm_account") },
+    { accessorKey: "nick_name", header: t("pm_nickname") },
     {
       accessorKey: "status",
-      header: "状态",
+      header: t("pm_status"),
       cell: ({ row }) => {
         const isOnline = row.original.status == "normal" ? true : false;
         return isOnline ? (
@@ -118,17 +120,17 @@ const PersonnelManagement = () => {
     },
     {
       accessorKey: "balance",
-      header: "金额",
+      header: t("pm_amount"),
     },
     {
       accessorKey: "createdAt",
-      header: "创建时间",
+      header: t("pm_created_at"),
       cell: ({ row }) =>
         dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm:ss"),
     },
     {
       accessorKey: "updatedAt",
-      header: "更新时间",
+      header: t("pm_updated_at"),
       cell: ({ row }) =>
         dayjs(row.original.updatedAt).format("YYYY-MM-DD HH:mm:ss"),
     },
@@ -144,7 +146,7 @@ const PersonnelManagement = () => {
           onChange={(newValue) => setNameAccount(newValue)}
           options={nameAccounts.map((d) => ({
             value: String(d.id),
-            label: d.name,
+            label: i18n.language === "en" ? d.name_eng : d.name,
           }))}
           selectWidth="w-full"
         />
@@ -158,7 +160,7 @@ const PersonnelManagement = () => {
           onChange={(e) => {
             setName(e.target.value);
           }}
-          placeholder="名称"
+          placeholder={t("pm_name")}
         />
       </div>
       <div>
@@ -166,7 +168,7 @@ const PersonnelManagement = () => {
           <div className="mr-6">
             <SelectField
               id="status"
-              label="状态"
+              label={t("pm_status")}
               required={false}
               value={status}
               labelWidth=""
@@ -174,7 +176,7 @@ const PersonnelManagement = () => {
               onChange={(newValue) => setStatus(newValue)}
               options={statusData.map((d) => ({
                 value: String(d.id),
-                label: d.name,
+                label: i18n.language === "en" ? d.name_eng : d.name,
               }))}
             />
           </div>
@@ -189,9 +191,9 @@ const PersonnelManagement = () => {
               onChange={(newValue) => setRole(newValue)}
               options={roles.map((d) => ({
                 value: d.id,
-                label: d.chinese_name,
+                label: i18n.language === "en" ? d.name : d.chinese_name,
               }))}
-              placeholder="请选择状态"
+              placeholder={t("pm_select_status")}
             />
           </div>
         </div>
@@ -199,7 +201,9 @@ const PersonnelManagement = () => {
       <div className="flex flex-row items-center gap-2 mb-4">
         <div className="flex  gap-3">
           <Checkbox id="dir_sub_flg" />
-          <Label htmlFor="dir_sub_flg">包含直属下线</Label>
+          <Label htmlFor="dir_sub_flg">
+            {t("include_direct_subordinates")}
+          </Label>
         </div>
         <div className="flex justify-start mt-1 gap-2">
           <Button
@@ -208,12 +212,12 @@ const PersonnelManagement = () => {
               handleSearchClick();
             }}
           >
-            查找
+            {t("common_search")}
           </Button>
         </div>
       </div>
       <div className="space-y-4">
-        <DataTable columns={columns} data={users} title={"人员管理"} />
+        <DataTable columns={columns} data={users} title={t("pm_title")} />
       </div>
       <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
         <BasePagination

@@ -8,6 +8,7 @@ import { OperationLogs } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 const OperationLog = () => {
@@ -17,14 +18,15 @@ const OperationLog = () => {
   const [operatedAccount, setOperatedAccount] = useState("");
   const [ipLocation, setIpLocation] = useState("");
   const [selectedAction, setSelectedAction] = useState("");
+  const { t } = useTranslation();
   const options = [
-    { value: "", label: "全部" },
-    { value: "topup", label: "充值" },
-    { value: "modify_status", label: "修改状态" },
-    { value: "login", label: "登录" },
-    { value: "wash_code", label: "修改洗码设置" },
-    { value: "recalculation", label: "重算" },
-    { value: "cancel", label: "撤销" },
+    { value: "", label: t("op_all") },
+    { value: "topup", label: t("op_topup") },
+    { value: "modify_status", label: t("op_modify_status") },
+    { value: "login", label: t("op_login") },
+    { value: "wash_code", label: t("op_modify_wash_code") },
+    { value: "recalculation", label: t("op_recalculate") },
+    { value: "cancel", label: t("op_cancel") },
   ];
 
   const handleSearch = async (
@@ -63,33 +65,33 @@ const OperationLog = () => {
     },
     {
       accessorKey: "operator.account",
-      header: "操作人帐号",
+      header: t("op_account"),
     },
     {
       accessorKey: "action_display",
-      header: "操作动作",
+      header: t("op_action"),
     },
     {
       accessorKey: "operatedUser.account",
-      header: "被操作人帐号",
+      header: t("op_target_account"),
     },
     {
       accessorKey: "description",
-      header: "操作描述",
+      header: t("op_description"),
     },
     {
       accessorKey: "operation_id",
-      header: "操作id",
+      header: t("op_id"),
     },
     {
       accessorKey: "createdAt",
-      header: "操作时间",
+      header: t("op_time"),
       cell: ({ row }) =>
         dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm:ss"),
     },
     {
       accessorKey: "ip_location",
-      header: "IP位置",
+      header: t("op_ip_address"),
     },
   ];
 
@@ -103,7 +105,7 @@ const OperationLog = () => {
         <div className="flex gap-5">
           <InputField
             id="operator_account"
-            label="操作人帐号"
+            label={t("op_account")}
             type="text"
             required={false}
             defaultValue={operatorAccount}
@@ -113,7 +115,7 @@ const OperationLog = () => {
           />
           <InputField
             id="operated_account"
-            label="被操作人帐号"
+            label={t("op_target_account")}
             required={false}
             defaultValue={operatedAccount}
             onChange={(e) => {
@@ -124,7 +126,7 @@ const OperationLog = () => {
         <div className="flex gap-5">
           <InputField
             id="ip_address"
-            label="IP位置"
+            label={t("op_ip_address")}
             required={false}
             defaultValue={ipLocation}
             onChange={(e) => {
@@ -133,7 +135,7 @@ const OperationLog = () => {
           />
           <SelectField
             id="actions"
-            label="操作动作"
+            label={t("op_action")}
             required={false}
             options={options}
             value={selectedAction}
@@ -142,7 +144,11 @@ const OperationLog = () => {
         </div>
       </CommonSearchPanel>
       <div className="space-y-4">
-        <DataTable columns={columns} data={operationLog} title="操作日志" />
+        <DataTable
+          columns={columns}
+          data={operationLog}
+          title={t("op_title")}
+        />
       </div>
     </div>
   );

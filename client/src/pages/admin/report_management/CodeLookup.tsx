@@ -14,6 +14,7 @@ import { CodeLookups, Desk, Game, SummaryResults } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 const CodeLookup = () => {
   const [startDate, setStartDate] = useState("");
@@ -42,6 +43,9 @@ const CodeLookup = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { setIsLoading } = useLoading();
   const didFetch = useRef(false);
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === "en";
+  const dynamicLabelWidth = isEn ? "md:w-20" : "md:w-15";
 
   useEffect(() => {
     if (!didFetch.current) {
@@ -63,20 +67,20 @@ const CodeLookup = () => {
           const gameData: Game[] = result.data.games || [];
           setGames(gameData);
           setStates([
-            { id: 0, name: "未結算" },
-            { id: 1, name: "已結算" },
+            { id: 0, name: "未結算", name_eng: "Unsettled" },
+            { id: 1, name: "已結算", name_eng: "Settled" },
           ]);
           setCancels([
-            { id: 0, name: "未撤销" },
-            { id: 1, name: "已撤销" },
+            { id: 0, name: "未撤销", name_eng: "Unsettled" },
+            { id: 1, name: "已撤销", name_eng: "Settled" },
           ]);
           setRecalculations([
-            { id: 0, name: "未重算" },
-            { id: 1, name: "已重算" },
+            { id: 0, name: "未重算", name_eng: "Unsettled" },
+            { id: 1, name: "已重算", name_eng: "Settled" },
           ]);
           setSettlements([
-            { id: 0, name: "未結算" },
-            { id: 1, name: "已結算" },
+            { id: 0, name: "未結算", name_eng: "Unsettled" },
+            { id: 1, name: "已結算", name_eng: "Settled" },
           ]);
         } catch (err) {
           toast.error("Failed to fetch desks.");
@@ -152,33 +156,33 @@ const CodeLookup = () => {
   const handleExport = () => console.log("Image 2 Export");
 
   const columns: ColumnDef<CodeLookups>[] = [
-    { accessorKey: "order_number", header: "注单号" },
-    { accessorKey: "account_number", header: "帐号" },
-    { accessorKey: "real_name", header: "真实姓名" },
-    { accessorKey: "desk_name", header: "台号" },
-    { accessorKey: "bureau", header: "靴局" },
+    { accessorKey: "order_number", header: t("cl_bet_id") },
+    { accessorKey: "account_number", header: t("cl_account_name") },
+    { accessorKey: "real_name", header: t("cl_real_name") },
+    { accessorKey: "desk_name", header: t("cl_table_number") },
+    { accessorKey: "bureau", header: t("cl_shoe_round") },
     {
       accessorKey: "bet_name",
-      header: "类型",
+      header: t("cl_type"),
       cell: ({ getValue }) => {
         if (getValue() == null) return "";
         return <span className="font-green">{String(getValue())}</span>;
       },
     },
-    { accessorKey: "betting_amount", header: "投注" },
+    { accessorKey: "betting_amount", header: t("cl_bet_amount") },
 
     {
       accessorKey: "valid_amount",
-      header: "有效投注",
+      header: t("cl_valid_bet"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return <span>{data ? data : 0}</span>;
       },
     },
-    { accessorKey: "commission", header: "佣金" },
+    { accessorKey: "commission", header: t("cl_commission") },
     {
       accessorKey: "win_loss_amount",
-      header: "输赢金额",
+      header: t("cl_win_lose_amount"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
@@ -188,7 +192,7 @@ const CodeLookup = () => {
     },
     {
       accessorKey: "remaining_amount",
-      header: "馀额",
+      header: t("cl_balance"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return <span>{data ? data : ""}</span>;
@@ -196,7 +200,7 @@ const CodeLookup = () => {
     },
     {
       accessorKey: "actual_round_results",
-      header: "开奖结果",
+      header: t("cl_result"),
       cell: ({ getValue }) => {
         if (getValue() == null) return "";
         const rawString = String(getValue());
@@ -223,7 +227,7 @@ const CodeLookup = () => {
     },
     {
       accessorKey: "win_loss_result",
-      header: "输赢",
+      header: t("cl_win_lose"),
       cell: ({ row }) => {
         const settle_flg = row.original.bet_state;
         return (
@@ -235,7 +239,7 @@ const CodeLookup = () => {
     },
     {
       accessorKey: "betting_time",
-      header: "投注时间",
+      header: t("cl_bet_time"),
       cell: ({ getValue }) => {
         const rawString = String(getValue());
         const parts = rawString.split("T");
@@ -256,7 +260,7 @@ const CodeLookup = () => {
     },
     {
       accessorKey: "payment_time",
-      header: "派彩时间",
+      header: t("cl_payout_time"),
       cell: ({ row }) => {
         const payment_time = row.original.payment_time;
         const betting_time = row.original.betting_time;
@@ -278,10 +282,10 @@ const CodeLookup = () => {
         );
       },
     },
-    { accessorKey: "ip_address", header: "IP" },
+    { accessorKey: "ip_address", header: t("cl_ip") },
     {
       accessorKey: "bet_state",
-      header: "状态",
+      header: t("cl_status"),
       cell: ({ row }) => {
         const cancel_flg = row.original.cancel_flg;
         const betState = row.original.bet_state;
@@ -297,11 +301,11 @@ const CodeLookup = () => {
   ];
 
   const columnSummary: ColumnDef<SummaryResults>[] = [
-    { accessorKey: "total_betting_amount", header: "总投注" },
-    { accessorKey: "total_valid_amount", header: "总输赢" },
-    { accessorKey: "total_win_loss_amount", header: "总输赢" },
-    { accessorKey: "total_rows", header: "总下单量" },
-    { accessorKey: "total_commission", header: "总佣金" },
+    { accessorKey: "total_betting_amount", header: t("cl_total_bet") },
+    { accessorKey: "total_valid_amount", header: t("cl_total_valid_bet") },
+    { accessorKey: "total_win_loss_amount", header: t("cl_total_win_lose") },
+    { accessorKey: "total_rows", header: t("cl_total_order_count") },
+    { accessorKey: "total_commission", header: t("cl_total_commission") },
   ];
 
   return (
@@ -318,10 +322,10 @@ const CodeLookup = () => {
             <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
               <InputField
                 id="customerAccountInput"
-                label="客户帐号"
+                label={t("cl_account")}
                 defaultValue={customerAccount}
                 required={false}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 horizontal={true}
                 inputWidth="w-50"
@@ -331,10 +335,10 @@ const CodeLookup = () => {
               />
               <InputField
                 id="shoeSizeInput"
-                label="靴号"
+                label={t("cl_boot_no")}
                 defaultValue={shoeSize}
                 required={false}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(e) => {
                   setShoeSize(e.target.value);
@@ -342,10 +346,10 @@ const CodeLookup = () => {
               />
               <InputField
                 id="numberOfMouthsInput"
-                label="口数"
+                label={t("cl_round_no")}
                 defaultValue={numberOfMouths}
                 required={false}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(e) => {
                   setNumberOfMouths(e.target.value);
@@ -353,25 +357,25 @@ const CodeLookup = () => {
               />
               <SelectField
                 id="game_id"
-                label="游戏类型"
+                label={t("cl_game_type")}
                 required={false}
                 value={gameType}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(newValue) => setGameType(newValue)}
                 options={games.map((d) => ({
                   value: String(d.id),
-                  label: d.name,
+                  label: i18n.language === "en" ? d.type : d.name,
                 }))}
                 selectWidth="w-full"
-                placeholder="全部"
+                placeholder={t("cl_all")}
               />
               <SelectField
                 id="desk_id"
-                label="桌台号"
+                label={t("cl_table_no")}
                 required={false}
                 value={deskNo}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(newValue) => setDeskNo(newValue)}
                 options={desks.map((d) => ({
@@ -379,67 +383,79 @@ const CodeLookup = () => {
                   label: d.name,
                 }))}
                 selectWidth="w-full"
-                placeholder="全部"
+                placeholder={t("cl_all")}
               />
               <SelectField
                 id="state_flg"
-                label="状态"
+                label={t("cl_status")}
                 required={false}
                 value={stateFlg}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(newValue) => setStateFlg(newValue)}
                 options={states.map((d) => ({
                   value: String(d.id),
-                  label: d.name,
+                  label:
+                    i18n.language === "en"
+                      ? String(d.name_eng)
+                      : String(d.name),
                 }))}
                 selectWidth="w-full"
-                placeholder="全部"
+                placeholder={t("cl_all")}
               />
               <SelectField
                 id="cancel_flg"
-                label="撤销"
+                label={t("cl_cancel")}
                 required={false}
                 value={cancelFlg}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(newValue) => setCancelFlg(newValue)}
                 options={cancels.map((d) => ({
                   value: String(d.id),
-                  label: d.name,
+                  label:
+                    i18n.language === "en"
+                      ? String(d.name_eng)
+                      : String(d.name),
                 }))}
                 selectWidth="w-full"
-                placeholder="全部"
+                placeholder={t("cl_all")}
               />
               <SelectField
                 id="recalculation_flg"
-                label="重算"
+                label={t("cl_recalculate")}
                 required={false}
                 value={recalculationFlg}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(newValue) => setRecalculationFlg(newValue)}
                 options={recalculations.map((d) => ({
                   value: String(d.id),
-                  label: d.name,
+                  label:
+                    i18n.language === "en"
+                      ? String(d.name_eng)
+                      : String(d.name),
                 }))}
                 selectWidth="w-full"
-                placeholder="全部"
+                placeholder={t("cl_all")}
               />
               <SelectField
                 id="settlement_flg"
-                label="結算"
+                label={t("cl_settlement")}
                 required={false}
                 value={settlementFlg}
-                labelWidth="md:w-14"
+                labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
                 onChange={(newValue) => setSettlementFlg(newValue)}
                 options={settlements.map((d) => ({
                   value: String(d.id),
-                  label: d.name,
+                  label:
+                    i18n.language === "en"
+                      ? String(d.name_eng)
+                      : String(d.name),
                 }))}
                 selectWidth="w-full"
-                placeholder="全部"
+                placeholder={t("cl_all")}
               />
             </div>
           </CommonSearchPanel>

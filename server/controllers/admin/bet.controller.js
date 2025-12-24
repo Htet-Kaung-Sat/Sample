@@ -110,8 +110,11 @@ const getBetLimitRange = async (req, res) => {
 
     const query = `
       SELECT
+        g.id AS id,
         g.name AS game_name,
+        g.type AS game_eng_name,
         rr.name AS bet_name,
+        rr.key AS bet_eng_name,
         COALESCE(rl.min_bet, 0) AS game_min_bet,
         COALESCE(rl.max_bet, 0) AS game_max_bet,
         COALESCE(rrl.min_bet, rl.min_bet, 0) AS result_min_bet,
@@ -154,6 +157,7 @@ const getUpperLevelAgentRangeLimit = async (req, res) => {
           g.id AS game_id,
           u.account AS account,
           g.name AS game_name,
+          g.type AS game_eng_name,
           rl.id AS rate_limit_id,
           CONCAT(rl.min_bet, '-', rl.max_bet) AS bet_range 
       FROM userratelimits AS url 

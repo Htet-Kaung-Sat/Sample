@@ -2,12 +2,13 @@ import { getLoginInfos } from "@/api/admin/logininfo";
 import BasePagination from "@/components/shared/BasePagination";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
+import InputField from "@/components/shared/InputField";
 import { useLoading } from "@/contexts/LoadingContext";
 import { LoginInfo } from "@/types";
+import { formatLocalDateTime } from "@/utils/DateFormat";
 import { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
-import { formatLocalDateTime } from "@/utils/DateFormat";
-import InputField from "@/components/shared/InputField";
+import { useTranslation } from "react-i18next";
 
 const PlayerLoginLog = () => {
   const [startDate, setStartDate] = useState("");
@@ -19,6 +20,7 @@ const PlayerLoginLog = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const { setIsLoading } = useLoading();
+  const { t } = useTranslation();
 
   const handlePageChange = async (page: number) => {
     if (currentPage !== page) {
@@ -73,34 +75,34 @@ const PlayerLoginLog = () => {
   const columns: ColumnDef<LoginInfo>[] = [
     {
       accessorKey: "serial_number",
-      header: "编号",
+      header: t("pll_id"),
     },
     {
       accessorKey: "user.account",
-      header: "帐号",
+      header: t("pll_account"),
     },
     {
       accessorKey: "state",
-      header: "状态",
+      header: t("pll_status"),
     },
     {
       accessorKey: "createdAt",
-      header: "时间",
+      header: t("pll_time"),
       cell: ({ getValue }) => {
         return <span>{formatLocalDateTime(String(getValue()))}</span>;
       },
     },
     {
       accessorKey: "equipment",
-      header: "使用设备",
+      header: t("pll_device"),
     },
     {
       accessorKey: "browser",
-      header: "浏览器",
+      header: t("pll_browser"),
     },
     {
       accessorKey: "ip_address",
-      header: "IP位置",
+      header: t("pll_ip_location"),
     },
   ];
   return (
@@ -116,7 +118,7 @@ const PlayerLoginLog = () => {
           <div>
             <InputField
               id="targetAccountInput"
-              label="帐号"
+              label={t("pll_account")}
               defaultValue={targetAccount}
               required={false}
               labelWidth=""
@@ -129,7 +131,7 @@ const PlayerLoginLog = () => {
           <div className="ml-8">
             <InputField
               id="ipAddressInput"
-              label="IP位置"
+              label={t("pll_ip_location")}
               defaultValue={ipAddress}
               required={false}
               labelWidth=""
@@ -142,7 +144,11 @@ const PlayerLoginLog = () => {
         </div>
       </CommonSearchPanel>
       <div className="mt-2">
-        <DataTable columns={columns} data={playerLoginLogs} />
+        <DataTable
+          columns={columns}
+          data={playerLoginLogs}
+          title={t("pll_title")}
+        />
       </div>
       <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
         <BasePagination

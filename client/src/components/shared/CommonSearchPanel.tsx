@@ -3,6 +3,7 @@ import { DateTimePicker } from "@/components/shared/DateTimePicker";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 type QuickDateRange =
   | "yesterday"
@@ -51,6 +52,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
   changeAccount = "",
   showButton = true,
 }) => {
+  const { t } = useTranslation();
   const [activeRangeButton, setActiveRangeButton] =
     useState<QuickDateRange>(initialRange);
 
@@ -267,18 +269,20 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
     <div className="common-search-panel">
       {showButton && (
         <div className="date-quick-select-row">
-          {renderQuickButton("昨天", "yesterday")}
-          {renderQuickButton("今天", "today")}
-          {renderQuickButton("上周", "lastWeek")}
-          {renderQuickButton("本周", "thisWeek")}
-          {renderQuickButton("上月", "lastMonth")}
-          {renderQuickButton("本月", "thisMonth")}
+          {renderQuickButton(t("common_search_yesterday"), "yesterday")}
+          {renderQuickButton(t("common_search_today"), "today")}
+          {renderQuickButton(t("common_search_last_week"), "lastWeek")}
+          {renderQuickButton(t("common_search_this_week"), "thisWeek")}
+          {renderQuickButton(t("common_search_last_month"), "lastMonth")}
+          {renderQuickButton(t("common_search_this_month"), "thisMonth")}
         </div>
       )}
 
       <div className="date-input-row flex items-center justify-start">
         {!showButton && (
-          <Label className="mr-2 w-16 whitespace-nowrap">创建时间</Label>
+          <Label className="mr-2 w-20 whitespace-nowrap">
+            {t("common_search_created_at")}
+          </Label>
         )}
         <DateTimePicker
           value={startDateObj || undefined}
@@ -323,7 +327,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
             className="action-btn search-btn"
             onClick={() => handleAction(onSearch)}
           >
-            查找
+            {t("common_search")}
           </button>
           {onExport && (
             <button
@@ -331,7 +335,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
               className="action-btn export-btn"
               onClick={() => handleAction(onExport)}
             >
-              导出 Excel
+              {t("common_export")}
             </button>
           )}
         </div>

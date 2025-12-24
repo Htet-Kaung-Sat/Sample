@@ -7,9 +7,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { format } from "date-fns";
-import { zhCN } from "date-fns/locale";
+import { enUS, zhCN } from "date-fns/locale";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "../ui/input";
 
 interface DateTimePickerProps {
@@ -33,6 +34,8 @@ export function DateTimePicker({
   disableDate,
   includeTime = true,
 }: DateTimePickerProps) {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language === "en";
   const [open, setOpen] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(
     value
@@ -103,7 +106,13 @@ export function DateTimePicker({
                 className="w-40 justify-between font-normal"
               >
                 {selectedDate
-                  ? format(selectedDate, "yyyy年MM月dd日", { locale: zhCN })
+                  ? format(
+                      selectedDate,
+                      isEn ? "yyyy-MM-dd" : "yyyy年MM月dd日",
+                      {
+                        locale: isEn ? enUS : zhCN,
+                      }
+                    )
                   : "选择日期"}
                 <ChevronDownIcon className="w-4 h-4" />
               </Button>
@@ -117,7 +126,7 @@ export function DateTimePicker({
                 selected={selectedDate}
                 month={month}
                 onMonthChange={setMonth}
-                locale={zhCN}
+                locale={isEn ? enUS : zhCN}
                 captionLayout="dropdown"
                 onSelect={(date) => {
                   handleDateSelect(date);

@@ -4,7 +4,6 @@ import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types";
@@ -12,6 +11,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -29,6 +29,7 @@ const UserSearch = () => {
     Record<number, string>
   >({});
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
 
   const fetchUser = async (creator?: string | null) => {
     try {
@@ -40,6 +41,7 @@ const UserSearch = () => {
         account: account,
         totalBalance: true,
         include: "role",
+        onlyMemberAgent: true,
       };
       const res = await getUsers(payload);
       setUsers(res.data.users);
@@ -61,19 +63,19 @@ const UserSearch = () => {
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "id",
-      header: "编号",
+      header: t("us_id"),
     },
     {
       accessorKey: "role.chinese_name",
-      header: "身分",
+      header: t("us_role"),
     },
     {
       accessorKey: "account",
-      header: "帐号",
+      header: t("us_account"),
     },
     {
       accessorKey: "nick_name",
-      header: "昵称",
+      header: t("us_nickname"),
       cell: ({ row }) => {
         const data = row.original.nick_name;
         return data === null || "" ? " - " : data;
@@ -81,7 +83,7 @@ const UserSearch = () => {
     },
     {
       accessorKey: "creator_account",
-      header: "上级代理",
+      header: t("us_parent_account"),
       cell: ({ row }) => {
         const data = row.original.creator_account;
         return data === null || "" ? (
@@ -103,7 +105,7 @@ const UserSearch = () => {
     },
     {
       accessorKey: "status",
-      header: "状态",
+      header: t("us_status"),
       cell: ({ row }) => {
         const data = row.original.status;
         return data === null || "" ? (
@@ -119,15 +121,15 @@ const UserSearch = () => {
     },
     {
       accessorKey: "balance",
-      header: "金额",
+      header: t("us_amount"),
     },
     {
       accessorKey: "total_balance",
-      header: "总金额",
+      header: t("us_total_amount"),
     },
     {
       accessorKey: "commission",
-      header: "洗码比例",
+      header: t("us_wash_code_ratio"),
       cell: ({ row }) => {
         const data = row.original.commission;
         return data === null || "" ? " - " : data;
@@ -135,7 +137,7 @@ const UserSearch = () => {
     },
     {
       accessorKey: "share",
-      header: "占成",
+      header: t("us_share_ratio"),
       cell: ({ row }) => {
         const data = row.original.share;
         return data === null || "" ? " - " : data;
@@ -143,19 +145,19 @@ const UserSearch = () => {
     },
     {
       accessorKey: "createdAt",
-      header: "创建时间",
+      header: t("us_created_at"),
       cell: ({ row }) =>
         dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm:ss"),
     },
     {
       accessorKey: "updatedAt",
-      header: "更新时间",
+      header: t("us_updated_at"),
       cell: ({ row }) =>
         dayjs(row.original.updatedAt).format("YYYY-MM-DD HH:mm:ss"),
     },
     {
       accessorKey: "transfer",
-      header: "转帐",
+      header: t("us_transfer"),
       cell: ({ row }) => {
         if (row.original.creator_account === loginUser?.account) {
           return (
@@ -172,7 +174,7 @@ const UserSearch = () => {
     },
     {
       id: "actions",
-      header: "操作",
+      header: t("us_operation"),
       cell: ({ row }) => {
         const data = row.original.account;
         const handleActionChange = (newValue: string) => {
@@ -198,19 +200,23 @@ const UserSearch = () => {
               break;
           }
         };
+        const roleName = row.original.role;
         return (
           <div>
-            <Button
-              variant="info"
-              type="button"
-              size="sm"
-              onClick={() => {
-                setCreatorAccount(data);
-                fetchUser(data);
-              }}
-            >
-              查看下级
-            </Button>
+            <div>
+              <Button
+                variant="info"
+                type="button"
+                size="sm"
+                className={roleName?.name === "member" ? "hidden " : "block"}
+                onClick={() => {
+                  setCreatorAccount(data);
+                  fetchUser(data);
+                }}
+              >
+                {t("us_view_subordinates")}
+              </Button>
+            </div>
             <SelectField
               id={`actions-${row.original.id}`}
               value={actionSelectedMap[row.original.id] || ""}
@@ -223,11 +229,11 @@ const UserSearch = () => {
               }}
               options={actions.map((d) => ({
                 value: String(d.id),
-                label: d.name ?? "",
+                label: i18n.language === "en" ? d.id : d.name,
               }))}
               required={false}
               selectWidth="w-40"
-              placeholder="操作"
+              placeholder={t("us_select_all")}
             />
           </div>
         );
@@ -237,41 +243,36 @@ const UserSearch = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold">User Search</h2>
-      <Card className="max-w-2xl w-full p-4">
-        <CardContent>
-          <div className="flex gap-4">
-            <div className="w-full">
-              <InputField
-                id="account"
-                label="帳號"
-                type="text"
-                onChange={(e) => {
-                  setAccount(e.target.value);
-                }}
-              />
-            </div>
-            <div className="w-full">
-              <InputField
-                id="creator_account"
-                label="上級帳號"
-                type="text"
-                value={creatorAccount}
-                onChange={(e) => {
-                  setCreatorAccount(e.target.value);
-                }}
-              />
-            </div>
-          </div>
-          <div>
-            <Button variant="info" type="button" onClick={() => fetchUser()}>
-              <Icons.save />
-              Search
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-      <DataTable columns={columns} data={users} title="用户搜索" />
+      <div className="flex gap-4 w-1/2">
+        <div className="w-full">
+          <InputField
+            id="account"
+            label={t("us_account")}
+            type="text"
+            onChange={(e) => {
+              setAccount(e.target.value);
+            }}
+          />
+        </div>
+        <div className="w-full">
+          <InputField
+            id="creator_account"
+            label={t("us_parent_account")}
+            type="text"
+            value={creatorAccount}
+            onChange={(e) => {
+              setCreatorAccount(e.target.value);
+            }}
+          />
+        </div>
+      </div>
+      <div>
+        <Button variant="info" type="button" onClick={() => fetchUser()}>
+          <Icons.save />
+          {t("common_search")}
+        </Button>
+      </div>
+      <DataTable columns={columns} data={users} title={t("us_title")} />
       <BasePagination
         currentPage={currentPage}
         totalItems={totalItems}
