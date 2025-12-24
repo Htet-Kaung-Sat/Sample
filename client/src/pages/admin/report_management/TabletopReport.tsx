@@ -6,15 +6,17 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { TabletopReports } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const TabletopReport = () => {
   const [tabletopReports, setTabletopReports] = useState<TabletopReports[]>([]);
   const { setIsLoading } = useLoading();
+  const { t } = useTranslation();
   const columns: ColumnDef<TabletopReports>[] = [
-    { accessorKey: "desk_no", header: "台号" },
+    { accessorKey: "desk_no", header: t("tr_no") },
     {
       accessorKey: "name",
-      header: "台名",
+      header: t("tr_name"),
       cell: ({ row }) => {
         const content = row.original.name;
         const isTotalsRow = row.original.desk_no === "";
@@ -25,11 +27,11 @@ const TabletopReport = () => {
         );
       },
     },
-    { accessorKey: "total_amount", header: "下注" },
-    { accessorKey: "valid_total_amount", header: "有效投注" },
+    { accessorKey: "total_amount", header: t("tr_bet") },
+    { accessorKey: "valid_total_amount", header: t("tr_valid_bet") },
     {
       accessorKey: "win_lose_total_amount",
-      header: "输赢",
+      header: t("tr_win_lose"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
@@ -37,8 +39,8 @@ const TabletopReport = () => {
         );
       },
     },
-    { accessorKey: "wash_code_volume", header: "洗码量" },
-    { accessorKey: "water_bill", header: "水费" },
+    { accessorKey: "wash_code_volume", header: t("tr_wash_code_volume") },
+    { accessorKey: "water_bill", header: t("tr_fee") },
   ];
   const totals = useMemo(() => {
     if (!tabletopReports.length) return null;
@@ -47,14 +49,14 @@ const TabletopReport = () => {
     return {
       id: -1,
       desk_no: "",
-      name: "合計",
+      name: t("tr_total"),
       total_amount: sum("total_amount"),
       valid_total_amount: sum("valid_total_amount"),
       win_lose_total_amount: sum("win_lose_total_amount"),
       wash_code_volume: sum("wash_code_volume"),
       water_bill: sum("water_bill"),
     } as TabletopReports;
-  }, [tabletopReports]);
+  }, [tabletopReports, t]);
 
   const tableTopTotals = useMemo(
     () => (totals ? [...tabletopReports, totals] : tabletopReports),
@@ -87,7 +89,11 @@ const TabletopReport = () => {
         commonPageSize={0}
       ></CommonSearchPanel>
       <div className="mt-2">
-        <DataTable columns={columns} data={tableTopTotals} title={"台面报表"} />
+        <DataTable
+          columns={columns}
+          data={tableTopTotals}
+          title={t("tr_title")}
+        />
       </div>
     </div>
   );

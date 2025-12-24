@@ -8,6 +8,7 @@ import type { DailyReports } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const DailyReport = () => {
   const [customerAccount, setCustomerAccount] = useState("");
@@ -15,6 +16,7 @@ const DailyReport = () => {
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { setIsLoading } = useLoading();
+  const { t } = useTranslation();
 
   const handleSearch = async (startDate: string, endDate: string) => {
     const filters = {
@@ -39,13 +41,13 @@ const DailyReport = () => {
   };
 
   const columns: ColumnDef<DailyReports>[] = [
-    { accessorKey: "date", header: "日期" },
-    { accessorKey: "total_amount", header: "总投注额" },
-    { accessorKey: "valid_total_amount", header: "有效投注额" },
-    { accessorKey: "wash_code_amount", header: "洗码额" },
+    { accessorKey: "date", header: t("dr_date") },
+    { accessorKey: "total_amount", header: t("dr_total_bets") },
+    { accessorKey: "valid_total_amount", header: t("dr_valid_bets") },
+    { accessorKey: "wash_code_amount", header: t("dr_wash_code_amount") },
     {
       accessorKey: "win_lose_total_amount",
-      header: "输赢",
+      header: t("dr_wins_losses"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
@@ -53,10 +55,10 @@ const DailyReport = () => {
         );
       },
     },
-    { accessorKey: "wash_code_payment", header: "洗码款" },
+    { accessorKey: "wash_code_payment", header: t("dr_wash_code_payment") },
     {
       accessorKey: "total_win_lose",
-      header: "总输赢",
+      header: t("dr_total_wins_losses"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (

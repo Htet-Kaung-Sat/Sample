@@ -29,6 +29,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { InferType } from "yup";
@@ -47,6 +48,7 @@ const TopUp = () => {
   const navigate = useNavigate();
   type FormValues = InferType<typeof TopUpSchema>;
   const [formDataCache, setFormDataCache] = useState<FormValues | null>(null);
+  const { t } = useTranslation();
 
   const {
     register,
@@ -127,11 +129,11 @@ const TopUp = () => {
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "account",
-      header: "帐号",
+      header: t("tu_account"),
     },
     {
       accessorKey: "balance",
-      header: "金额",
+      header: t("tu_amount"),
     },
   ];
 
@@ -148,16 +150,16 @@ const TopUp = () => {
                 <TableHeader className="bg-black">
                   <TableRow>
                     <TableHead className="!text-center !text-white">
-                      金额
+                      {t("tu_amount")}
                     </TableHead>
                     <TableHead className="!text-center !text-white">
-                      实给金额
+                      {t("tu_actual_amount")}
                     </TableHead>
                     <TableHead className="!text-center !text-white">
-                      来源
+                      {t("tu_source")}
                     </TableHead>
                     <TableHead className="!text-center !text-white">
-                      备注
+                      {t("tu_remark")}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -196,12 +198,18 @@ const TopUp = () => {
                                         : "!focus:ring-blue-500 !focus-visible:ring-blue-200"
                                     }
                                   >
-                                    <SelectValue placeholder="请选择" />
+                                    <SelectValue
+                                      placeholder={t("please_select")}
+                                    />
                                   </SelectTrigger>
                                 </ErrorTooltip>
                                 <SelectContent>
-                                  <SelectItem value="1">上分</SelectItem>
-                                  <SelectItem value="2">下分</SelectItem>
+                                  <SelectItem value="1">
+                                    {t("increase_balance")}
+                                  </SelectItem>
+                                  <SelectItem value="2">
+                                    {t("decrease_balance")}
+                                  </SelectItem>
                                 </SelectContent>
                               </Select>
                             </>
@@ -229,11 +237,11 @@ const TopUp = () => {
                 onClick={() => navigate("/admin/user_management/member")}
               >
                 <Icons.undo2 />
-                Cancel
+                {t("cancel")}
               </Button>
               <Button variant="info" type="submit" disabled={isLoading}>
                 <Icons.save />
-                Save
+                {t("save")}
               </Button>
             </div>
           </form>

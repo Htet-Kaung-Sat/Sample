@@ -15,6 +15,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { Role, UpperLevelAgentBetRange, UserRateLimitType } from "@/types";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -40,7 +41,8 @@ const RedLimitConfiguration = () => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const { isLoading, setIsLoading } = useLoading();
   const navigate = useNavigate();
-
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === "en";
   const [userRole, setUserRole] = useState<Role | null>(null);
   const [userRateLimitIds, setUserRateLimitIds] = useState<UserRateLimitType[]>(
     []
@@ -64,7 +66,10 @@ const RedLimitConfiguration = () => {
       const data = await getUser(Number(userId));
       setUserRole(data.role ?? null);
       setValue("account", data.account);
-      setValue("role_name", data.role?.chinese_name ?? "");
+      setValue(
+        "role_name",
+        isEn ? data.role?.name ?? "" : data.role?.chinese_name ?? ""
+      );
 
       const creatorAccountFromUser = data.creator_account;
 
@@ -128,7 +133,7 @@ const RedLimitConfiguration = () => {
     if (!userId) return;
     fetchMember();
     fetchUserRateLimits();
-  }, [userId]);
+  }, [userId, t]);
 
   const groupedBetRanges = useMemo(() => {
     const grouped: Record<number, UpperLevelAgentBetRange[]> = {};
@@ -220,26 +225,29 @@ const RedLimitConfiguration = () => {
           <div className="flex flex-col gap-4 w-200 p-5">
             <InputField
               id="account"
-              label="帳號"
+              label={t("rl_account")}
               readOnly
               registerProps={register("account")}
               error={errors.account?.message}
             />
             <InputField
               id="role_name"
-              label="登錄名"
+              label={t("rl_role_name")}
               readOnly
               registerProps={register("role_name")}
             />
 
-            <h3>投注區間</h3>
+            <h3>{t("rl_bet_range")}</h3>
             {Object.entries(groupedBetRanges).map(([gameIdStr, ranges]) => {
               const gameId = Number(gameIdStr);
               const gameName = ranges[0].game_name;
+              const gameEngName = ranges[0].game_eng_name;
 
               return (
                 <div key={gameId} className="flex flex-row gap-12 items-start">
-                  <Label className="text-sm font-medium w-20">{gameName}</Label>
+                  <Label className="text-sm font-medium w-20">
+                    {isEn ? gameEngName : gameName}
+                  </Label>
 
                   {userRole?.name === "member" ? (
                     <RadioGroup
@@ -309,10 +317,10 @@ const RedLimitConfiguration = () => {
                   }
                 }}
               >
-                <Icons.undo2 /> Cancel
+                <Icons.undo2 /> {t("cancel")}
               </Button>
               <Button variant="info" type="submit">
-                <Icons.save /> Save
+                <Icons.save /> {t("save")}
               </Button>
             </div>
           </div>
