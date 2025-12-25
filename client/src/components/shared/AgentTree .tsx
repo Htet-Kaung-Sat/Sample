@@ -4,9 +4,10 @@ import InputField from "./InputField";
 import { Button } from "../ui/button";
 import { checkExistOrNotAgents, getAgentTrees } from "@/api/admin/user";
 import ConfirmDialog from "./ConfirmDialog";
-import { useNavigate } from "react-router-dom";
 import { useUserManagement } from "@/contexts/UserManagementContext";
 import { User } from "@/types/User";
+import { useTranslation } from "react-i18next";
+import { useLoading } from "@/contexts/LoadingContext";
 
 interface AgentTreePanelProps {
   onSearch: (
@@ -16,15 +17,18 @@ interface AgentTreePanelProps {
   ) => void;
   commonPage?: number | undefined;
   commonPageSize?: number | undefined;
+  refreshTrigger?: number;
 }
 
 const AgentTree: React.FC<AgentTreePanelProps> = ({
   onSearch,
   commonPage = 0,
   commonPageSize = 0,
+  refreshTrigger = 0,
 }) => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
+  const { setIsLoading } = useLoading();
   const {
     agents,
     setAgents,
@@ -34,11 +38,9 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
     setCommonAccount,
   } = useUserManagement();
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
-  const navigate = useNavigate();
   const findAncestors = (accountId: string, agents: User[]): User[] => {
     let currentAgent = agents.find((a) => a.account === accountId);
     const path: User[] = [];
-
     while (currentAgent && currentAgent.creator_account) {
       const parent = agents.find(
         (a) => a.account === currentAgent?.creator_account
@@ -91,6 +93,15 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
     }
   }, []);
 
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      const targetAccount = selected || loginUser?.account;
+      if (targetAccount) {
+        triggerSearch(targetAccount);
+      }
+    }
+  }, [refreshTrigger]);
+
   const triggerSearch = async (accountToSearch: string) => {
     setSelected(accountToSearch);
     setCommonAccount(accountToSearch);
@@ -99,10 +110,10 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
   };
 
   const handleSearchClick = async () => {
+    setIsLoading(true);
     if (commonAccount === "") {
       if (loginUser?.account) {
         triggerSearch(loginUser?.account);
-        setCommonAccount("");
       }
     } else {
       const res = await checkExistOrNotAgents({ account: commonAccount });
@@ -112,6 +123,7 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
         setErrorDialogOpen(true);
       }
     }
+    setIsLoading(false);
   };
 
   const fetchAgents = async (searchAccount: string | undefined) => {
@@ -124,14 +136,17 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
       console.error("Fetch Error:", error);
     }
   };
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === "en";
+  const dynamicLabelWidth = isEn ? "md:w-26" : "md:w-16";
 
   return (
     <div className="familyBox MarginTop10">
       <div className="flex mb-4 w-full md:w-1/2 lg:w-1/4">
         <InputField
           id="commonAccountInput"
-          label="代理帐号"
-          labelWidth="w-14"
+          label={t("at_account")}
+          labelWidth={dynamicLabelWidth}
           inputWidth="w-50"
           value={commonAccount}
           required={false}
@@ -147,7 +162,7 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
             handleSearchClick();
           }}
         >
-          查找
+          {t("at_search")}
         </Button>
       </div>
       <div className="familOneBox gap-4 items-center">
@@ -235,10 +250,10 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
           if (loginUser?.account) {
             setSelected(loginUser?.account);
           }
-          navigate("/admin/user_management/basic_information");
+          triggerSearch(String(loginUser?.account));
         }}
         status="fail"
-        message={"查无资料"}
+        message={t("no_data")}
       />
     </div>
   );

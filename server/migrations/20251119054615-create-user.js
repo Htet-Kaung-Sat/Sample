@@ -68,7 +68,7 @@ module.exports = {
         type: Sequelize.BOOLEAN,
       },
       share_rate: {
-        type: Sequelize.DECIMAL(10, 2),
+        type: Sequelize.INTEGER,
       },
       permission: {
         type: Sequelize.STRING,

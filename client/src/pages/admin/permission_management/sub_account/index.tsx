@@ -1,4 +1,4 @@
-import { getUsers } from "@/api/admin/User";
+import { getUsers } from "@/api/admin/user";
 import BasePagination from "@/components/shared/BasePagination";
 import DataTable from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";

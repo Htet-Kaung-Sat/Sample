@@ -1,5 +1,6 @@
 //General
 const requiredMsg = (field: string) => `${field}是必填栏位`;
+const notSpaceMsg = (field: string) => `${field}中不得包含空格`;
 const mismatchMsg = (field1: string, field2: string) =>
   `${field1}与${field2}不相符`;
 const minLengthMsg = (field: string, len: number) =>
@@ -50,6 +51,7 @@ const maxDateMsg = (field: string, date: string) =>
 
 export {
   requiredMsg,
+  notSpaceMsg,
   mismatchMsg,
   minLengthMsg,
   maxLengthMsg,

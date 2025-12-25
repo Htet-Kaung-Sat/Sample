@@ -1,5 +1,5 @@
 import { getRoles } from "@/api/admin/role";
-import { createUser, getUser, updateUser } from "@/api/admin/User";
+import { createUser, getUser, updateUser } from "@/api/admin/user";
 import CheckboxField from "@/components/shared/CheckboxField";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
@@ -275,197 +275,179 @@ const Form = () => {
 
   return (
     <div>
-      {!errorDialogOpen && !successDialogOpen ? (
-        <div>
-          <form onSubmit={handleSubmit(onSubmitValidate)} className="space-y-6">
-            <Controller
-              name="state"
-              control={control}
-              render={({ field }) => (
-                <SelectField
-                  id="state"
-                  label={t("saf_state")}
-                  labelWidth={dynamicLabelWidth}
-                  selectWidth="w-40"
-                  options={[
-                    { value: "offline", label: t("saf_offline") },
-                    { value: "online", label: t("saf_online") },
-                  ]}
-                  register={register("state")}
-                  value={field.value}
-                  onChange={(val) => field.onChange(val)}
-                />
-              )}
+      <form onSubmit={handleSubmit(onSubmitValidate)} className="space-y-6">
+        <Controller
+          name="state"
+          control={control}
+          render={({ field }) => (
+            <SelectField
+              id="state"
+              label={t("saf_state")}
+              labelWidth={dynamicLabelWidth}
+              selectWidth="w-40"
+              options={[
+                { value: "offline", label: t("saf_offline") },
+                { value: "online", label: t("saf_online") },
+              ]}
+              register={register("state")}
+              value={field.value}
+              onChange={(val) => field.onChange(val)}
             />
-
-            <div className="flex-1 min-w-[500px] max-w-[500px]">
-              <InputField
-                id="account"
-                label={t("saf_account")}
-                labelWidth={dynamicLabelWidth}
-                readOnly={!!id}
-                placeholder={t("saf_acc_holder")}
-                registerProps={register("account")}
-                error={errors.account?.message}
-              />
+          )}
+        />
+        <div className="flex-1 min-w-[500px] max-w-[500px]">
+          <InputField
+            id="account"
+            label={t("saf_account")}
+            labelWidth={dynamicLabelWidth}
+            readOnly={!!id}
+            placeholder={t("saf_acc_holder")}
+            registerProps={register("account")}
+            error={errors.account?.message}
+          />
+        </div>
+        <div className="flex-1 min-w-[500px] max-w-[500px]">
+          <InputField
+            id="name"
+            label={t("saf_name")}
+            labelWidth={dynamicLabelWidth}
+            registerProps={register("name")}
+            error={errors.name?.message}
+          />
+        </div>
+        {id && (
+          <>
+            <div className="flex items-center gap-4 flex-wrap">
+              <div className="flex-1 min-w-[500px] max-w-[500px]">
+                <InputField
+                  id="login_password"
+                  label={t("saf_login_password")}
+                  labelWidth={dynamicLabelWidth}
+                  type="password"
+                  registerProps={register("login_password")}
+                  error={errors.login_password?.message}
+                />
+              </div>
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <Icons.question size={20} />
+                <span className="text-base text-black">{t("saf_notice")}</span>
+              </div>
             </div>
-
-            <div className="flex-1 min-w-[500px] max-w-[500px]">
-              <InputField
-                id="name"
-                label={t("saf_name")}
-                labelWidth={dynamicLabelWidth}
-                registerProps={register("name")}
-                error={errors.name?.message}
-              />
-            </div>
-
-            {id && (
-              <>
-                <div className="flex items-center gap-4 flex-wrap">
-                  <div className="flex-1 min-w-[500px] max-w-[500px]">
-                    <InputField
-                      id="login_password"
-                      label={t("saf_login_password")}
-                      labelWidth={dynamicLabelWidth}
-                      type="password"
-                      registerProps={register("login_password")}
-                      error={errors.login_password?.message}
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 whitespace-nowrap">
-                    <Icons.question size={20} />
-                    <span className="text-base text-black">
-                      {t("saf_notice")}
-                    </span>
-                  </div>
-                </div>
-              </>
-            )}
-            <div className="flex-1 min-w-[500px] max-w-[500px]">
-              <InputField
-                id="password"
-                label={t("saf_password")}
-                labelWidth={dynamicLabelWidth}
-                type="password"
-                placeholder={t("saf_password_holder")}
-                required={!id}
-                registerProps={register("password")}
-                error={errors.password?.message}
-              />
-            </div>
-            <div className="flex-1 min-w-[500px] max-w-[500px]">
-              <InputField
-                id="confirm_password"
-                label={t("saf_confirm_password")}
-                labelWidth={dynamicLabelWidth}
-                type="password"
-                required={!id}
-                registerProps={register("confirm_password")}
-                error={errors.confirm_password?.message}
-              />
-            </div>
-            <div className="flex-1 min-w-[500px] max-w-[500px]">
-              <InputField
-                id="day_limit"
-                label={t("saf_day")}
-                labelWidth={dynamicLabelWidth}
-                type="number"
-                min={1}
-                max={90}
-                placeholder={t("saf_day_holder")}
-                registerProps={register("day_limit", { valueAsNumber: true })}
-                error={errors.day_limit?.message}
-              />
-            </div>
-            <div>
-              <h2 className="font-semibold text-lg">{t("saf_control_item")}</h2>
-              <Button
-                variant="info"
-                type="button"
-                className="mt-1"
-                onClick={handleSelectAll}
+          </>
+        )}
+        <div className="flex-1 min-w-[500px] max-w-[500px]">
+          <InputField
+            id="password"
+            label={t("saf_password")}
+            labelWidth={dynamicLabelWidth}
+            type="password"
+            placeholder={t("saf_password_holder")}
+            required={!id}
+            registerProps={register("password")}
+            error={errors.password?.message}
+          />
+        </div>
+        <div className="flex-1 min-w-[500px] max-w-[500px]">
+          <InputField
+            id="confirm_password"
+            label={t("saf_confirm_password")}
+            labelWidth={dynamicLabelWidth}
+            type="password"
+            required={!id}
+            registerProps={register("confirm_password")}
+            error={errors.confirm_password?.message}
+          />
+        </div>
+        <div className="flex-1 min-w-[500px] max-w-[500px]">
+          <InputField
+            id="day_limit"
+            label={t("saf_day")}
+            labelWidth={dynamicLabelWidth}
+            type="number"
+            min={1}
+            max={90}
+            placeholder={t("saf_day_holder")}
+            registerProps={register("day_limit", { valueAsNumber: true })}
+            error={errors.day_limit?.message}
+          />
+        </div>
+        <div>
+          <h2 className="font-semibold text-lg">{t("saf_control_item")}</h2>
+          <Button
+            variant="info"
+            type="button"
+            className="mt-1"
+            onClick={handleSelectAll}
+          >
+            {t("saf_select_all")}
+          </Button>
+          <div className="mt-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {groupedPermissions.map((group) => (
+              <div
+                key={group.key}
+                className="space-y-2 p-4"
+                style={{ backgroundColor: "rgba(0,0,0,0.1)" }}
               >
-                {t("saf_select_all")}
-              </Button>
-              <div className="mt-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                {groupedPermissions.map((group) => (
-                  <div
-                    key={group.key}
-                    className="space-y-2 p-4"
-                    style={{ backgroundColor: "rgba(0,0,0,0.1)" }}
-                  >
-                    <h3 className="font-medium text-lg">{t(group.value)}</h3>
-                    {group.items.map((item) => (
-                      <div key={item.key} className="flex items-center gap-3">
-                        <CheckboxField
-                          id={item.key}
-                          checked={selectedPermissions.includes(item.key)}
-                          onCheckedChange={() => togglePermission(item.key)}
-                          className="h-4 w-4 bg-white"
-                        />
-                        <Label
-                          htmlFor={item.key}
-                          className="text-sm cursor-pointer"
-                        >
-                          {t(item.value)}
-                        </Label>
-                      </div>
-                    ))}
+                <h3 className="font-medium text-lg">{t(group.value)}</h3>
+                {group.items.map((item) => (
+                  <div key={item.key} className="flex items-center gap-3">
+                    <CheckboxField
+                      id={item.key}
+                      checked={selectedPermissions.includes(item.key)}
+                      onCheckedChange={() => togglePermission(item.key)}
+                      className="h-4 w-4 bg-white"
+                    />
+                    <Label
+                      htmlFor={item.key}
+                      className="text-sm cursor-pointer"
+                    >
+                      {t(item.value)}
+                    </Label>
                   </div>
                 ))}
               </div>
-            </div>
-            <div
-              className="flex justify-end gap-2 py-5 "
-              style={{ backgroundColor: "rgba(0,0,0,0.1)" }}
-            >
-              <Button variant="info" type="submit" disabled={isLoading}>
-                {isLoading ? (
-                  <Icons.loader2 className="animate-spin" />
-                ) : (
-                  <Icons.save />
-                )}
-                {t("common_submit")}
-              </Button>
-              <Button
-                variant="destructive"
-                type="button"
-                className="me-5 p-4"
-                onClick={() => navigate("/admin/sub_account")}
-              >
-                <Icons.cross />
-                {t("common_destructive")}
-              </Button>
-            </div>
-          </form>
+            ))}
+          </div>
         </div>
-      ) : (
         <div
-          className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen || successDialogOpen
-              ? "bg-gray-200"
-              : "bg-[#483e39]"
-          }`}
+          className="flex justify-end gap-2 py-5 "
+          style={{ backgroundColor: "rgba(0,0,0,0.1)" }}
         >
-          <ConfirmDialog
-            open={errorDialogOpen}
-            onClose={() => setErrorDialogOpen(false)}
-            status="fail"
-            message={errorMessage ?? ""}
-          />
-          <ConfirmDialog
-            open={successDialogOpen}
-            onClose={() => {
-              setSuccessDialogOpen(false);
-              reset();
-              navigate("/admin/sub_account");
-            }}
-            status="success"
-            message={id ? t("saf_succes_modify") : t("saf_succes_add")}
-          />
+          <Button variant="info" type="submit" disabled={isLoading}>
+            {isLoading ? (
+              <Icons.loader2 className="animate-spin" />
+            ) : (
+              <Icons.save />
+            )}
+            {t("common_submit")}
+          </Button>
+          <Button
+            variant="destructive"
+            type="button"
+            className="me-5 p-4"
+            onClick={() => navigate("/admin/sub_account")}
+          >
+            <Icons.cross />
+            {t("common_destructive")}
+          </Button>
         </div>
-      )}
+      </form>
+      <ConfirmDialog
+        open={errorDialogOpen}
+        onClose={() => setErrorDialogOpen(false)}
+        status="fail"
+        message={errorMessage ?? ""}
+      />
+      <ConfirmDialog
+        open={successDialogOpen}
+        onClose={() => {
+          setSuccessDialogOpen(false);
+          reset();
+          navigate("/admin/sub_account");
+        }}
+        status="success"
+        message={id ? t("saf_succes_modify") : t("saf_succes_add")}
+      />
       <ConfirmDialog
         open={confirmDialogOpen}
         onClose={() => setConfirmDialogOpen(false)}

@@ -1,11 +1,13 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Outlet } from "react-router-dom";
+import { UserManagementProvider } from "@/contexts/UserManagementContext";
+import { useTranslation } from "react-i18next";
 
 const UserManagement = () => {
   const location = useLocation();
-  // decide active tab by last segment (account | password)
   const last = location.pathname.split("/").pop() || "basic_information";
+  const { t } = useTranslation();
 
   return (
     <div>
@@ -20,32 +22,34 @@ const UserManagement = () => {
               to="basic_information"
               className="block text-center w-full"
             >
-              基本信息
+              {t("basic_information")}
             </NavLink>
           </TabsTrigger>
           <TabsTrigger asChild value="new_user" className="flex-1 text-center">
             <NavLink to="new_user" className="block text-center w-full">
-              新增用户
+              {t("new_user")}
             </NavLink>
           </TabsTrigger>
-          <TabsTrigger asChild value="acting" className="flex-1 text-center">
-            <NavLink to="acting" className="block text-center w-full">
-              代理
+          <TabsTrigger asChild value="agent" className="flex-1 text-center">
+            <NavLink to="agent" className="block text-center w-full">
+              {t("agent")}
             </NavLink>
           </TabsTrigger>
           <TabsTrigger asChild value="member" className="flex-1 text-center">
             <NavLink to="member" className="block text-center w-full">
-              会员
+              {t("member")}
             </NavLink>
           </TabsTrigger>
         </TabsList>
         <TabsContent value="basic_information" />
         <TabsContent value="new_user" />
-        <TabsContent value="acting" />
+        <TabsContent value="agent" />
         <TabsContent value="member" />
       </Tabs>
       <div>
-        <Outlet />
+        <UserManagementProvider>
+          <Outlet />
+        </UserManagementProvider>
       </div>
     </div>
   );

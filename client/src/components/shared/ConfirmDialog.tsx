@@ -95,7 +95,7 @@ const ConfirmDialog = ({
               </Button>
 
               <Button
-                className="flex-1 bg-red-500 text-white font-bold"
+                className="flex-1 bg-red-600 hover:bg-red-600 text-white font-bold"
                 onClick={onClose}
               >
                 {t("dialog_cancel")}

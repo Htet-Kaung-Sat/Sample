@@ -1,4 +1,4 @@
-import { User } from "@/types";
+import { User } from "@/types/User";
 import { createContext, useContext, useState } from "react";
 
 interface UserManagementContextProps {

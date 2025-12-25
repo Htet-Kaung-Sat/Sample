@@ -6,32 +6,6 @@ const {
   updateBetSchema,
 } = require("../../validations/bet.validation.js");
 
-const createBet = async (req, res) => {
-  try {
-    const { error, value } = createBetSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-    const bet = await Bet.create(value);
-    response(res, 201, true, "Bet created successfully", { bet });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
-
-const updateBet = async (req, res) => {
-  try {
-    const { error, value } = updateBetSchema.validate(req.body);
-    if (error) return response(res, 400, false, error.details[0].message);
-
-    const bet = await Bet.findByPk(req.params.id);
-    if (!bet) return response(res, 404, false, "Bet not found");
-
-    await bet.update(value);
-    response(res, 200, true, "Bet updated successfully", { bet });
-  } catch (err) {
-    response(res, 500, false, "Server error", { error: err.message });
-  }
-};
-
 const getBets = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -90,6 +64,32 @@ const getBet = async (req, res) => {
   }
 };
 
+const createBet = async (req, res) => {
+  try {
+    const { error, value } = createBetSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+    const bet = await Bet.create(value);
+    response(res, 201, true, "Bet created successfully", { bet });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
+const updateBet = async (req, res) => {
+  try {
+    const { error, value } = updateBetSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+
+    const bet = await Bet.findByPk(req.params.id);
+    if (!bet) return response(res, 404, false, "Bet not found");
+
+    await bet.update(value);
+    response(res, 200, true, "Bet updated successfully", { bet });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
 const deleteBet = async (req, res) => {
   try {
     const bet = await Bet.findByPk(req.params.id);
@@ -112,9 +112,7 @@ const getBetLimitRange = async (req, res) => {
       SELECT
         g.id AS id,
         g.name AS game_name,
-        g.type AS game_eng_name,
         rr.name AS bet_name,
-        rr.key AS bet_eng_name,
         COALESCE(rl.min_bet, 0) AS game_min_bet,
         COALESCE(rl.max_bet, 0) AS game_max_bet,
         COALESCE(rrl.min_bet, rl.min_bet, 0) AS result_min_bet,
@@ -145,48 +143,11 @@ const getBetLimitRange = async (req, res) => {
   }
 };
 
-const getUpperLevelAgentRangeLimit = async (req, res) => {
-  try {
-    const { creator_account } = req.params;
-    if (!creator_account) 
-      return response(res, 400, false, "creator_account is required");
-
-    const query = `
-      SELECT 
-          url.id,
-          g.id AS game_id,
-          u.account AS account,
-          g.name AS game_name,
-          g.type AS game_eng_name,
-          rl.id AS rate_limit_id,
-          CONCAT(rl.min_bet, '-', rl.max_bet) AS bet_range 
-      FROM userratelimits AS url 
-      JOIN users AS u ON u.id = url.user_id 
-      JOIN ratelimits AS rl ON rl.id = url.rate_limit_id 
-      JOIN games AS g ON g.id = rl.game_id 
-      WHERE u.account = :creator_account
-      ORDER BY g.name ASC, rl.min_bet ASC
-    `;
-
-    const agentBetLimitRanges = await sequelize.query(query, {
-      replacements: { creator_account },
-      type: sequelize.QueryTypes.SELECT,
-    });
-
-    return response(res, 200, true, "UpperLevelAgentRateLimit ranges fetched successfully", {
-      agentBetLimitRanges,
-    });
-  } catch (error) {
-    return response(res, 500, false, "Server error", { error: error.message });
-  }
-};
-
 module.exports = {
-  createBet,
-  updateBet,
   getBets,
   getBet,
+  createBet,
+  updateBet,
   deleteBet,
-  getBetLimitRange,
-  getUpperLevelAgentRangeLimit
+  getBetLimitRange
 };

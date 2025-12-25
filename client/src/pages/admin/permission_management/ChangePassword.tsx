@@ -1,4 +1,4 @@
-import { getUser, updateUser } from "@/api/admin/User";
+import { getUser, updateUser } from "@/api/admin/user";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
@@ -129,129 +129,121 @@ const ChangePassword = () => {
 
   return (
     <div>
-      {!errorDialogOpen && !successDialogOpen ? (
-        <fieldset disabled={isLoading}>
-          <form onSubmit={handleSubmit(onSubmitValidate)} className="space-y-6">
-            <div className="flex flex-col gap-4">
-              <div className="w-full max-w-[500px]">
-                <InputField
-                  id="account"
-                  label={t("cp_account")}
-                  labelWidth={dynamicLabelWidth}
-                  type="text"
-                  defaultValue={user?.account || ""}
-                  readOnly
-                  required={true}
-                  horizontal={true}
-                  registerProps={register("account")}
-                  error={errors.account?.message}
-                />
-              </div>
-              <div className="w-full max-w-[500px]">
-                <InputField
-                  id="name"
-                  label={t("cp_name")}
-                  labelWidth={dynamicLabelWidth}
-                  type="text"
-                  defaultValue={user?.name || ""}
-                  required={true}
-                  horizontal={true}
-                  placeholder={t("cp_name")}
-                  registerProps={register("name")}
-                  error={errors.name?.message}
-                />
-              </div>
-              <div className="flex items-center gap-4 flex-wrap">
-                <div className="flex-1 min-w-[200px] max-w-[500px]">
+      {!illegal ? (
+        <div>
+          <fieldset disabled={isLoading}>
+            <form
+              onSubmit={handleSubmit(onSubmitValidate)}
+              className="space-y-6"
+            >
+              <div className="flex flex-col gap-4">
+                <div className="w-full max-w-[500px]">
                   <InputField
-                    id="password"
-                    label={t("cp_password")}
+                    id="account"
+                    label={t("cp_account")}
+                    labelWidth={dynamicLabelWidth}
+                    type="text"
+                    defaultValue={user?.account || ""}
+                    readOnly
+                    required={true}
+                    horizontal={true}
+                    registerProps={register("account")}
+                    error={errors.account?.message}
+                  />
+                </div>
+                <div className="w-full max-w-[500px]">
+                  <InputField
+                    id="name"
+                    label={t("cp_name")}
+                    labelWidth={dynamicLabelWidth}
+                    type="text"
+                    defaultValue={user?.name || ""}
+                    required={true}
+                    horizontal={true}
+                    placeholder={t("cp_name")}
+                    registerProps={register("name")}
+                    error={errors.name?.message}
+                  />
+                </div>
+                <div className="flex items-center gap-4 flex-wrap">
+                  <div className="flex-1 min-w-[200px] max-w-[500px]">
+                    <InputField
+                      id="password"
+                      label={t("cp_password")}
+                      labelWidth={dynamicLabelWidth}
+                      type="password"
+                      required={true}
+                      horizontal={true}
+                      placeholder={t("cp_password")}
+                      registerProps={register("password")}
+                      autocomplete="current-password"
+                      error={errors.password?.message}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    <Icons.question size={20} />
+                    <span className="text-base text-black">
+                      {t("cp_notice")}
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full max-w-[500px]">
+                  <InputField
+                    id="new_password"
+                    label={t("cp_new_password")}
                     labelWidth={dynamicLabelWidth}
                     type="password"
                     required={true}
                     horizontal={true}
-                    placeholder={t("cp_password")}
-                    registerProps={register("password")}
-                    autocomplete="current-password"
-                    error={errors.password?.message}
+                    placeholder={t("cp_new_password")}
+                    registerProps={register("new_password")}
+                    autocomplete="new_password"
+                    error={errors.new_password?.message}
                   />
                 </div>
-                <div className="flex items-center gap-2 whitespace-nowrap">
-                  <Icons.question size={20} />
-                  <span className="text-base text-black">{t("cp_notice")}</span>
+                <div className="w-full max-w-[500px]">
+                  <InputField
+                    id="confirm_password"
+                    label={t("cp_confirm_password")}
+                    labelWidth={dynamicLabelWidth}
+                    type="password"
+                    required={true}
+                    horizontal={true}
+                    placeholder={t("cp_confirm_password")}
+                    registerProps={register("confirm_password")}
+                    autocomplete="confirm_password"
+                    error={errors.confirm_password?.message}
+                  />
                 </div>
               </div>
-              <div className="w-full max-w-[500px]">
-                <InputField
-                  id="new_password"
-                  label={t("cp_new_password")}
-                  labelWidth={dynamicLabelWidth}
-                  type="password"
-                  required={true}
-                  horizontal={true}
-                  placeholder={t("cp_new_password")}
-                  registerProps={register("new_password")}
-                  autocomplete="new_password"
-                  error={errors.new_password?.message}
-                />
+              <div className="flex justify-end gap-2 mt-4">
+                <Button variant="info" type="submit" disabled={isLoading}>
+                  {isLoading ? (
+                    <Icons.loader2 className="animate-spin" />
+                  ) : (
+                    <Icons.save />
+                  )}
+                  {t("common_submit")}
+                </Button>
+                <Button
+                  variant="destructive"
+                  type="button"
+                  onClick={() => navigate("/admin")}
+                >
+                  <Icons.cross />
+                  {t("common_destructive")}
+                </Button>
               </div>
-              <div className="w-full max-w-[500px]">
-                <InputField
-                  id="confirm_password"
-                  label={t("cp_confirm_password")}
-                  labelWidth={dynamicLabelWidth}
-                  type="password"
-                  required={true}
-                  horizontal={true}
-                  placeholder={t("cp_confirm_password")}
-                  registerProps={register("confirm_password")}
-                  autocomplete="confirm_password"
-                  error={errors.confirm_password?.message}
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <Button variant="info" type="submit" disabled={isLoading}>
-                {isLoading ? (
-                  <Icons.loader2 className="animate-spin" />
-                ) : (
-                  <Icons.save />
-                )}
-                {t("common_submit")}
-              </Button>
-              <Button
-                variant="destructive"
-                type="button"
-                onClick={() => navigate("/admin")}
-              >
-                <Icons.cross />
-                {t("common_destructive")}
-              </Button>
-            </div>
-          </form>
-        </fieldset>
-      ) : (
-        <div
-          className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen || successDialogOpen
-              ? "bg-gray-200"
-              : "bg-[#483e39]"
-          }`}
-        >
-          {/* Error Dialog */}
+            </form>
+          </fieldset>
           <ConfirmDialog
             open={errorDialogOpen}
             onClose={() => {
               setErrorDialogOpen(false);
-              if (illegal) {
-                setIllegal(false);
-                navigate("/admin");
-              }
             }}
             status="fail"
             message={errorMessage ?? ""}
           />
-          {/* Success Dialog */}
           <ConfirmDialog
             open={successDialogOpen}
             onClose={() => {
@@ -261,16 +253,35 @@ const ChangePassword = () => {
             status="success"
             message={t("cp_success_password")}
           />
+          <ConfirmDialog
+            open={confirmDialogOpen}
+            onClose={() => {
+              setConfirmDialogOpen(false);
+            }}
+            onConfirm={onSubmit}
+            status="confirm"
+          />
+        </div>
+      ) : (
+        <div
+          className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
+            errorDialogOpen || successDialogOpen
+              ? "bg-gray-200"
+              : "bg-[#483e39]"
+          }`}
+        >
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
+              setErrorDialogOpen(false);
+              setIllegal(false);
+              navigate("/admin");
+            }}
+            status="fail"
+            message={errorMessage ?? ""}
+          />
         </div>
       )}
-      <ConfirmDialog
-        open={confirmDialogOpen}
-        onClose={() => {
-          setConfirmDialogOpen(false);
-        }}
-        onConfirm={onSubmit}
-        status="confirm"
-      />
     </div>
   );
 };

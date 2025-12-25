@@ -47,7 +47,7 @@ module.exports = (sequelize, DataTypes) => {
       bonus_rate: DataTypes.DECIMAL(10, 2),
       display_bonus: DataTypes.BOOLEAN,
       share_type: DataTypes.BOOLEAN,
-      share_rate: DataTypes.DECIMAL(10, 2),
+      share_rate: DataTypes.INTEGER,
       permission: DataTypes.STRING,
       day_limit:  DataTypes.INTEGER,
     },
