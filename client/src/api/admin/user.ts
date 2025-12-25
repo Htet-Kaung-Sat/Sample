@@ -53,6 +53,16 @@ export const checkExistOrNotAgents = async (
   return data;
 };
 
+export const userLockUnlock = async (filters = {}): Promise<Response> => {
+  const params = {
+    ...filters,
+  };
+  const { data } = await API.get("/admin/users/user_management/lock_unlock", {
+    params,
+  });
+  return data;
+};
+
 export interface updateUserBalance {
   amount: number;
   status: string;

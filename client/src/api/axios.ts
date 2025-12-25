@@ -60,10 +60,18 @@ API.interceptors.request.use(
             params: { account: loginUser.login_account },
             headers: { Authorization: `Bearer ${token}` },
           });
-          const currentPath = window.location.pathname
+          let currentPath = window.location.pathname
             .split("/")
             .filter(Boolean)
             .pop();
+          const pathSegments = window.location.pathname
+            .split("/")
+            .filter(Boolean);
+          const adminIndex = pathSegments.indexOf("admin");
+          const behindAdmin =
+            adminIndex !== -1 ? pathSegments[adminIndex + 1] : null;
+          currentPath =
+            behindAdmin === "user_management" ? "user_management" : currentPath;
           const permissionString = res1.data.data.users[0]?.permission;
           const isAllowed = permissionString?.split("|").includes(currentPath);
           if (res1.data.data.users[0]?.state !== "online") {

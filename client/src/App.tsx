@@ -16,9 +16,9 @@ import {
   UserManagement,
   BasicInformation,
   NewUser,
-  Acting,
-  /* MemberLayout, */
+  Agent,
   Member,
+  UserUpdateLayout,
   TopUp,
   /* MemberModifyStatus,
   MemberChangePassword, */
@@ -93,22 +93,22 @@ function App() {
             {
               index: true,
               element: <Navigate to="basic_information" replace />,
-            }, // default to account
+            },
             { path: "basic_information", element: <BasicInformation /> },
             { path: "new_user", element: <NewUser /> },
-            { path: "acting", element: <Acting /> },
+            { path: "agent", element: <Agent /> },
             { path: "member", element: <Member /> },
           ],
         },
         {
-          path: "member",
-          /* element: <MemberLayout />, */
+          path: "user_management/member/:id",
+          element: <UserUpdateLayout />,
           children: [
             { path: "topup", element: <TopUp /> },
             /* { path: "modify_status", element: <MemberModifyStatus /> },
-            { path: "user_change_password", element: <MemberChangePassword /> }, */
+            { path: "change_password", element: <MemberChangePassword /> }, */
             {
-              path: "red_limit_config",
+              path: "bet_limit_config",
               element: <MemberRedLimitConfiguration />,
             },
             /* { path: "update_nickname", element: <MemberNickName /> }, */

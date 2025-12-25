@@ -3,10 +3,11 @@ const Joi = require("joi");
 // Create User Validation
 const createUserSchema = Joi.object({
   role_id: Joi.number().integer().required(),
-  account: Joi.string().min(2).max(50).required(),
-  creator_account: Joi.string().min(2).max(50).optional(),
-  name: Joi.string().min(2).max(100).required(),
-  password: Joi.string().min(6).required(),
+  account: Joi.string().min(4).max(255).required(),
+  creator_account: Joi.string().min(4).max(255).required(),
+  name: Joi.string().min(2).max(255).required(),
+  password: Joi.string().min(6).max(255).required(),
+  level: Joi.number().optional(),
   login_password: Joi.string().allow("").optional(),
   state: Joi.string().valid("normal", 
          "suspension", 
@@ -27,12 +28,13 @@ const createUserSchema = Joi.object({
 // Update User Validation
 const updateUserSchema = Joi.object({
   role_id: Joi.number().integer().optional(),
-  account: Joi.string().min(2).max(255).optional(),
-  creator_account: Joi.string().min(2).max(50).optional(),
+  account: Joi.string().min(4).max(255).optional(),
+  creator_account: Joi.string().min(2).max(255).optional(),
   name: Joi.string().min(2).max(255).optional(),
-  password: Joi.string().min(6).optional(),
+  password: Joi.string().min(6).max(255).optional(),
+  oldPassword: Joi.string().min(6).max(255).optional(),
   login_password: Joi.string().allow("").optional(),
-  state: Joi.string().max(255).optional(),bonus_type: Joi.string().optional(),
+  state: Joi.string().max(255).optional(),
   bonus_type: Joi.string().optional(),
   bonus_rate: Joi.number().optional(),
   display_bonus: Joi.boolean().optional(),

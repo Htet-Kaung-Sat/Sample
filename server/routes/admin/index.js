@@ -10,7 +10,7 @@ const gameRoundRoutes = require("./gameRound.routes.js");
 const betRoutes = require("./bet.routes.js");
 const betResultRoutes = require("./betResult.routes.js");
 const roundResultRoutes = require("./roundResult.routes.js");
-const userRateLimitRoutes = require("./userRateLimit.routes.js");
+const userRateLimitRoutes = require("./user-rate-limit.routes.js");
 const operationLogRoutes = require("./operationLogs.routes.js")
 
 const router = express.Router();

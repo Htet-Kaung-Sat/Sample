@@ -17,6 +17,10 @@ export type ResponseData = {
     totalPages: number;
   };
 
+  users: User[];
+
+  rateLimits: RateLimit[]; // New User
+
   // betResult.ts
   codeLookups: CodeLookups[]; // Code Lookup Screen
   summaryResult: SummaryResults[]; // Code Lookup Screen
@@ -50,17 +54,8 @@ export type ResponseData = {
   // role.ts
   roles: Role[];
 
-  // user.ts
-  users: User[];
-
   //result rate limit
   betLimitRanges: BetLimitRange[]; // Account Information Screen
-
-  //upper level agent range limit
-  agentBetLimitRanges: UpperLevelAgentBetRange[]; // Account Information Screen
-
-  // user rate limit
-  userRateLimits?: UserRateLimitType[]; // rate limit edit screen
 
   // betresult.ts
 
@@ -83,6 +78,23 @@ export type DefaultSelect = {
   id: number;
   name: string;
   name_eng?: string;
+};
+
+export type RateLimit = {
+  id: number;
+  account: string;
+  game_id: number;
+  game_name: string;
+  rate_limit_id: number;
+  bet_rate: string;
+};
+
+export type NewUserRateLimitSave = {
+  user_id: number;
+  rate_limits: {
+    game_id?: number;
+    rate_limit_id: number;
+  }[];
 };
 
 // betResult.ts
@@ -317,38 +329,11 @@ export type Transaction = {
 export type BetLimitRange = {
   id: number;
   game_name: string;
-  game_eng_name?: string;
   bet_name: string;
-  bet_eng_name?: string;
   game_min_bet: number;
   game_max_bet: number;
   result_min_bet: number;
   result_max_bet: number;
-};
-//upper level agent range limit
-export type UpperLevelAgentBetRange = {
-  id: number;
-  account: string;
-  game_id: number;
-  game_name: string;
-  game_eng_name: string;
-  rate_limit_id: number;
-  bet_range: string;
-};
-
-// user rate limit
-export type UserRateLimitType = {
-  user_id: number;
-  rate_limit_id: number;
-};
-
-// user rate limit save
-export type UserRateLimit = {
-  user_id: number;
-  rate_limits: {
-    game_id?: number;
-    rate_limit_id: number;
-  }[];
 };
 
 export type OperationLogs = {

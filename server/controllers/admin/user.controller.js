@@ -84,14 +84,14 @@ const getUsers = async (req, res) => {
     if (order) options.order = order;
     if (include) options.include = include;
     if (usePagination && include) options.distinct = true;
-    if (req.query.onlyMemberAgent === 'true') {
+    if (req.query.onlyMemberAgent === "true") {
       options.include = options.include || [];
       options.include.push({
         model: Role,
-        as: 'role',
+        as: "role",
         where: {
           name: {
-            [Op.in]: ['member', 'agent'],
+            [Op.in]: ["member", "agent"],
           },
         },
       });
@@ -212,7 +212,7 @@ const getAgentTrees = async (req, res) => {
     const userRole = await Role.findOne({
       where: { id: req.user.role_id }
     });
-    const loginAccount = userRole.name === 'sub_account' ? req.user.creator_account : req.user.account;
+    const loginAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
     const account = req.query.account;
     let replacements = {};
     replacements.loginAccount = loginAccount;
@@ -283,7 +283,7 @@ const checkExistOrNotAgents = async (req, res) => {
     const userRole = await Role.findOne({
       where: { id: req.user.role_id }
     });
-    const loginAccount = userRole.name === 'sub_account' ? req.user.creator_account : req.user.account;
+    const loginAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
     const account = req.query.account;
     let replacements = {};
     const agents = await getAllHierarchyAgents(loginAccount)
@@ -306,6 +306,41 @@ const checkExistOrNotAgents = async (req, res) => {
       { replacements }
     );
     response(res, 200, true, "Agent Tree fetched successfully",  { users });
+  } catch (error) {
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+}
+
+const userLockUnlock = async (req, res) => {
+  try {
+    const { account, state: action } = req.query;
+    const targetRoles = await Role.findAll({
+      where: { name: ["member", "agent"] },
+      attributes: ["id"]
+    });
+    const roleIds = targetRoles.map(r => r.id);
+    let newState = "";
+    let oldState = "";
+    if (action === "lock") {
+      newState = "locking";
+      oldState = "normal";
+    } else if (action === "unlock") {
+      newState = "normal";
+      oldState = "locking";
+    } else {
+      return response(res, 400, false, "Invalid state action. Use 'lock' or 'unlock'.");
+    }
+    const [updatedCount] = await User.update(
+      { state: newState },
+      {
+        where: {
+          creator_account: account,
+          state: oldState,
+          role_id: roleIds
+        }
+      }
+    );
+    response(res, 200, true, "Users locking/Unlock updated successfully", {updatedCount});
   } catch (error) {
     response(res, 500, false, "Server error", { error: error.message });
   }
@@ -391,6 +426,7 @@ module.exports = {
   deleteUser,
   getAgentTrees,
   checkExistOrNotAgents,
+  userLockUnlock,
   getMemberAndUpperAgent,
   updateUserBalance,
 };

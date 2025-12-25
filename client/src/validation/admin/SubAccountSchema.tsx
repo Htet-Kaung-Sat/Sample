@@ -1,6 +1,7 @@
 import * as yup from "yup";
 import {
   minLengthMsg,
+  notSpaceMsg,
   passwordMatchMsg,
   requiredMsg,
 } from "../messages/ValidationMessages";
@@ -13,6 +14,7 @@ export const SubAccountSchema = yup
     account: yup
       .string()
       .min(4, minLengthMsg("新管理员密码", 4))
+      .matches(/^\S*$/, notSpaceMsg("帐号"))
       .required(requiredMsg("管理员帐号")),
     name: yup.string().required(requiredMsg("管理员名称")),
     login_password: yup.string().defined(),

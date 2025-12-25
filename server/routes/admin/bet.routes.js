@@ -6,7 +6,6 @@ const {
   getBet,
   deleteBet,
   getBetLimitRange,
-  getUpperLevelAgentRangeLimit
 } = require("../../controllers/admin/bet.controller.js");
 
 const router = express.Router();
@@ -17,5 +16,4 @@ router.put("/:id", updateBet);
 router.get("/:id", getBet);
 router.delete("/:id", deleteBet);
 router.get("/bet_limit/:id", getBetLimitRange);
-router.get("/upper_level_range_limit/:creator_account", getUpperLevelAgentRangeLimit);
 module.exports = router;

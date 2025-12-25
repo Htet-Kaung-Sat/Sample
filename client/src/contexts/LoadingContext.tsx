@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface Action {
   id: string;
@@ -57,14 +58,15 @@ export const LoadingProvider = ({
     window.addEventListener("balanceUpdate", handleUpdate);
     return () => window.removeEventListener("balanceUpdate", handleUpdate);
   }, []);
+  const { t } = useTranslation();
   const commonAction = [
-    { id: "topup", name: "充值" },
-    { id: "changestatus", name: "修改状态" },
-    { id: "changepassword", name: "修改密码" },
-    { id: "cardlimit", name: "限红配置" },
-    { id: "cardlimit1", name: "自动结算洗码" },
-    { id: "cardlimit2", name: "自动结算返点" },
-    { id: "changenickname", name: "修改昵称" },
+    { id: "user_topup", name: t("topup") },
+    { id: "user_modify_status", name: t("modify_status") },
+    { id: "user_change_password", name: t("change_password") },
+    { id: "bet_limit_config", name: t("bet_limit_config") },
+    { id: "auto_settle_wash_code", name: t("auto_settle_wash_code") },
+    { id: "auto_settle_rebate", name: t("auto_settle_rebate") },
+    { id: "user_change_name", name: t("change_name") },
   ];
 
   return (
