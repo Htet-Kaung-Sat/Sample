@@ -196,6 +196,11 @@ const UserSearch = () => {
             case "changenickname":
               navigate(`/admin/member/update_nickname?id=${row.original.id}`);
               break;
+            case "infoupdate":
+              navigate(
+                `/admin/user_management/member/${row.original.id}/update_info`
+              );
+              break;
             default:
               break;
           }
