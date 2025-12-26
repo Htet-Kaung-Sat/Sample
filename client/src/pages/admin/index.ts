@@ -12,6 +12,7 @@ export { default as UserUpdateLayout } from "../../layouts/admin/UserUpdateLayou
 /* export { default as MemberChangePassword } from "./personnel_management/MemberChangePassword";
 export { default as MemberModifyStatus } from "./personnel_management/MemberModifyStatus";
 export { default as MemberNickName } from "./personnel_management/MemberNickName"; */
+export { default as InfoUpdate } from "./personnel_management/user_management/InfoUpdate";
 export { default as MemberRedLimitConfiguration } from "./personnel_management/user_management/MemberRedLimitConfiguration";
 export { default as OnlinePlayer } from "./personnel_management/OnlinePlayer";
 export { default as PersonnelManagement } from "./personnel_management/PersonnelManagement";

@@ -39,6 +39,7 @@ import {
   DeskList,
   OperationLog,
   SubAccountForm,
+  InfoUpdate,
 } from "./pages/admin";
 import Error from "./pages/Error";
 import { OperatorHome, OperatorLogin } from "./pages/operator";
@@ -108,8 +109,8 @@ function App() {
             /* { path: "modify_status", element: <MemberModifyStatus /> },
             { path: "change_password", element: <MemberChangePassword /> }, */
             {
-              path: "bet_limit_config",
-              element: <MemberRedLimitConfiguration />,
+              path: "update_info",
+              element: <InfoUpdate />,
             },
             /* { path: "update_nickname", element: <MemberNickName /> }, */
           ],

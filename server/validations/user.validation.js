@@ -35,6 +35,7 @@ const updateUserSchema = Joi.object({
   oldPassword: Joi.string().min(6).max(255).optional(),
   login_password: Joi.string().allow("").optional(),
   state: Joi.string().max(255).optional(),
+  status: Joi.string().max(255).optional(),
   bonus_type: Joi.string().optional(),
   bonus_rate: Joi.number().optional(),
   display_bonus: Joi.boolean().optional(),
