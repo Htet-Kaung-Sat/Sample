@@ -77,7 +77,6 @@ export type ResponseData = {
 export type DefaultSelect = {
   id: number;
   name: string;
-  name_eng?: string;
 };
 
 export type RateLimit = {

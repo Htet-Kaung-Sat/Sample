@@ -1,7 +1,7 @@
 const { User, Role, sequelize } = require("../../models");
 const bcrypt = require("bcryptjs");
 const generateToken = require("../../utils/jwt");
-const { createOperationLog } = require("../admin/operationLog.controller.js");
+const { createOperationLog } = require("../admin/operation-log.controller.js");
 
 const login = async (req, res) => {
   const { account, password, equipment, browser, ip_address } = req.body;
@@ -15,6 +15,7 @@ const login = async (req, res) => {
       operated_user_id: user.id,
       action: "login",
       ip_location: ip_address,
+      operation_id: null,
       amount: null,
       remark: null
     };
@@ -42,7 +43,7 @@ const login = async (req, res) => {
 
     if(roleName === "sub_account" && user.state !== "online") {
       return res.status(403).json({
-        message: "帐号密码错误",
+        message: "登录失败 帐号禁止登录",
       });
     } else if(roleName === "agent" && user.state !== "normal") {
       return res.status(403).json({

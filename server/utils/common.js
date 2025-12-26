@@ -79,8 +79,9 @@ const getAllHierarchyAgents = async (account) => {
     }
 };
 
-const getAllHierarchyUsers = async (account) => {
+const getAllHierarchyUsers = async (account, notRoot = false) => {
     let replacements = { account };
+    const rootFilter = notRoot ? "AND da.level_depth > 0" : "";
     const sqlQuery = `
       WITH RECURSIVE AllDescendants AS ( 
         SELECT
@@ -113,6 +114,7 @@ const getAllHierarchyUsers = async (account) => {
         AllDescendants da 
       WHERE
         da.role_name in ('agent', 'member')
+        ${rootFilter}
       ORDER BY
         da.id DESC`;
     const results = await sequelize.query(sqlQuery, { replacements });

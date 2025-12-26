@@ -35,7 +35,6 @@ const updateUserSchema = Joi.object({
   oldPassword: Joi.string().min(6).max(255).optional(),
   login_password: Joi.string().allow("").optional(),
   state: Joi.string().max(255).optional(),
-  status: Joi.string().max(255).optional(),
   bonus_type: Joi.string().optional(),
   bonus_rate: Joi.number().optional(),
   display_bonus: Joi.boolean().optional(),
@@ -44,11 +43,14 @@ const updateUserSchema = Joi.object({
   permission: Joi.string().allow("").optional(),
   day_limit: Joi.number().integer().optional(),
   is_subaccount: Joi.boolean().optional(),
+  ip_location: Joi.string().optional(),
+  screen_name: Joi.string().optional(),
 });
 
 const updateUserBalanceSchema = Joi.object({
+  actual_amount: Joi.number().required(),
   amount: Joi.number().required(),
-  remark: Joi.string().min(2).max(100).optional(),
+  remark: Joi.string().optional(),
   status: Joi.string().required(),
   operator_user_id: Joi.number().integer().required(),
   operated_user_id: Joi.number().integer().required(),

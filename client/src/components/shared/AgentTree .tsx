@@ -77,27 +77,28 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
   const ancestorsForDisplay = ancestors.map((a) => ({ id: a.account }));
   const didFetch = useRef(false);
   useEffect(() => {
-    if (!didFetch.current) {
-      onSearch(commonAccount, commonPage, commonPageSize);
+    if (!didFetch.current && loginUser?.account) {
+      const initialAccount =
+        localStorage.getItem("upperUserAccount") ||
+        selected ||
+        loginUser.account;
+      localStorage.removeItem("upperUserAccount");
+      setSelected(initialAccount);
+      fetchAgents(initialAccount);
+      triggerSearch(initialAccount);
+      onSearch(String(initialAccount), commonPage, commonPageSize);
       didFetch.current = true;
     }
   }, [commonPage, commonPageSize]);
 
-  const didFetch1 = useRef(false);
-  useEffect(() => {
-    if (!didFetch1.current && loginUser?.account) {
-      setSelected(selected ? selected : loginUser?.account);
-      fetchAgents(selected ? selected : loginUser?.account);
-      triggerSearch(selected ? selected : loginUser?.account);
-      didFetch1.current = true;
-    }
-  }, []);
-
   useEffect(() => {
     if (refreshTrigger > 0) {
-      const targetAccount = selected || loginUser?.account;
-      if (targetAccount) {
-        triggerSearch(targetAccount);
+      const initialAccount =
+        localStorage.getItem("upperUserAccount") ||
+        selected ||
+        loginUser?.account;
+      if (initialAccount) {
+        triggerSearch(initialAccount);
       }
     }
   }, [refreshTrigger]);

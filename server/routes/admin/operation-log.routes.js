@@ -2,7 +2,7 @@ const express = require("express");
 const {
     getOperationLog,
     createOperationLog
-} = require("../../controllers/admin/operationLog.controller");
+} = require("../../controllers/admin/operation-log.controller");
 
 const router = express.Router();
 

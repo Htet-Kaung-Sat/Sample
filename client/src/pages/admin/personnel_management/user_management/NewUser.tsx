@@ -575,14 +575,14 @@ const NewUser = () => {
                             <div className="flex items-center gap-3">
                               <RadioGroupItem value="0" id="realpoint" />
                               <Label htmlFor="realpoint">
-                                {t("nu_share_true")}
+                                {t("nu_share_false")}
                               </Label>
                             </div>
                             {creator?.share_type && (
                               <div className="flex items-center gap-3">
                                 <RadioGroupItem value="1" id="proportional" />
                                 <Label htmlFor="proportional">
-                                  {t("nu_share_false")}
+                                  {t("nu_share_true")}
                                 </Label>
                               </div>
                             )}
@@ -695,9 +695,7 @@ const NewUser = () => {
       ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen || successDialogOpen
-              ? "bg-gray-200"
-              : "bg-[#483e39]"
+            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
           }`}
         >
           <ConfirmDialog
