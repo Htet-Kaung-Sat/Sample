@@ -20,10 +20,11 @@ import {
   Member,
   UserUpdateLayout,
   TopUp,
-  /* MemberModifyStatus,
-  MemberChangePassword, */
+  ModifyStatus,
+  UserChangePassword,
   MemberRedLimitConfiguration,
-  /* MemberNickName, */
+  NickName,
+  InfoUpdate,
   UserSearch,
   PlayerLoginLog,
   AccountInformation,
@@ -39,7 +40,6 @@ import {
   DeskList,
   OperationLog,
   SubAccountForm,
-  InfoUpdate,
 } from "./pages/admin";
 import Error from "./pages/Error";
 import { OperatorHome, OperatorLogin } from "./pages/operator";
@@ -106,13 +106,29 @@ function App() {
           element: <UserUpdateLayout />,
           children: [
             { path: "topup", element: <TopUp /> },
-            /* { path: "modify_status", element: <MemberModifyStatus /> },
-            { path: "change_password", element: <MemberChangePassword /> }, */
+            { path: "modify_status", element: <ModifyStatus /> },
+            { path: "change_password", element: <UserChangePassword /> },
             {
-              path: "update_info",
-              element: <InfoUpdate />,
+              path: "bet_limit_config",
+              element: <MemberRedLimitConfiguration />,
             },
-            /* { path: "update_nickname", element: <MemberNickName /> }, */
+            { path: "change_name", element: <NickName /> },
+            { path: "update_info", element: <InfoUpdate /> },
+          ],
+        },
+        {
+          path: "user_management/agent/:id",
+          element: <UserUpdateLayout />,
+          children: [
+            { path: "topup", element: <TopUp /> },
+            { path: "modify_status", element: <ModifyStatus /> },
+            { path: "change_password", element: <UserChangePassword /> },
+            {
+              path: "bet_limit_config",
+              element: <MemberRedLimitConfiguration />,
+            },
+            { path: "change_name", element: <NickName /> },
+            { path: "update_info", element: <InfoUpdate /> },
           ],
         },
         { path: "user_search", element: <UserSearch /> },

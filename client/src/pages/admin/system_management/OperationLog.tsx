@@ -7,7 +7,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { OperationLogs } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import dayjs from "dayjs";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -78,6 +78,21 @@ const OperationLog = () => {
     {
       accessorKey: "description",
       header: t("op_description"),
+      cell: ({ getValue }) => {
+        const rawString = String(getValue());
+        const lines = rawString.split(/<br\s*\/?>/i);
+
+        return (
+          <span>
+            {lines.map((line, index) => (
+              <React.Fragment key={index}>
+                {line}
+                {index < lines.length - 1 && <br />}
+              </React.Fragment>
+            ))}
+          </span>
+        );
+      },
     },
     {
       accessorKey: "operation_id",

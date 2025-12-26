@@ -20,7 +20,7 @@ import { TypographyH3 } from "@/components/ui/typographyH3";
 import { useLoading } from "@/contexts/LoadingContext";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/User";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router-dom";
 
@@ -130,6 +130,13 @@ export function AppSidebar() {
   );
   const { permission } = useLoading();
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (!location.pathname.includes("user_management")) {
+      localStorage.removeItem("upperUserAccount");
+      localStorage.removeItem("lowerUserAccount");
+    }
+  }, [location.pathname]);
 
   const sidebarItems = useMemo(() => {
     if (String(loginUser?.role) === "agent") {

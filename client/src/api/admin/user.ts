@@ -1,6 +1,15 @@
-import { Response, TopUpParam } from "@/types";
+import { Response } from "@/types";
 import API from "../axios";
 import { User } from "@/types/User";
+import { TopUpSchema } from "@/validation";
+import { InferType } from "yup";
+type TopUpParam = InferType<typeof TopUpSchema> & {
+  actual_amount: number | undefined;
+  operator_user_id: number | undefined;
+  operated_user_id: number | undefined;
+  action: string;
+  ip_location: string;
+};
 
 export const getUsers = async (filters = {}): Promise<Response> => {
   const params = {
@@ -63,36 +72,7 @@ export const userLockUnlock = async (filters = {}): Promise<Response> => {
   return data;
 };
 
-export interface updateUserBalance {
-  amount: number;
-  status: string;
-  remark?: string;
-  operator_user_id: number;
-  operated_user_id: number;
-  action: string;
-  ip_location: string;
-}
-
-export const getMemberAndUpperAgent = async (
-  filters = {}
-): Promise<Response> => {
-  const params = {
-    ...filters,
-  };
-  const { data } = await API.get("/admin/users/user_management/topup", {
-    params,
-  });
-  return data;
-};
-
-export const updateUserBalance = async (
-  upperUserId: string,
-  lowerUserId: string,
-  payload: TopUpParam
-) => {
-  const { data } = await API.put(
-    `/admin/users/lower_user/topup/${upperUserId}/${lowerUserId}`,
-    payload
-  );
+export const updateUserBalance = async (payload: TopUpParam) => {
+  const { data } = await API.put(`/admin/users/user_management/topup`, payload);
   return data;
 };

@@ -9,15 +9,18 @@ export { default as NewUser } from "./personnel_management/user_management/NewUs
 export { default as Agent } from "./personnel_management/user_management/Agent";
 export { default as Member } from "./personnel_management/user_management/Member";
 export { default as UserUpdateLayout } from "../../layouts/admin/UserUpdateLayout";
+export { default as TopUp } from "./personnel_management/user_management/TopUp";
+export { default as ModifyStatus } from "./personnel_management/user_management/ModifyStatus";
+export { default as UserChangePassword } from "./personnel_management/user_management/UserChangePassword";
+export { default as NickName } from "./personnel_management/user_management/NickName";
+export { default as InfoUpdate } from "./personnel_management/user_management/InfoUpdate";
 /* export { default as MemberChangePassword } from "./personnel_management/MemberChangePassword";
 export { default as MemberModifyStatus } from "./personnel_management/MemberModifyStatus";
 export { default as MemberNickName } from "./personnel_management/MemberNickName"; */
-export { default as InfoUpdate } from "./personnel_management/user_management/InfoUpdate";
 export { default as MemberRedLimitConfiguration } from "./personnel_management/user_management/MemberRedLimitConfiguration";
 export { default as OnlinePlayer } from "./personnel_management/OnlinePlayer";
 export { default as PersonnelManagement } from "./personnel_management/PersonnelManagement";
 export { default as PlayerLoginLog } from "./personnel_management/PlayerLoginLog";
-export { default as TopUp } from "./personnel_management/user_management/TopUp";
 export { default as UserSearch } from "./personnel_management/UserSearch";
 export { default as AccountInformation } from "./personnel_management/AccountInformation";
 export { default as BootReport } from "./report_management/BootReport";

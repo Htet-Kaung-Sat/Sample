@@ -5,6 +5,7 @@ import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
+import { getPublicIp } from "@/utils/PublicIp";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -86,8 +87,11 @@ const BasicInformation = () => {
     setConfirmDialogOpen(false);
     try {
       setIsLoading(true);
+      const ip_location = await getPublicIp();
       const payload = {
         account: accountNo,
+        screen_name: "基本信息",
+        ip_location: ip_location,
         state: state,
       };
       const response = await userLockUnlock(payload);
@@ -221,9 +225,7 @@ const BasicInformation = () => {
       ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen || successDialogOpen
-              ? "bg-gray-200"
-              : "bg-[#483e39]"
+            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
           }`}
         >
           <ConfirmDialog

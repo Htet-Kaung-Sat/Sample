@@ -1,6 +1,7 @@
 import { getUsers } from "@/api/admin/user";
 import AgentTree from "@/components/shared/AgentTree ";
 import BasePagination from "@/components/shared/BasePagination";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
 import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,9 @@ const Agent = () => {
   const [actionSelectedMap, setActionSelectedMap] = useState<
     Record<number, string>
   >({});
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [illegal, setIllegal] = useState(false);
   const { actions, setIsLoading } = useLoading();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -58,9 +62,15 @@ const Agent = () => {
       setAgentUsers(res.data.users);
       setUpperUserAccount(account);
       setTotalItems(res.data.pagination.total);
+      setIsLoading(false);
     } catch (error) {
-      console.error("Fetch Error:", error);
-    } finally {
+      if (error === "illegal") {
+        setIllegal(true);
+        setErrorMessage(t("dialog_illegal"));
+      } else {
+        setErrorMessage(String(error));
+      }
+      setErrorDialogOpen(true);
       setIsLoading(false);
     }
   };
@@ -149,14 +159,30 @@ const Agent = () => {
         const handleActionChange = (newValue: string) => {
           switch (newValue) {
             case "user_topup":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
+              localStorage.setItem(
+                "lowerUserAccount",
+                String(row.original.account)
+              );
               navigate(`/admin/user_management/agent/${row.original.id}/topup`);
               break;
             case "user_modify_status":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
               navigate(
                 `/admin/user_management/agent/${row.original.id}/modify_status`
               );
               break;
             case "user_change_password":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
               navigate(
                 `/admin/user_management/agent/${row.original.id}/change_password`
               );
@@ -200,25 +226,45 @@ const Agent = () => {
   ];
 
   return (
-    <div className="relative min-h-[400px]">
-      <Button variant="info"> {t("common_export")} </Button>
-      <div className="overflow-x-auto max-h-[500px] mt-1">
-        <DataTable columns={columns} data={agentUsers} />
-      </div>
-      <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
-        <BasePagination
-          currentPage={currentPage}
-          totalItems={totalItems}
-          initialLimit={pageSize}
-          onPageChange={handlePageChange}
-          onLimitChange={handleLimitChange}
-        />
-      </div>
-      <AgentTree
-        onSearch={handleAgentSearch}
-        commonPage={currentPage}
-        commonPageSize={pageSize}
-      />
+    <div>
+      {!illegal ? (
+        <div className="relative min-h-[400px]">
+          <Button variant="info"> {t("common_export")} </Button>
+          <div className="overflow-x-auto max-h-[500px] mt-1">
+            <DataTable columns={columns} data={agentUsers} />
+          </div>
+          <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+            <BasePagination
+              currentPage={currentPage}
+              totalItems={totalItems}
+              initialLimit={pageSize}
+              onPageChange={handlePageChange}
+              onLimitChange={handleLimitChange}
+            />
+          </div>
+          <AgentTree
+            onSearch={handleAgentSearch}
+            commonPage={currentPage}
+            commonPageSize={pageSize}
+          />
+        </div>
+      ) : (
+        <div
+          className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
+            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+          }`}
+        >
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
+              setErrorDialogOpen(false);
+              navigate("/admin");
+            }}
+            status="fail"
+            message={errorMessage ?? ""}
+          />
+        </div>
+      )}
     </div>
   );
 };
