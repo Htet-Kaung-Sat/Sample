@@ -15,6 +15,11 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { InferType } from "yup";
 
+type FormValues = InferType<typeof UserChangePasswordSchema> & {
+  screen_name: string;
+  ip_location: string;
+};
+
 const UserChangePassword = () => {
   const [user, setUser] = useState<User | null>(null);
   const [formDataCache, setFormDataCache] = useState<FormValues | null>(null);
@@ -24,6 +29,7 @@ const UserChangePassword = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [path, setPath] = useState("");
   const { isLoading, setIsLoading } = useLoading();
+  const [prohibited, setProhibited] = useState(false);
   const [illegal, setIllegal] = useState(false);
   const { id } = useParams();
   const navigate = useNavigate();
@@ -31,19 +37,17 @@ const UserChangePassword = () => {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language === "en";
   const dynamicLabelWidth = isEn ? "md:w-40" : "md:w-20";
-  type FormValues = InferType<typeof UserChangePasswordSchema> & {
-    screen_name: string;
-    ip_location: string;
-  };
 
   useEffect(() => {
-    if (location.pathname.includes("agent")) {
-      setPath("agent");
-    } else if (location.pathname.includes("member")) {
-      setPath("member");
+    if (!didFetch.current) {
+      if (location.pathname.includes("agent")) {
+        setPath("agent");
+      } else if (location.pathname.includes("member")) {
+        setPath("member");
+      }
+      fetchUser();
+      didFetch.current = true;
     }
-    fetchUser();
-    didFetch.current = true;
   }, []);
 
   const {
@@ -71,14 +75,22 @@ const UserChangePassword = () => {
       setValue("account", String(data.account));
       setIsLoading(false);
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
@@ -106,21 +118,30 @@ const UserChangePassword = () => {
         setSuccessDialogOpen(true);
       }
     } catch (error) {
-      if (error instanceof AxiosError) {
-        setErrorMessage(
-          error.response?.data?.message || t("ucp_error_message")
-        );
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage("An unexpected error occurred");
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(
+            error.response?.data?.message || t("ucp_error_message")
+          );
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setIsLoading(false);
-      setErrorDialogOpen(true);
     }
   };
 
   return (
     <div>
-      {!illegal ? (
+      {!illegal && !prohibited ? (
         <div>
           <fieldset disabled={isLoading}>
             <form onSubmit={handleSubmit(onSubmitValidate)}>

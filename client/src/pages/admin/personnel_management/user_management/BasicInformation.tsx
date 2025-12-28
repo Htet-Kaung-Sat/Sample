@@ -4,6 +4,7 @@ import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InputField from "@/components/shared/InputField";
 import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
+import { ModifyUser } from "@/types";
 import { User } from "@/types/User";
 import { getPublicIp } from "@/utils/PublicIp";
 import { AxiosError } from "axios";
@@ -26,6 +27,7 @@ const BasicInformation = () => {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [dialogMessage, setDialogMessage] = useState("");
+  const [prohibited, setProhibited] = useState(false);
   const [illegal, setIllegal] = useState(false);
   const { isLoading, setIsLoading } = useLoading();
   const navigate = useNavigate();
@@ -58,28 +60,36 @@ const BasicInformation = () => {
       );
       setIsLoading(false);
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
   const handleConfirmLock = () => {
     setDialogMessage(t("bi_lock_message"));
     setTitle(t("bi_locking"));
-    setState("lock");
+    setState("locking");
     setConfirmDialogOpen(true);
   };
 
   const handleConfirmUnlock = () => {
     setDialogMessage(t("bi_unlock_message"));
     setTitle(t("bi_unlocking"));
-    setState("unlock");
+    setState("normal");
     setConfirmDialogOpen(true);
   };
 
@@ -88,11 +98,12 @@ const BasicInformation = () => {
     try {
       setIsLoading(true);
       const ip_location = await getPublicIp();
-      const payload = {
-        account: accountNo,
+      const payload: ModifyUser = {
+        account: String(accountNo),
         screen_name: "基本信息",
         ip_location: ip_location,
         state: state,
+        event: "locking",
       };
       const response = await userLockUnlock(payload);
       setIsLoading(false);
@@ -100,13 +111,22 @@ const BasicInformation = () => {
         setSuccessDialogOpen(true);
       }
     } catch (error) {
-      if (error instanceof AxiosError) {
-        setErrorMessage(error.response?.data?.message);
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage("An unexpected error occurred");
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message || t("bi_error_lock"));
+        } else {
+          setErrorMessage(t("bi_error_lock"));
+        }
+        setIsLoading(false);
+        setErrorDialogOpen(true);
       }
-      setIsLoading(false);
-      setErrorDialogOpen(true);
     }
   };
 
@@ -117,7 +137,7 @@ const BasicInformation = () => {
 
   return (
     <div>
-      {!illegal ? (
+      {!illegal && !prohibited ? (
         <div>
           <div className="flex justify-start gap-2">
             <Button

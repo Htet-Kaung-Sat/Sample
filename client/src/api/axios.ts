@@ -44,7 +44,7 @@ API.interceptors.request.use(
           });
           if (res.data.data.users[0]?.state !== "normal") {
             handleGlobalLogout();
-            return Promise.reject("User status not normal");
+            return Promise.reject("prohibited");
           } else {
             const event = new CustomEvent("balanceUpdate", {
               detail: {
@@ -76,7 +76,7 @@ API.interceptors.request.use(
           const isAllowed = permissionString?.split("|").includes(currentPath);
           if (res1.data.data.users[0]?.state !== "online") {
             handleGlobalLogout();
-            return Promise.reject("Sub-account not online");
+            return Promise.reject("prohibited");
           } else if (!isAllowed && !isAtAdminPage) {
             return Promise.reject("illegal");
           } else {

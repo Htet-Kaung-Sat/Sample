@@ -24,6 +24,7 @@ const ChangePassword = () => {
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [prohibited, setProhibited] = useState(false);
   const [illegal, setIllegal] = useState(false);
   const [formDataCache, setFormDataCache] = useState<FormValues | null>(null);
   const { isLoading, setIsLoading } = useLoading();
@@ -71,13 +72,22 @@ const ChangePassword = () => {
         confirm_password: "",
       });
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
     }
   };
 
@@ -104,32 +114,43 @@ const ChangePassword = () => {
       if (response.success) {
         setSuccessDialogOpen(true);
       }
-    } catch (error: unknown) {
-      if (error instanceof AxiosError) {
-        if (isEn) {
-          if (
-            error.response?.data?.message === "管理员密码与旧管理员密码不相符"
-          ) {
-            setErrorMessage(
-              "The administrator password does not match the old administrator password."
-            );
+    } catch (error) {
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
+      } else {
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          if (isEn) {
+            if (
+              error.response?.data?.message === "管理员密码与旧管理员密码不相符"
+            ) {
+              setErrorMessage(
+                "The administrator password does not match the old administrator password."
+              );
+            } else {
+              setErrorMessage("Password change failed.");
+            }
           } else {
-            setErrorMessage("Password change failed.");
+            setErrorMessage(
+              error.response?.data?.message || t("cp_error_password")
+            );
           }
         } else {
-          setErrorMessage(error.response?.data?.message || "修改密码失败");
+          setErrorMessage(t("cp_error_password"));
         }
-      } else {
-        setErrorMessage("An unexpected error occurred");
+        setIsLoading(false);
+        setErrorDialogOpen(true);
       }
-      setIsLoading(false);
-      setErrorDialogOpen(true);
     }
   };
 
   return (
     <div>
-      {!illegal ? (
+      {!illegal && !prohibited ? (
         <div>
           <fieldset disabled={isLoading}>
             <form

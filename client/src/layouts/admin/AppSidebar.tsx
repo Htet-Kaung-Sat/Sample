@@ -134,7 +134,6 @@ export function AppSidebar() {
   useEffect(() => {
     if (!location.pathname.includes("user_management")) {
       localStorage.removeItem("upperUserAccount");
-      localStorage.removeItem("lowerUserAccount");
     }
   }, [location.pathname]);
 

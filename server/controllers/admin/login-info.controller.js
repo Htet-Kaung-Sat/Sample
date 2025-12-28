@@ -1,7 +1,7 @@
 const { Op } = require("sequelize");
 const { LoginInfo, User } = require("../../models/index.js");
 const { response } = require("../../utils/response.js");
-const { loginSchema } = require("../../validations/loginInfo.validation.js");
+const { loginSchema } = require("../../validations/login-info.validation.js");
 
 const getLoginInfos = async (req, res) => {
   try {

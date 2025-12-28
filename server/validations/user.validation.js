@@ -47,6 +47,20 @@ const updateUserSchema = Joi.object({
   screen_name: Joi.string().optional(),
 });
 
+const updateBasicInformationSchema = Joi.object({
+  account: Joi.string().min(4).max(255).optional(),
+  screen_name: Joi.string().optional(),
+  ip_location: Joi.string().optional(),
+  state: Joi.string().valid("normal", 
+         "suspension", 
+         "freeze", 
+         "locking", 
+         "online", 
+         "offline").optional(),
+  event: Joi.string().optional(),
+  locking: Joi.string().valid("normal", "locking").optional(),
+})
+
 const updateUserBalanceSchema = Joi.object({
   actual_amount: Joi.number().required(),
   amount: Joi.number().required(),
@@ -67,5 +81,6 @@ const updateUserBalanceSchema = Joi.object({
 module.exports = {
   createUserSchema,
   updateUserSchema,
+  updateBasicInformationSchema,
   updateUserBalanceSchema
 };

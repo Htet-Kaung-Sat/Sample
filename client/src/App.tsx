@@ -22,7 +22,7 @@ import {
   TopUp,
   ModifyStatus,
   UserChangePassword,
-  MemberRedLimitConfiguration,
+  RedLimitConfiguration,
   NickName,
   InfoUpdate,
   UserSearch,
@@ -110,7 +110,7 @@ function App() {
             { path: "change_password", element: <UserChangePassword /> },
             {
               path: "bet_limit_config",
-              element: <MemberRedLimitConfiguration />,
+              element: <RedLimitConfiguration />,
             },
             { path: "change_name", element: <NickName /> },
             { path: "update_info", element: <InfoUpdate /> },
@@ -125,7 +125,7 @@ function App() {
             { path: "change_password", element: <UserChangePassword /> },
             {
               path: "bet_limit_config",
-              element: <MemberRedLimitConfiguration />,
+              element: <RedLimitConfiguration />,
             },
             { path: "change_name", element: <NickName /> },
             { path: "update_info", element: <InfoUpdate /> },

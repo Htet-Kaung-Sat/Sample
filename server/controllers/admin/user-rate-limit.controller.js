@@ -1,6 +1,8 @@
-const { RateLimit, sequelize, UserRateLimit } = require("../../models");
+const { RateLimit, sequelize, User, UserRateLimit, Role } = require("../../models");
+const { getAllHierarchyUsers } = require("../../utils/common.js");
 const { response } = require("../../utils/response.js");
-/* const { Op } = require("sequelize"); */
+const { Op } = require("sequelize");
+const { createOperationLog } = require("./operation-log.controller.js");
 
 const getUpperUserRateLimits = async (req, res) => {
   try {
@@ -36,19 +38,21 @@ const getUpperUserRateLimits = async (req, res) => {
 };
 
 async function saveUserRateLimits(req, res) {
-  try {
-    const userId = Number(req.body.user_id);
-    const payload = req.body;
-    if (!userId) {
-      return response(res, 400, false, "user_id is required");
-    }
-    if (!Array.isArray(payload.rate_limits)) {
-      return response(res, 400, false, "rate_limits must be an array");
-    }
-    
     const t = await sequelize.transaction();
-    let createdLimits
     try {
+      const userId = Number(req.body.user_id);
+      const ipLocation = req.body.ip_location;
+      const screenName = req.body.screen_name;
+      const payload = req.body;
+      if (!userId) {
+        await t.rollback();
+        return response(res, 400, false, "user_id is required");
+      }
+      if (!Array.isArray(payload.rate_limits)) {
+        await t.rollback();
+        return response(res, 400, false, "rate_limits must be an array");
+      }
+      let createdLimits
       const allRateLimits = await RateLimit.findAll({ transaction: t });
       const rateLimitById = new Map(allRateLimits.map((r) => [r.id, r]));
       const submittedRateLimitIds = payload.rate_limits.map((i) => Number(i.rate_limit_id));
@@ -65,155 +69,116 @@ async function saveUserRateLimits(req, res) {
       if (toInsert.length) {
         createdLimits = await UserRateLimit.bulkCreate(toInsert, { transaction: t });
       }
+      const operateUser = await User.findByPk(userId, {
+        include: [{ model: Role, as: "role" }],
+      });
+      const logData = {
+        operator_user_id: req.user.id,
+        operated_user_id: operateUser.id,
+        action: "new_user",
+        newData: {
+          rate_limits: payload.rate_limits,
+          screen_name: screenName,
+          user: operateUser
+        },
+        ip_location: ipLocation,
+        remark: ""
+      };
+      await createOperationLog(t, logData);
+      await t.commit();
+      return response(res, 200, true, "User Rate Limit created successfully", { 
+        user_id: userId,
+        rate_limits: createdLimits 
+      });
     } catch (err) {
       await t.rollback();
       throw err;
     }
-    await t.commit();
-    return response(res, 200, true, "User Rate Limit created successfully", { 
-      user_id: userId,
-      rate_limits: createdLimits 
+}
+
+async function mergeUserRateLimits(req, res) {
+  const t = await sequelize.transaction();
+  try {
+    const userId = Number(req.body.user_id);
+    const ipLocation = req.body.ip_location;
+    const screenName = req.body.screen_name;
+    const payload = req.body;
+    if (!userId) {
+        await t.rollback();
+      return response(res, 400, false, "user_id is required");
+    }
+    if (!Array.isArray(payload.rate_limits)) {
+        await t.rollback();
+      return response(res, 400, false, "rate_limits must be an array");
+    }
+    const incomingRateLimits = req.body.rate_limits || [];
+    const incomingIds = incomingRateLimits.map(item => item.rate_limit_id);
+    const oldLimits = await UserRateLimit.findAll({
+      where: { user_id: userId },
+      attributes: ['rate_limit_id'],
+      transaction: t
     });
+    const existingLimits = await UserRateLimit.findAll({
+      where: { user_id: userId },
+      transaction: t
+    });
+    const existingIds = existingLimits.map(item => item.rate_limit_id);
+    const toCreate = incomingRateLimits.filter(item => !existingIds.includes(item.rate_limit_id));
+    const toUpdate = incomingRateLimits.filter(item => existingIds.includes(item.rate_limit_id));
+    const toDeleteIds = existingIds.filter(id => !incomingIds.includes(id));
+    if (toCreate.length > 0) {
+      const createData = toCreate.map(item => ({ ...item, user_id: userId }));
+      await UserRateLimit.bulkCreate(createData, { transaction: t });
+    }
+    for (const item of toUpdate) {
+      await UserRateLimit.update(item, {
+        where: { user_id: userId, rate_limit_id: item.rate_limit_id },
+        transaction: t
+      });
+    }
+    if (toDeleteIds.length > 0) {
+      const user = await User.findByPk(userId);
+      allUsers = await getAllHierarchyUsers(user.account);
+      await UserRateLimit.destroy({
+        where: {
+          rate_limit_id: toDeleteIds,
+          user_id: {
+            [Op.in]: allUsers
+          }
+        },
+        transaction: t
+      });
+    }
+    const operateUser = await User.findByPk(userId, {
+      include: [{ model: Role, as: "role" }],
+    });
+    const logData = {
+      operator_user_id: req.user.id,
+      operated_user_id: operateUser.id,
+      action: "modify",
+      oldData: {
+        rate_limits: oldLimits
+      },
+      newData: {
+        rate_limits: incomingRateLimits,
+        screen_name: screenName,
+        role_name: operateUser.role.name
+      },
+      ip_location: ipLocation,
+      remark: ""
+    };
+
+    await createOperationLog(t, logData);
+    await t.commit();
+    return response(res, 200, true, "User rate limits merged successfully");
   } catch (err) {
+    await t.rollback();
     return response(res, 400, false, err.message || "Failed to save user rate limits");
   }
 }
 
-/* async function saveUserRateLimitsInferred(userId, payload) {
-  const items = payload.rate_limits;
-  if (items.length === 0) {
-    throw new Error("必須至少提供一個投注区间");
-  }
-
-  const t = await sequelize.transaction();
-  try {
-    const allRateLimits = await RateLimit.findAll({ transaction: t });
-    const rateLimitById = new Map(allRateLimits.map((r) => [r.id, r]));
-    const allGameIds = [...new Set(allRateLimits.map((r) => r.game_id))];
-
-    const submittedRateLimitIds = items.map((i) => Number(i.rate_limit_id));
-
-    // Validate submitted IDs exist
-    const invalidIds = submittedRateLimitIds.filter((id) => !rateLimitById.has(id));
-    if (invalidIds.length) {
-      throw new Error(`Invalid rate_limit_id(s): ${invalidIds.join(", ")}`);
-    }
-
-    // Determine role from payload (member if game_id exists)
-    const isMember = items.every((i) => i.game_id != null);
-
-    if (isMember) {
-      // Member: validate one per game
-      const gameMap = {};
-      for (const it of items) {
-        const gid = Number(it.game_id);
-        if (!gameMap[gid]) gameMap[gid] = [];
-        gameMap[gid].push(it.rate_limit_id);
-      }
-
-      // All games must have exactly one
-      if (Object.keys(gameMap).length !== allGameIds.length) {
-        throw new Error(
-          `成員有效負載必須包含每個遊戲一個速率限制。預期有 ${allGameIds.length} 個遊戲，實際上有 ${Object.keys(gameMap).length} 個遊戲`
-        );
-      }
-
-      for (const [gid, rids] of Object.entries(gameMap)) {
-        if (rids.length !== 1) {
-          throw new Error(`Game ${gid} must have exactly one rate_limit_id.`);
-        }
-        const rl = rateLimitById.get(rids[0]);
-        if (!rl || rl.game_id !== Number(gid)) {
-          throw new Error(`rate_limit_id ${rids[0]} does not belong to game ${gid}`);
-        }
-      }
-    } else {
-      // Agent: at least one per game must be selected
-      const grouped = {};
-      for (const rl of allRateLimits) {
-        if (!grouped[rl.game_id]) grouped[rl.game_id] = [];
-        grouped[rl.game_id].push(rl.id);
-      }
-
-      for (const gameId of allGameIds) {
-        const hasSelected = items.some((i) => grouped[gameId].includes(i.rate_limit_id));
-        if (!hasSelected) {
-          throw new Error(`遊戲 ${gameId} 至少要選擇一個 rate_limit_id。`);
-        }
-      }
-    }
-
-    // Fetch current user assignments
-    const existingUserRows = await UserRateLimit.findAll({
-      where: { user_id: userId },
-      transaction: t,
-    });
-    const existingRateIds = existingUserRows.map((r) => r.rate_limit_id);
-
-    // Determine deletions (existing but not in payload)
-    const toDelete = existingRateIds.filter((id) => !submittedRateLimitIds.includes(id));
-
-    // Determine inserts (payload but not in DB)
-    const toInsert = submittedRateLimitIds
-      .filter((id) => !existingRateIds.includes(id))
-      .map((rate_limit_id) => ({ user_id: userId, rate_limit_id }));
-
-    if (toDelete.length) {
-      await UserRateLimit.destroy({
-        where: { user_id: userId, rate_limit_id: { [Op.in]: toDelete } },
-        transaction: t,
-      });
-    }
-
-    if (toInsert.length) {
-      await UserRateLimit.bulkCreate(toInsert, { transaction: t });
-    }
-
-    await t.commit();
-
-    return {
-      success: true,
-      message: "速率限制已成功處理。",
-      added: toInsert.length,
-      deleted: toDelete.length,
-    };
-  } catch (err) {
-    await t.rollback();
-    throw err;
-  }
-} */
-
-/* async function getUserRateLimits(req, res) {
-  const userId = Number(req.params.id);
-  
-  if (!Number.isInteger(userId) || userId <= 0) {
-    return response(res, 400, false, "Valid user ID is required");
-  }
-
-  try {
-    const rateLimits = await UserRateLimit.findAll({
-      where: { user_id: userId },
-      attributes: ["user_id", "rate_limit_id"],
-      raw: true,
-    });
-
-    return res.json({
-        success: true,
-        message: "User rate limits fetched successfully",
-        data: {  userRateLimits: rateLimits },
-        });
-
-  } catch (err) {
-    console.error(err);
-    return response(res, 500, false, "Failed to fetch user rate limits", { error: err.message });
-  }
-}
-
- */
-
-
 module.exports = { 
   getUpperUserRateLimits,
-  saveUserRateLimits
-  /* getUserRateLimits, */
+  saveUserRateLimits,
+  mergeUserRateLimits
 };

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
 import { ColumnDef } from "@tanstack/react-table";
+import { AxiosError } from "axios";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +26,7 @@ const Agent = () => {
   >({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [prohibited, setProhibited] = useState(false);
   const [illegal, setIllegal] = useState(false);
   const { actions, setIsLoading } = useLoading();
   const navigate = useNavigate();
@@ -64,14 +66,22 @@ const Agent = () => {
       setTotalItems(res.data.pagination.total);
       setIsLoading(false);
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
@@ -137,15 +147,14 @@ const Agent = () => {
       header: t("a_state"),
       cell: ({ row }) => {
         const stateValue = row.original.state;
-        if (stateValue === "normal") {
-          return <p className="font-green font-medium">{t("common_normal")}</p>;
-        } else if (stateValue === "suspension") {
+        const lockingValue = row.original.locking;
+        if (stateValue === "suspension") {
           return (
             <p className="font-red font-medium">{t("common_suspension")}</p>
           );
         } else if (stateValue === "freeze") {
           return <p className="font-red font-medium">{t("common_freeze")}</p>;
-        } else if (stateValue === "locking") {
+        } else if (lockingValue === "locking") {
           return <p className="font-red font-medium">{t("common_locking")}</p>;
         } else {
           return <p className="font-green font-medium">{t("common_normal")}</p>;
@@ -162,10 +171,6 @@ const Agent = () => {
               localStorage.setItem(
                 "upperUserAccount",
                 String(upperUserAccount)
-              );
-              localStorage.setItem(
-                "lowerUserAccount",
-                String(row.original.account)
               );
               navigate(`/admin/user_management/agent/${row.original.id}/topup`);
               break;
@@ -188,11 +193,19 @@ const Agent = () => {
               );
               break;
             case "bet_limit_config":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
               navigate(
                 `/admin/user_management/agent/${row.original.id}/bet_limit_config`
               );
               break;
             case "user_change_name":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
               navigate(
                 `/admin/user_management/agent/${row.original.id}/change_name`
               );
@@ -227,7 +240,7 @@ const Agent = () => {
 
   return (
     <div>
-      {!illegal ? (
+      {!illegal && !prohibited ? (
         <div className="relative min-h-[400px]">
           <Button variant="info"> {t("common_export")} </Button>
           <div className="overflow-x-auto max-h-[500px] mt-1">

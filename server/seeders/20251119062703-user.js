@@ -108,7 +108,7 @@ module.exports = {
         password: hashedPassword,
         level: u.level,
         state: "normal",
-        status: "online",
+        locking: "normal",
         balance: u.balance ?? 0,
         createdAt: timestamp,
         updatedAt: timestamp,

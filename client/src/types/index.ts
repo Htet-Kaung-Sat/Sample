@@ -79,6 +79,14 @@ export type DefaultSelect = {
   name: string;
 };
 
+export type ModifyUser = {
+  account: string;
+  screen_name: string;
+  ip_location: string;
+  state: string;
+  event: string;
+};
+
 export type RateLimit = {
   id: number;
   account: string;
@@ -90,6 +98,8 @@ export type RateLimit = {
 
 export type NewUserRateLimitSave = {
   user_id: number;
+  ip_location: string;
+  screen_name: string;
   rate_limits: {
     game_id?: number;
     rate_limit_id: number;

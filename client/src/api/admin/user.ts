@@ -1,4 +1,4 @@
-import { Response } from "@/types";
+import { ModifyUser, Response } from "@/types";
 import API from "../axios";
 import { User } from "@/types/User";
 import { TopUpSchema } from "@/validation";
@@ -62,13 +62,11 @@ export const checkExistOrNotAgents = async (
   return data;
 };
 
-export const userLockUnlock = async (filters = {}): Promise<Response> => {
-  const params = {
-    ...filters,
-  };
-  const { data } = await API.get("/admin/users/user_management/lock_unlock", {
-    params,
-  });
+export const userLockUnlock = async (payload: ModifyUser) => {
+  const { data } = await API.put(
+    "/admin/users/user_management/lock_unlock",
+    payload
+  );
   return data;
 };
 
