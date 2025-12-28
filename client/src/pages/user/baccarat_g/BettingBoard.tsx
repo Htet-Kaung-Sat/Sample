@@ -81,6 +81,10 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       return { totalWin: 0, totalLose: 0, net: 0 };
     }
 
+    if (!confirmedBets || Object.keys(confirmedBets).length === 0) {
+      return { totalWin: 0, totalLose: 0, net: 0 };
+    }
+
     const winners = gameResult.split("|");
     let totalWin = 0;
     let totalLose = 0;
@@ -148,20 +152,6 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   };
 
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  const scrollLeft = () => {
-    scrollRef.current?.scrollBy({
-      left: -150,
-      behavior: "smooth",
-    });
-  };
-
-  const scrollRight = () => {
-    scrollRef.current?.scrollBy({
-      left: 150,
-      behavior: "smooth",
-    });
-  };
 
   const handleKeyPress = (key: string) => {
     if (key === "C") return setAmount("0");
@@ -312,58 +302,86 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     }
   }, [confirmMessage]);
 
+  const firstColumn = results.filter(
+    (r) => r.key === "big" || r.key === "anyPair"
+  );
+
+  const lastColumn = results.filter(
+    (r) => r.key === "small" || r.key === "perfectPair"
+  );
+
+  const middleColumns = results.filter(
+    (r) => !["big", "anyPair", "small", "perfectPair"].includes(r.key)
+  );
+
   return (
     <>
-      <div className="flex justify-center gap-3 p-1 w-full">
-        <div className="flex justify-center items-stretch bg-[#0b2c0b]/80 border-2 border-gray-600 rounded-lg overflow-hidden">
-          {results.map((result) => (
-            <div
-              key={result.id + "-" + changeResult}
-              onClick={() => result.id && handleBetClick(result.id, result.key)}
-              className={cn(
-                "relative flex flex-col justify-center items-center w-[120px] h-[100px] border",
-                "border-gray-500 cursor-pointer transition-transform duration-150 hover:scale-105",
-                winners.includes(result.key) && "flash-win"
-              )}
-            >
-              <span
-                className={`text-3xl font-bold ${
-                  result.key === "player" || result.key === "playerPair"
-                    ? "text-blue-400"
-                    : result.key === "banker" || result.key === "bankerPair"
-                      ? "text-red-500"
-                      : result.key === "supertwoSix" ||
-                          result.key === "superthreeSix"
-                        ? "text-white"
-                        : result.key === "tie"
-                          ? "text-green-400"
-                          : "text-white"
-                }`}
-              >
-                {result.name}
-              </span>
-              <span className="text-sm text-white">1:{result.ratio}</span>
-              {(confirmedBets[result.key] || pendingBets[result.key]) && (
-                <div className="absolute top-1 right-1">
-                  <span className="bg-green-700 text-white px-2 rounded-sm">
-                    {(
-                      (confirmedBets[result.key]?.amount || 0) +
-                      (pendingBets[result.key]?.amount || 0)
-                    ).toLocaleString()}
-                  </span>
-
-                  <img
-                    src={
-                      pendingBets[result.key]?.image ||
-                      confirmedBets[result.key]?.image
+      <div className="flex justify-center gap-3 p-1 w-full mb-8">
+        <div className="flex justify-center items-stretch bg-[#0b2c0b]/80 border-3 border-gray-300 rounded-lg overflow-hidden">
+          <div className="flex flex-col w-[180px] h-[150px]">
+            <div className="flex flex-col w-[180px] h-[150px]">
+              {firstColumn.map((result) => (
+                <BetCell
+                  key={`${result.key}-${changeResult}`}
+                  result={result}
+                  half
+                  onClick={() => {
+                    if (result.id) {
+                      handleBetClick(result.id, result.key);
                     }
-                    alt="coin"
-                    className="w-10 h-10 rounded-full rotate-swing"
-                  />
-                </div>
-              )}
+                  }}
+                  isWin={winners.includes(result.key)}
+                  pendingAmount={pendingBets[result.key]?.amount}
+                  confirmedAmount={confirmedBets[result.key]?.amount}
+                  image={
+                    pendingBets[result.key]?.image ||
+                    confirmedBets[result.key]?.image
+                  }
+                />
+              ))}
             </div>
+          </div>
+
+          {middleColumns.map((result) => (
+            <BetCell
+              key={`${result.key}-${changeResult}`}
+              result={result}
+              onClick={() => {
+                if (result.id) {
+                  handleBetClick(result.id, result.key);
+                }
+              }}
+              isWin={winners.includes(result.key)}
+              pendingAmount={pendingBets[result.key]?.amount}
+              confirmedAmount={confirmedBets[result.key]?.amount}
+              image={
+                pendingBets[result.key]?.image ||
+                confirmedBets[result.key]?.image
+              }
+            />
           ))}
+
+          <div className="flex flex-col w-[180px] h-[150px] border-l-3 border-gray-300">
+            {lastColumn.map((result) => (
+              <BetCell
+                key={`${result.key}-${changeResult}`}
+                result={result}
+                half
+                onClick={() => {
+                  if (result.id) {
+                    handleBetClick(result.id, result.key);
+                  }
+                }}
+                isWin={winners.includes(result.key)}
+                pendingAmount={pendingBets[result.key]?.amount}
+                confirmedAmount={confirmedBets[result.key]?.amount}
+                image={
+                  pendingBets[result.key]?.image ||
+                  confirmedBets[result.key]?.image
+                }
+              />
+            ))}
+          </div>
         </div>
 
         {confirmMessage && (
@@ -397,20 +415,33 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
         )}
       </div>
 
-      <div className="flex justify-center items-center gap-2">
+      <div className="absolute w-full flex justify-center items-center gap-2">
         {hasConfirmedBets && status === "betting" && (
-          <Button variant="danger" className="w-20" onClick={handleRemove}>
+          <Button
+            variant="danger"
+            className="w-30 p-6 text-3xl"
+            onClick={handleRemove}
+          >
             撤销
           </Button>
         )}
+
         {hasPendingBets && status === "betting" && (
           <>
-            <Button variant="success" className="w-20" onClick={handleConfirm}>
-              <Icon icon="mingcute:check-fill" />
+            <Button
+              variant="success"
+              className="w-30 p-6"
+              onClick={handleConfirm}
+            >
+              <Icon icon="mingcute:check-fill" className="!w-16 !h-16" />
             </Button>
 
-            <Button variant="secondary" className="w-20" onClick={handleCancel}>
-              <Icon icon="maki:cross" />
+            <Button
+              variant="secondary"
+              className="w-30 p-6"
+              onClick={handleCancel}
+            >
+              <Icon icon="maki:cross" className="!w-16 !h-16" />
             </Button>
           </>
         )}
@@ -436,10 +467,11 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
           </span>
         </div>
         <div className="flex w-130 items-center justify-center bg-black right-0 rounded-sm">
-          <Icons.chevronLeft
-            onClick={scrollLeft}
+          <Icon
+            icon="ep:arrow-left-bold"
+            width="48"
+            height="48"
             className="text-yellow-500 cursor-pointer hover:text-gray-300 flex-shrink-0"
-            size={28}
           />
 
           <div
@@ -450,8 +482,13 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
               <div
                 key={coin.value}
                 onClick={() => setSelectedCoin(coin)}
-                className={`relative w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-full border-2 border-gray-400 transition-transform duration-200 transform-gpu will-change-transform cursor-pointer
-                  ${selectedCoin?.value === coin.value ? "scale-130" : "hover:scale-130"}`}
+                className={cn(
+                  "relative w-16 h-16 flex-shrink-0 flex items-center justify-center rounded-full border-2 border-gray-400 ",
+                  "transition-transform duration-200 transform-gpu will-change-transform cursor-pointer",
+                  selectedCoin?.value === coin.value
+                    ? "scale-130"
+                    : "hover:scale-130"
+                )}
               >
                 <img
                   src={coin.image}
@@ -466,10 +503,11 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
             ))}
           </div>
 
-          <Icons.chevronRight
-            onClick={scrollRight}
+          <Icon
+            icon="ep:arrow-right-bold"
+            width="48"
+            height="48"
             className="text-yellow-500 cursor-pointer hover:text-gray-300 flex-shrink-0"
-            size={28}
           />
         </div>
 
@@ -539,3 +577,70 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 };
 
 export default BettingBoard;
+
+interface BetCellProps {
+  result: Result;
+  half?: boolean;
+  onClick: () => void;
+  isWin: boolean;
+  pendingAmount?: number;
+  confirmedAmount?: number;
+  image?: string;
+}
+
+const BetCell: React.FC<BetCellProps> = ({
+  result,
+  half = false,
+  onClick,
+  isWin,
+  pendingAmount = 0,
+  confirmedAmount = 0,
+  image,
+}) => {
+  const totalAmount = pendingAmount + confirmedAmount;
+
+  return (
+    <div
+      onClick={onClick}
+      className={cn(
+        "relative cursor-pointer flex flex-col justify-center items-center",
+        half
+          ? "h-1/2 w-full first:border-t-0 border-t-3"
+          : "w-[180px] h-[150px] border-l-3 border-gray-300",
+        isWin && "flash-win"
+      )}
+    >
+      <span
+        className={cn(
+          "font-bold",
+          half ? "text-3xl" : "text-6xl",
+          result.key === "player" || result.key === "playerPair"
+            ? "text-blue-400"
+            : result.key === "banker" || result.key === "bankerPair"
+              ? "text-red-500"
+              : result.key === "tie"
+                ? "text-green-400"
+                : "text-white"
+        )}
+      >
+        {result.name}
+      </span>
+
+      <span className="text-white text-3xl">1:{result.ratio}</span>
+
+      {totalAmount > 0 && image && (
+        <div className="absolute top-1 right-1">
+          <span className="bg-green-700 text-white text-xl px-3 rounded-sm">
+            {totalAmount.toLocaleString()}
+          </span>
+
+          <img
+            src={image}
+            alt="coin"
+            className="w-10 h-10 rounded-full rotate-swing"
+          />
+        </div>
+      )}
+    </div>
+  );
+};

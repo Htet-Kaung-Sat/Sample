@@ -424,7 +424,7 @@ const Index = () => {
       <div className="grid grid-cols-4">
         {/* LEFT SIDE */}
         <div className="col-span-3">
-          <div className="bg-yellow-100 text-black flex justify-between items-center p-4">
+          <div className="bg-[#0b3d0b] text-black flex justify-between items-center p-4">
             <div className="text-8xl font-bold bg-blue-600 text-yellow-300 px-6 py-2 rounded-lg">
               {desk?.name}
             </div>
@@ -434,7 +434,7 @@ const Index = () => {
           </div>
 
           {/* CARD TABLE */}
-          <div className="relative bg-[#0b3d0b] h-[calc(100vh-200px)] flex flex-col justify-start pt-16">
+          <div className="relative bg-[#0b3d0b] h-[900px] flex flex-col justify-start pt-16">
             <div className="flex items-center justify-center gap-20">
               {/* BANKER */}
               <div className="flex gap-6">
@@ -541,9 +541,9 @@ const Index = () => {
 
         {/* RIGHT SIDE */}
         <div className="bg-yellow-100 p-1">
-          <div className="flex">
+          <div className="flex py-3">
             <div className="overflow-x-auto bg-white">
-              <div className="grid grid-rows-6 grid-cols-[repeat(15,32px)]">
+              <div className="grid grid-rows-6 grid-cols-[repeat(15,42px)]">
                 {Array.from({ length: 6 }).map((_, rowIndex) =>
                   Array.from({ length: 15 }).map((_, colIndex) => {
                     const index = colIndex * 6 + rowIndex;
@@ -553,7 +553,7 @@ const Index = () => {
                       return (
                         <div
                           key={`${rowIndex}-${colIndex}`}
-                          className="border border-gray-300 w-[32px] h-[32px]"
+                          className="border border-gray-300 w-[42px] h-[42px]"
                         />
                       );
                     }
@@ -568,11 +568,11 @@ const Index = () => {
                     return (
                       <div
                         key={`${rowIndex}-${colIndex}`}
-                        className="border border-gray-300 w-[32px] h-[32px] flex justify-center items-center"
+                        className="border border-gray-300 w-[42px] h-[42px] flex justify-center items-center"
                       >
                         <div
                           className={cn(
-                            "relative flex justify-center items-center w-[28px] h-[28px] border-2 rounded-full text-lg font-bold",
+                            "relative flex justify-center items-center w-[38px] h-[38px] border-2 rounded-full text-2xl font-bold",
                             operatorClass
                           )}
                         >
@@ -603,7 +603,7 @@ const Index = () => {
           <div className="w-full mt-2 p-4">
             {/* Big Timer Display */}
             <div className="w-full flex flex-col items-center py-3">
-              <div className="text-[200px] leading-none font-bold text-black">
+              <div className="text-[320px] leading-none font-bold text-black">
                 {timer}
               </div>
 
@@ -621,7 +621,7 @@ const Index = () => {
               <Button
                 onClick={startBetting}
                 disabled={status === "dealing" || status === "finished"}
-                className="w-full bg-black text-white text-4xl py-8 rounded-none"
+                className="w-full bg-black text-white text-5xl py-14"
               >
                 {status === "betting" && `停止下注 (${timer})`}
                 {status === "dealing" && "停止下注"}
@@ -632,7 +632,7 @@ const Index = () => {
               {/* Change Shoe Button */}
               <Button
                 disabled={!(status === "active" || status === "finished")}
-                className="w-full bg-black text-white text-3xl py-8 rounded-none"
+                className="w-full bg-black text-white text-5xl py-14"
               >
                 换靴
               </Button>

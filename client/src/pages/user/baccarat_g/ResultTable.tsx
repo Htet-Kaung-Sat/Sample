@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Icons } from "@/components/ui/icons";
 import { Desk, Result as BaseResult } from "@/types";
 import { getGameInfos } from "@/api/operator";
 import BettingBoard from "./BettingBoard";
@@ -71,13 +70,18 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
     <div className="w-full">
       <BettingBoard desk={desk} />
 
-      <div className="flex justify-between h-16">
-        <div className="flex items-center gap-2 bg-black h-10 mt-6 w-full">
-          <Button variant="ghost" className="text-white">
-            <Icons.arrowRightLeft className="mr-1" /> 切换视频
+      <div className="flex justify-between h-20">
+        <div className="flex items-center gap-2 bg-black h-10 mt-10 w-full">
+          <Button variant="ghost" className="text-white text-3xl">
+            <Icon icon="lsicon:switch-outline" className="!w-12 !h-12" />
+            切换视频
           </Button>
-          <Button variant="ghost" className="text-white">
-            <Icons.rotateCcw className="mr-1" /> 刷新视频
+          <Button variant="ghost" className="text-white text-3xl">
+            <Icon
+              icon="streamline-ultimate:synchronize-refresh-arrow-bold"
+              className="!w-8 !h-8"
+            />
+            刷新视频
           </Button>
         </div>
       </div>

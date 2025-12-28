@@ -72,6 +72,9 @@ export type ResponseData = {
   sessionCount: number;
   lastRound: GameRound;
   results: Result[]; */
+
+  niuniuResults: NiuniuResult[];
+  winCount: WinCount;
 };
 
 export type DefaultSelect = {
@@ -420,3 +423,19 @@ export type Agent = {
   ratio: string;
   status: string;
 }; */
+
+export type NiuniuResult = {
+  banker: number | string;
+  player1?: number | string;
+  player2?: number | string;
+  player3?: number | string;
+  player1Win?: boolean;
+  player2Win?: boolean;
+  player3Win?: boolean;
+};
+
+export type WinCount = {
+  player1: number;
+  player2: number;
+  player3: number;
+};

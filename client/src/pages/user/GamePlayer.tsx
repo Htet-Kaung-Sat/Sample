@@ -4,13 +4,17 @@ import { Icon } from "@iconify/react";
 import { Icons } from "@/components/ui/icons";
 import { Desk } from "@/types";
 import { getGameInfos } from "@/api/user";
+import NiuniuResultTable from "./niuniu/ResultTable";
+import NiuniuCardBoard from "./niuniu/CardBoard";
 import NResultTable from "./baccarat_n/ResultTable";
 import BResultTable from "./baccarat_b/ResultTable";
 import GResultTable from "./baccarat_g/ResultTable";
+import CardBoard from "./baccarat_g/CardBoard";
+import LonghuResultTable from "./longhu/ResultTable";
+import LonghuCardBoard from "./longhu/CardBoard";
 import { getSocket } from "@/lib/socket";
 import { getUser } from "@/api/admin/user";
 import { useGameContext } from "@/contexts/GameContext";
-import CardBoard from "./baccarat_g/CardBoard";
 
 interface GamePlayerProps {
   desk: Desk;
@@ -233,6 +237,15 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
       </div>
 
       <div className="w-full shrink-0 z-20">
+        {desk?.game?.type === "NIUNIU" && (
+          <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
+            <div className="absolute bottom-0 left-0 w-full z-10">
+              <NiuniuCardBoard desk={desk} />
+            </div>
+            <NiuniuResultTable desk={desk} />
+          </div>
+        )}
+
         {desk.game?.type === "BACCARAT" && (
           <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
             {desk?.baccarat_type === "N" && <NResultTable desk={desk} />}
@@ -245,6 +258,15 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
               </div>
             )}
             {desk?.baccarat_type === "B" && <BResultTable desk={desk} />}
+          </div>
+        )}
+
+        {desk?.game?.type === "LONGHU" && (
+          <div className="absolute bottom-0 border-neutral-700 left-0 w-full">
+            <LonghuResultTable desk={desk} />
+            <div className="absolute bottom-0 left-0 w-full">
+              <LonghuCardBoard desk={desk} />
+            </div>
           </div>
         )}
       </div>
