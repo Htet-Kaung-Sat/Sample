@@ -207,7 +207,9 @@ const ModifyStatus = () => {
                     variant="destructive"
                     type="button"
                     onClick={() => {
-                      if (path !== "") {
+                      if (location.pathname.includes("user_search")) {
+                        navigate(`/admin/user_search`);
+                      } else {
                         navigate(`/admin/user_management/${path}`);
                       }
                     }}
