@@ -223,10 +223,10 @@ const Index = () => {
         </div>
       </header>
 
-      <div className="grid grid-cols-4">
-        <div className="col-span-3">
+      <div className="grid grid-cols-3">
+        <div className="col-span-2">
           <div className="bg-yellow-100 text-black flex justify-between items-center p-4">
-            <div className="text-8xl font-bold bg-blue-600 text-yellow-300 px-6 py-2 rounded-lg">
+            <div className="text-[140px] font-bold bg-blue-600 text-yellow-300 px-6 my-0 rounded-lg">
               {desk?.name}
             </div>
             <div className="text-8xl font-bold">
@@ -234,7 +234,7 @@ const Index = () => {
             </div>
           </div>
 
-          <div className="relative bg-cover bg-center h-[calc(100vh-200px)] overflow-hidden">
+          <div className="relative bg-cover bg-center h-[800px] overflow-hidden">
             <div
               className="absolute inset-0 bg-cover bg-center blur-sm scale-110"
               style={{ backgroundImage: "url('/images/casino_bg.jpg')" }}
@@ -251,10 +251,10 @@ const Index = () => {
           </div>
         </div>
 
-        <div className="bg-yellow-100 p-1">
+        <div className="bg-yellow-100 p-5">
           <div className="flex">
             <div className="overflow-x-auto bg-white">
-              <div className="grid grid-rows-6 grid-cols-[repeat(15,32px)]">
+              <div className="grid grid-rows-6 grid-cols-[repeat(15,42px)]">
                 {Array.from({ length: 6 }).map((_, rowIndex) =>
                   Array.from({ length: 15 }).map((_, colIndex) => {
                     const index = colIndex * 6 + rowIndex;
@@ -264,7 +264,7 @@ const Index = () => {
                       return (
                         <div
                           key={`${rowIndex}-${colIndex}`}
-                          className="border border-gray-300 w-[32px] h-[32px]"
+                          className="border border-gray-300 w-[42px] h-[42px]"
                         />
                       );
                     }
@@ -279,11 +279,11 @@ const Index = () => {
                     return (
                       <div
                         key={`${rowIndex}-${colIndex}`}
-                        className="border border-gray-300 w-[32px] h-[32px] flex justify-center items-center"
+                        className="border border-gray-300 w-[42px] h-[42px] flex justify-center items-center"
                       >
                         <div
                           className={cn(
-                            "relative flex justify-center items-center w-[28px] h-[28px] border-2 rounded-full text-lg font-bold",
+                            "relative flex justify-center items-center w-[38px] h-[38px] border-2 rounded-full text-2xl font-bold",
                             operatorClass
                           )}
                         >
@@ -310,7 +310,7 @@ const Index = () => {
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-5 gap-1 w-full">
+          <div className="grid grid-cols-5 gap-1 w-full py-5 px-2">
             {showResults.map((result, i) => {
               const firstKey = result.key.split("|")[0];
 
@@ -320,7 +320,7 @@ const Index = () => {
                   onClick={() => handleResultClick(result)}
                   disabled={status !== "dealing"}
                   className={cn(
-                    "h-22 flex flex-col items-center justify-center text-lg text-white rounded-none",
+                    "h-34 flex flex-col items-center justify-center text-lg text-white",
                     "font-bold shadow-md cursor-pointer transition-colors duration-200",
 
                     firstKey === "banker" && "bg-red-600 hover:bg-red-500",
@@ -333,27 +333,27 @@ const Index = () => {
                 >
                   {result.name.includes("|") ? (
                     <>
-                      <span className="text-sm">
+                      <span className="text-2xl">
                         {result.name.split("|")[0]}
                       </span>
 
-                      <span className="text-sm">
+                      <span className="text-2xl">
                         {result.name.split("|")[1]}
                       </span>
                     </>
                   ) : (
-                    <span className="text-sm">{result.name}</span>
+                    <span className="text-2xl">{result.name}</span>
                   )}
                 </Button>
               );
             })}
           </div>
 
-          <div className="flex gap-1 mt-1">
+          <div className="flex gap-1 px-2">
             <Button
               onClick={startBetting}
               disabled={status === "dealing" || status === "finished"}
-              className="flex-[1] text-2xl py-8 rounded-none"
+              className="flex-[1] text-3xl py-14"
             >
               {status === "betting" && `停止下注 (${timer})`}
               {status === "dealing" && "停止下注"}
@@ -364,7 +364,7 @@ const Index = () => {
             <Button
               onClick={() => setChangeDialogOpen(true)}
               disabled={!(status === "active" || status === "finished")}
-              className="flex-[0.5] text-3xl py-8 rounded-none"
+              className="flex-[0.5] text-5xl py-14"
             >
               换靴
             </Button>

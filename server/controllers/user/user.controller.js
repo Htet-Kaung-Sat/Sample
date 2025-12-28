@@ -113,7 +113,10 @@ const updateBetResult = async (req, res) => {
     });
 
     const bet_results = await BetResult.findAll({
-      where: { bet_id: bet.id },
+      where: {
+        bet_id: bet.id,
+        cancel_flg: false,
+      },
       include: [
         {
           model: Result,

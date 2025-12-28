@@ -23,6 +23,14 @@ export const formatResultDisplay = (result: Result) => {
     displayName = "和";
     color = "green";
     operatorClass = "border-green-600 text-green-600";
+  } else if (key.split("|").includes("dragon")) {
+    displayName = "龙";
+    color = "red";
+    operatorClass = "border-red-600 text-red-600";
+  } else if (key.split("|").includes("tiger")) {
+    displayName = "虎";
+    color = "blue";
+    operatorClass = "border-blue-600 text-blue-600";
   }
 
   const isBankerPair = key.includes("bankerPair");

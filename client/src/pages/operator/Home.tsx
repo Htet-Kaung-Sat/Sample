@@ -5,9 +5,11 @@ import { Desk } from "@/types";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import Niuniu from "./niuniu";
 import BaccaratN from "./baccarat_n";
 import BaccaratG from "./baccarat_g";
 import BaccaratB from "./baccarat_b";
+import Longhu from "./longhu";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -53,6 +55,7 @@ export default function Home() {
         }}
         className="flex flex-col shrink-0 overflow-hidden relative"
       >
+        {desk?.game?.type === "NIUNIU" && <Niuniu />}
         {desk?.game?.type === "BACCARAT" && (
           <>
             {desk?.baccarat_type === "N" && <BaccaratN />}
@@ -60,6 +63,7 @@ export default function Home() {
             {desk?.baccarat_type === "B" && <BaccaratB />}
           </>
         )}
+        {desk?.game?.type === "LONGHU" && <Longhu />}
       </div>
     </div>
   );

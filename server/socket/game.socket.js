@@ -22,5 +22,10 @@ module.exports = function gameSocket(io, socket) {
       const deskId = event.split(":")[1];
       io.emit(`desk:${deskId}:dealCard`, payload);
     }
+
+    if (event.startsWith("desk:") && event.endsWith(":firstCard")) {
+      const deskId = event.split(":")[1];
+      io.emit(`desk:${deskId}:firstCard`, payload);
+    }
   });
 };
