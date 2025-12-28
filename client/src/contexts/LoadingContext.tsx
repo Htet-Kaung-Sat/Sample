@@ -67,7 +67,7 @@ export const LoadingProvider = ({
     { id: "auto_settle_wash_code", name: t("auto_settle_wash_code") },
     { id: "auto_settle_rebate", name: t("auto_settle_rebate") },
     { id: "user_change_name", name: t("change_name") },
-    { id: "infoupdate", name: t("info_update") },
+    { id: "info_update", name: t("info_update") },
   ];
 
   return (

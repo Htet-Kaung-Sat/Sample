@@ -39,6 +39,7 @@ const BasicInformation = () => {
   useEffect(() => {
     if (!didFetch.current) {
       fetchInit(String(loginUser?.account));
+      didFetch.current = true;
     }
   }, []);
 

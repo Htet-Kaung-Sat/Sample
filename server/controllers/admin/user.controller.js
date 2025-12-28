@@ -62,8 +62,36 @@ const getUsers = async (req, res) => {
     if (req.query.creator_account) {
       whereClause.creator_account = req.query.creator_account;
     }
+    if(req.query.user_search && req.query.creator_account) {
+      let allUsers = await getAllHierarchyUsers(creatorAccount);
+      const user = await User.findOne({
+        where: {
+          account: req.query.creator_account,
+          id: { 
+            [Op.in]: allUsers 
+          } 
+        },
+      });
+      if (!user) {
+        return response(res, 403, false, "查无资料");
+      }
+    }
     if (req.query.account) {
       whereClause.account = req.query.account;
+    }
+    if(req.query.user_search && req.query.account) {
+      let allUsers = await getAllHierarchyUsers(creatorAccount);
+      const user = await User.findOne({
+        where: {
+          account: req.query.account,
+          id: { 
+            [Op.in]: allUsers 
+          } 
+        },
+      });
+      if (!user) {
+        return response(res, 403, false, "查无资料");
+      }
     }
     if(req.query.allHierarchy) {
       let allUsers = await getAllHierarchyUsers(creatorAccount);
