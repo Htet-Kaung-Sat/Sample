@@ -8,6 +8,8 @@ import { useUserManagement } from "@/contexts/UserManagementContext";
 import { User } from "@/types/User";
 import { useTranslation } from "react-i18next";
 import { useLoading } from "@/contexts/LoadingContext";
+import { AxiosError } from "axios";
+import { useNavigate } from "react-router-dom";
 
 interface AgentTreePanelProps {
   onSearch: (
@@ -38,6 +40,10 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
     setCommonAccount,
   } = useUserManagement();
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [prohibited, setProhibited] = useState(false);
+  const [illegal, setIllegal] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
   const findAncestors = (accountId: string, agents: User[]): User[] => {
     let currentAgent = agents.find((a) => a.account === accountId);
     const path: User[] = [];
@@ -116,15 +122,37 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
       if (loginUser?.account) {
         triggerSearch(loginUser?.account);
       }
+      setIsLoading(false);
     } else {
-      const res = await checkExistOrNotAgents({ account: commonAccount });
-      if (res.data.users.length > 0) {
-        triggerSearch(commonAccount);
-      } else {
-        setErrorDialogOpen(true);
+      try {
+        const res = await checkExistOrNotAgents({ account: commonAccount });
+        if (res.data.users.length > 0) {
+          triggerSearch(commonAccount);
+        } else {
+          setErrorMessage(t("no_data"));
+          setErrorDialogOpen(true);
+        }
+        setIsLoading(false);
+      } catch (error) {
+        if (error === "prohibited") {
+          setProhibited(true);
+          setIsLoading(true);
+          return false;
+        } else {
+          if (error === "illegal") {
+            setIllegal(true);
+            setErrorMessage(t("dialog_illegal"));
+            onSearch(commonAccount, commonPage, commonPageSize);
+          } else if (error instanceof AxiosError) {
+            setErrorMessage(t("no_data"));
+          } else {
+            setErrorMessage(t("no_data"));
+          }
+          setIsLoading(false);
+          setErrorDialogOpen(true);
+        }
       }
     }
-    setIsLoading(false);
   };
 
   const fetchAgents = async (searchAccount: string | undefined) => {
@@ -142,120 +170,144 @@ const AgentTree: React.FC<AgentTreePanelProps> = ({
   const dynamicLabelWidth = isEn ? "md:w-26" : "md:w-16";
 
   return (
-    <div className="familyBox MarginTop10">
-      <div className="flex mb-4 w-full md:w-1/2 lg:w-1/4">
-        <InputField
-          id="commonAccountInput"
-          label={t("at_account")}
-          labelWidth={dynamicLabelWidth}
-          inputWidth="w-50"
-          value={commonAccount}
-          required={false}
-          onChange={(e) => {
-            setCommonAccount(e.target.value);
-          }}
-        />
-        <Button
-          className="ml-4 mt-1 flex-shrink-0"
-          variant="info"
-          size="sm"
-          onClick={() => {
-            handleSearchClick();
-          }}
-        >
-          {t("at_search")}
-        </Button>
-      </div>
-      <div className="familOneBox gap-4 items-center">
-        {ancestorsForDisplay.map((a, idx) => (
-          <div
-            key={a.id}
-            onClick={() => triggerSearch(String(a.id))}
-            className={`familOne cursor-pointer ${
-              selected === a.id ? "FontRed" : ""
-            }`}
-            style={{ marginLeft: `${idx * 100}px`, marginBottom: "30px" }}
-          >
-            <div className="familBlock">
-              <div className="familBlockInner">
-                <div className="familBlockLineTxt">{a.id}</div>
-              </div>
-            </div>
+    <div>
+      {!illegal && !prohibited ? (
+        <div className="familyBox MarginTop10">
+          <div className="flex mb-4 w-full md:w-1/2 lg:w-1/4">
+            <InputField
+              id="commonAccountInput"
+              label={t("at_account")}
+              labelWidth={dynamicLabelWidth}
+              inputWidth="w-50"
+              value={commonAccount}
+              required={false}
+              onChange={(e) => {
+                setCommonAccount(e.target.value);
+              }}
+            />
+            <Button
+              className="ml-4 mt-1 flex-shrink-0"
+              variant="info"
+              size="sm"
+              onClick={() => {
+                handleSearchClick();
+              }}
+            >
+              {t("at_search")}
+            </Button>
           </div>
-        ))}
-
-        {selectedAgentForDisplay && (
-          <div
-            key={selectedAgentForDisplay.id}
-            onClick={() => triggerSearch(String(selectedAgentForDisplay.id))}
-            className={`familOne cursor-pointer ${
-              selected === selectedAgentForDisplay.id ? "FontRed" : ""
-            }`}
-            style={{ marginLeft: `${ancestorsForDisplay.length * 100}px` }}
-          >
-            <div className="familBlock">
-              <div className="familBlockInner">
-                <div
-                  className={`familBlockLineTxt ${
-                    selected === selectedAgentForDisplay.id ? "FontRed" : ""
-                  }`}
-                >
-                  {selectedAgentForDisplay.id}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      {selectedAgentChildren.length > 0 && (
-        <div
-          className="familyTable Table"
-          style={{
-            width: `calc(100% - ${(ancestorsForDisplay.length + 1) * 100}px)`,
-            marginLeft: `${(ancestorsForDisplay.length + 1) * 100}px`,
-          }}
-        >
-          <div className="flex flex-wrap">
-            {selectedAgentChildren.map((child) => (
+          <div className="familOneBox gap-4 items-center">
+            {ancestorsForDisplay.map((a, idx) => (
               <div
-                key={child.account}
-                onClick={() => triggerSearch(String(child.account))}
-                className="familBlock cursor-pointer"
-                style={{
-                  width: "calc(100%/4.3)",
-                  marginRight: "20px",
-                  marginBottom: "20px",
-                }}
+                key={a.id}
+                onClick={() => triggerSearch(String(a.id))}
+                className={`familOne cursor-pointer ${
+                  selected === a.id ? "FontRed" : ""
+                }`}
+                style={{ marginLeft: `${idx * 100}px`, marginBottom: "30px" }}
               >
-                <div className="familBlockInner">
-                  <div className="familBlockLine">
-                    <div
-                      className={`familBlockLineTxt ${
-                        selected === child.account ? "FontRed" : ""
-                      }`}
-                    >
-                      {child.account}
-                    </div>
+                <div className="familBlock">
+                  <div className="familBlockInner">
+                    <div className="familBlockLineTxt">{a.id}</div>
                   </div>
                 </div>
               </div>
             ))}
+
+            {selectedAgentForDisplay && (
+              <div
+                key={selectedAgentForDisplay.id}
+                onClick={() =>
+                  triggerSearch(String(selectedAgentForDisplay.id))
+                }
+                className={`familOne cursor-pointer ${
+                  selected === selectedAgentForDisplay.id ? "FontRed" : ""
+                }`}
+                style={{ marginLeft: `${ancestorsForDisplay.length * 100}px` }}
+              >
+                <div className="familBlock">
+                  <div className="familBlockInner">
+                    <div
+                      className={`familBlockLineTxt ${
+                        selected === selectedAgentForDisplay.id ? "FontRed" : ""
+                      }`}
+                    >
+                      {selectedAgentForDisplay.id}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
+          {selectedAgentChildren.length > 0 && (
+            <div
+              className="familyTable Table"
+              style={{
+                width: `calc(100% - ${
+                  (ancestorsForDisplay.length + 1) * 100
+                }px)`,
+                marginLeft: `${(ancestorsForDisplay.length + 1) * 100}px`,
+              }}
+            >
+              <div className="flex flex-wrap">
+                {selectedAgentChildren.map((child) => (
+                  <div
+                    key={child.account}
+                    onClick={() => triggerSearch(String(child.account))}
+                    className="familBlock cursor-pointer"
+                    style={{
+                      width: "calc(100%/4.3)",
+                      marginRight: "20px",
+                      marginBottom: "20px",
+                    }}
+                  >
+                    <div className="familBlockInner">
+                      <div className="familBlockLine">
+                        <div
+                          className={`familBlockLineTxt ${
+                            selected === child.account ? "FontRed" : ""
+                          }`}
+                        >
+                          {child.account}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
+              setErrorDialogOpen(false);
+              setCommonAccount("");
+              if (loginUser?.account) {
+                setSelected(loginUser?.account);
+              }
+              triggerSearch(String(loginUser?.account));
+            }}
+            status="fail"
+            message={errorMessage ?? ""}
+          />
+        </div>
+      ) : (
+        <div
+          className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
+            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+          }`}
+        >
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
+              setErrorDialogOpen(false);
+              navigate("/admin");
+            }}
+            status="fail"
+            message={errorMessage ?? ""}
+          />
         </div>
       )}
-      <ConfirmDialog
-        open={errorDialogOpen}
-        onClose={() => {
-          setErrorDialogOpen(false);
-          setCommonAccount("");
-          if (loginUser?.account) {
-            setSelected(loginUser?.account);
-          }
-          triggerSearch(String(loginUser?.account));
-        }}
-        status="fail"
-        message={t("no_data")}
-      />
     </div>
   );
 };

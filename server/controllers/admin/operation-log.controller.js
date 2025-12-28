@@ -1,4 +1,4 @@
-const { sequelize, User, OperationLog } = require("../../models/index.js");
+const { sequelize, Game, RateLimit, User, OperationLog } = require("../../models/index.js");
 const { response } = require("../../utils/response.js");
 const { Op } = require("sequelize");
 
@@ -22,9 +22,9 @@ const getOperationLog = async (req, res) => {
       };
     }
     if (selectedAction) {
-      if (selectedAction === 'topup') {
+      if (selectedAction === "topup") {
         where.action = {
-          [Op.in]: ['points_boost', 'deposit'],
+          [Op.in]: ["points_boost", "deposit"],
         };
       } else {
         where.action = selectedAction;
@@ -38,16 +38,16 @@ const getOperationLog = async (req, res) => {
       include: [
         {
           model: User,
-          as: 'operator',
-          attributes: ['id', 'account'],
+          as: "operator",
+          attributes: ["id", "account"],
           where: operatorAccount
             ? { account: operatorAccount }
             : undefined,
         },
         {
           model: User,
-          as: 'operatedUser',
-          attributes: ['id', 'account'],
+          as: "operatedUser",
+          attributes: ["id", "account"],
           where: operatedAccount
             ? { account: operatedAccount }
             : undefined,
@@ -55,7 +55,7 @@ const getOperationLog = async (req, res) => {
       ],
       limit,
       offset,
-      order: [['createdAt', 'DESC']],
+      order: [["createdAt", "DESC"]],
     });
      return response(res, 200, true, "Operation Log Fetch Successfully.", {
         operationLogs: operationsLogs.rows,
@@ -69,7 +69,7 @@ const getOperationLog = async (req, res) => {
       });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
@@ -95,52 +95,180 @@ const createOperationLog = async(t, logData)=>{
     });
     let nextOperation = lastOperation?.operation_id ? parseInt(lastOperation.operation_id) + 1 : 1;
     let changes = "";
-    if (action === 'modify') {
+    if (action === "modify") {
       if (newData.name && oldData.name !== newData.name) {
-        changes += `姓名: [${oldData.name}] -> [${newData.name}]<br />`;
-      }
-      if (newData.state && oldData.state !== newData.state) {
-        changes += `状态: [${oldData.state}] -> [${newData.state}]`;
+        changes += `，<br />`;
+        changes += `姓名: [${oldData.name}] -> [${newData.name}]`;
       }
       if (newData.password) {
+        changes += `，<br />`;
         changes += `密码: [已修改]`;
       }
-    } else if (action === 'lock') {
-      changes = `锁定操作`
-    } else if (action === 'unlock') {
-      changes = `解锁操作`
+      if (newData.rate_limits || oldData.rate_limits) {
+        const oldLimits = oldData.rate_limits || [];
+        const newLimits = newData.rate_limits || [];
+        if (newData.role_name === "agent") {
+          const oldIds = oldLimits.map(l => l.rate_limit_id);
+          const newIds = newLimits.map(l => l.rate_limit_id);
+          const addedIds = newIds.filter(id => !oldIds.includes(id));
+          const removedIds = oldIds.filter(id => !newIds.includes(id));
+          const formatLimits = async (ids) => {
+            if (ids.length === 0) return "";
+            const details = await RateLimit.findAll({
+              where: { id: ids },
+              include: [{ model: Game, as: 'game' }]
+            });
+            const grouped = details.reduce((acc, curr) => {
+              const gName = curr.game.name;
+              const range = `${curr.min_bet}-${curr.max_bet}`;
+              if (!acc[gName]) acc[gName] = [];
+              acc[gName].push(range);
+              return acc;
+            }, {});
+            return Object.entries(grouped)
+              .map(([name, ranges]) => `${name} => ${ranges.join(", ")}`)
+              .join("<br />");
+          };
+          if (addedIds.length > 0) {
+            const addedStr = await formatLimits(addedIds);
+            changes += `，<br />`;
+            changes += `添加投注区间:<br />${addedStr}<br />`;
+          }
+          if (removedIds.length > 0) {
+            const removedStr = await formatLimits(removedIds);
+            changes += `削除投注区间:<br />${removedStr}<br />`;
+          }
+        } else if (newData.role_name === "member") {
+          const oldRateLimitIds = (oldData.rate_limits || []).map(l => l.rate_limit_id);
+          const newRateLimitIds = (newData.rate_limits || []).map(l => l.rate_limit_id);
+          const changedIndices = [];
+          const idsToFetch = [];
+          for (let i = 0; i < oldRateLimitIds.length; i++) {
+            if (oldRateLimitIds[i] !== newRateLimitIds[i]) {
+              changedIndices.push(i);
+              if (oldRateLimitIds[i]) idsToFetch.push(oldRateLimitIds[i]);
+              if (newRateLimitIds[i]) idsToFetch.push(newRateLimitIds[i]);
+            }
+          }
+          if (idsToFetch.length > 0) {
+            const limitDetails = await RateLimit.findAll({
+              where: { id: [...new Set(idsToFetch)] },
+              include: [{ model: Game, as: 'game' }]
+            });
+            const detailMap = limitDetails.reduce((acc, item) => {
+              acc[item.id] = {
+                name: item.game?.name || "未知游戏",
+                range: `${item.min_bet}-${item.max_bet}`
+              };
+              return acc;
+            }, {});
+            for (const i of changedIndices) {
+              const oldId = oldRateLimitIds[i];
+              const newId = newRateLimitIds[i];
+              const oldInfo = detailMap[oldId];
+              const newInfo = detailMap[newId];
+              const gameName = newInfo?.name || oldInfo?.name || `游戏 (Index ${i})`;
+              const oldRange = oldInfo ? oldInfo.range : "未设置";
+              const newRange = newInfo ? newInfo.range : "未设置";
+              changes += `，<br />${gameName}: [${oldRange}] -> [${newRange}]`;
+            }
+          }
+        }
+      }
+    } else if (action === "locking") {
+      if (newData.state === "locking") {
+        if (oldData.locking !== newData.locking) {
+          changes += `，<br />`;
+          changes += `锁定操作`
+        }
+      } else {
+        if (oldData.locking !== newData.locking) {
+          changes += `，<br />`;
+          changes += `解锁操作`
+        }
+      }
+    } else if (action === "state"){
+      const oldState = oldData.state === "freeze" ? "冻结" : oldData.state === "suspension" ? "停权" : "正常";
+      const newState = newData.state === "freeze" ? "冻结" : newData.state === "suspension" ? "停权" : "正常";
+      if (oldState !== newState) {
+        changes += `，<br />`;
+        changes += `状态: [${oldState}] -> [${newState}]`;
+      }
+      if (newData.locking === "locking") {
+        if (oldData.locking !== newData.locking) {
+          changes += `，<br />`;
+          changes += `锁定操作`
+        }
+      } else {
+        if (oldData.locking !== newData.locking) {
+          changes += `，<br />`;
+          changes += `解锁操作`
+        }
+      }
+    } else if (action === "new_user"){
+      const { user, rate_limits } = newData;
+      changes += `上级代理: [${user.creator_account}]，帐号: [${user.account}]，<br />`;
+      changes += `真实姓名: [${user.name}]，身分: [${user.role.chinese_name}]，<br />`;
+      changes += `洗码设置: [${user.bonus_type === "both" ? "双边洗码": "单边洗码"}]，洗码值: [${parseFloat(user.bonus_rate)}%]，<br />`;
+      if (user.role.name === "agent") {
+        changes += `上下分类型: [${user.share_type ? "比例上分" : "按实上分"}]，占成: [${user.share_rate}%]，<br />`;
+      } else if (user.role.name === "member") {
+        changes += `查看洗码: [${user.display_bonus ? "是" : "否"}]，<br />`;
+      }
+      if (rate_limits && rate_limits.length > 0) {
+        changes += `投注区间:<br />`;
+        const limitDetails = await RateLimit.findAll({
+            where: { id: rate_limits.map(l => l.rate_limit_id) },
+            include: [{ model: Game, as: 'game' }]
+        });
+        const grouped = limitDetails.reduce((acc, curr) => {
+            const gName = curr.game?.name;
+            const range = `${curr.min_bet}-${curr.max_bet}`;
+            if (!acc[gName]) acc[gName] = [];
+            acc[gName].push(range);
+            return acc;
+        }, {});
+        const limitStr = Object.entries(grouped)
+          .map(([name, ranges]) => `${name}: ${ranges.join(", ")}`)
+          .join("<br />");
+        changes += limitStr;
+      }
     }
     const descriptions = {
       points_boost: "对玩家["+ users[0].account +"]执行了[上分]操作，<br />充值金额["+ actual_amount +"]，<br />分数为["+ amount +"]，<br />操作后余额为["+ (Number(users[0].balance) + Number(amount)) +"] <br /> 备注: "+ remark,
       deposit: "对玩家["+ users[0].account +"]执行了[下分]操作，<br />充值金额["+ actual_amount +"]，<br />分数为["+ amount +"]，<br />操作后余额为["+ (Number(users[0].balance) - Number(amount)) +"] <br /> 备注: "+ remark,
       login: users[0].account +" 登录操作",
-      modify: "对玩家["+ users[0].account +"]执行了[修改人员基本资料]操作，<br />" + changes
+      modify: "对玩家["+ users[0].account +"]执行了[修改人员基本资料]操作" + changes,
+      new_user: "对玩家["+ users[0].account +"]执行了[添加用户]操作，<br />" + changes,
     }
-    console.log("modifyyyyyyyyyy", descriptions);
      switch (action) {
-        case 'points_boost':
+        case "points_boost":
           actionInsert = "代理手动上分";
           description = descriptions.points_boost;
           operation_id = nextOperation;
         break;
-        case 'deposit':
+        case "deposit":
           actionInsert = "代理手动下分";
           description = descriptions.deposit;
           operation_id = nextOperation;
         break;
-        case 'modify':
+        case "modify":
           actionInsert = newData.screen_name;
           description = descriptions.modify;
         break;
-        case 'lock':
+        case "locking":
           actionInsert = newData.screen_name;
           description = descriptions.modify;
         break;
-        case 'unlock':
+        case "state":
           actionInsert = newData.screen_name;
           description = descriptions.modify;
         break;
-        case 'login':
+        case "new_user":
+          actionInsert = newData.screen_name;
+          description = descriptions.new_user;
+        break;
+        case "login":
           actionInsert = "登录";
           description = descriptions.login;
         break;
@@ -157,7 +285,7 @@ const createOperationLog = async(t, logData)=>{
       ip_location,
       remark
     }
-    if (value.action === "lock" || value.action === "unlock") {
+    if (value.action === "locking" || value.action === "state" || value.action === "new_user") {
       value.action = "modify"
     }
     await OperationLog.create(value,{ transaction: t });

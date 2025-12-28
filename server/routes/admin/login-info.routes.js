@@ -3,7 +3,7 @@ const {
   getLoginInfos,
   getLoginInfo,
   createLoginInfo,
-} = require("../../controllers/admin/loginInfo.controller.js");
+} = require("../../controllers/admin/login-info.controller.js");
 
 const router = express.Router();
 

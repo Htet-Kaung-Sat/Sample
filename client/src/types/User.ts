@@ -1,9 +1,11 @@
 import { Role } from "./Role";
+import { UserRateLimit } from "./UserRateLimit";
 
 export type User = {
   id?: number;
   role_id?: number;
   role?: Role;
+  userRateLimits?: UserRateLimit[];
   account?: string;
   login_id?: string;
   login_account?: string;
@@ -14,7 +16,7 @@ export type User = {
   password?: string;
   login_password?: string;
   state?: string;
-  status?: string;
+  locking?: string;
   balance?: number;
   total_balance?: number;
   bonus_type?: string;

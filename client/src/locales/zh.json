@@ -85,6 +85,7 @@
   "cp_new_password": "新管理员密码",
   "cp_confirm_password": "再次确认密码",
   "cp_success_password": "修改密码成功",
+  "cp_error_password": "修改密码失败",
 
   "sa_account": "帐号",
   "sa_name": "姓名",
@@ -128,6 +129,7 @@
   "bi_lock_message": "是否锁定下级所有用户与代理",
   "bi_unlock_message": "是否解锁下级所有用户与代理",
   "bi_success_lock": "修改成功",
+  "bi_error_lock": "修改失败",
 
   "nu_creator_account": "上级代理",
   "nu_account": "帐号",
@@ -199,6 +201,12 @@
   "t_succes_modify": "修改成功",
   "t_error_message": "修改失败",
 
+  "ms_account": "登錄名",
+  "ms_state": "狀態",
+  "ms_lock": "鎖定",
+  "ms_succes_modify": "修改成功",
+  "ms_error_message": "修改失败",
+
   "ucp_account": "登錄名",
   "ucp_password": "新密碼",
   "ucp_password_holder": "至少6码",
@@ -206,15 +214,20 @@
   "ucp_succes_modify": "修改成功",
   "ucp_error_message": "修改失败",
 
-  "rl_account": "账号",
-  "rl_role_name": "登录名",
-  "rl_bet_range": "投注区间",
+  "rlc_account": "账号",
+  "rlc_role_name": "登录名",
+  "rlc_bet_range": "投注区间",
+  "rlc_select_all": "全选",
+  "rlc_niuniu": "牛牛",
+  "rlc_baccarat": "百家乐",
+  "rlc_longhu": "龙虎斗",
+  "rlc_rate_message": "請至少選擇一個投注範圍: ",
+  "rlc_succes_modify": "修改成功",
+  "rlc_error_message": "修改失败",
 
-  "tu_account": "帐号",
-  "tu_amount": "金额",
-  "tu_actual_amount": "实给金额",
-  "tu_source": "来源",
-  "tu_remark": "备注",
+  "nn_name": "昵称",
+  "nn_succes_modify": "修改成功",
+  "nn_error_message": "修改失败",
 
   "us_title": "用户搜索",
   "us_account": "帐号",

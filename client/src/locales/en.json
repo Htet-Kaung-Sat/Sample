@@ -85,6 +85,7 @@
   "cp_new_password": "New Administrator Password",
   "cp_confirm_password": "Confirm Password",
   "cp_success_password": "Password changed successfully.",
+  "cp_error_password": "Password change failed.",
 
   "sa_account": "Account Number",
   "sa_name": "Name",
@@ -111,7 +112,7 @@
   "saf_control_item": "Controllable Items",
   "saf_select_all": "Select All",
   "saf_succes_add": "Added successfully.",
-  "saf_succes_modify": "Modification Successful",
+  "saf_succes_modify": "Modification Successful.",
 
   "at_account": "Proxy Account",
   "at_search": "Search",
@@ -128,6 +129,7 @@
   "bi_lock_message": "Lock all downstream members and agents?",
   "bi_unlock_message": "Unlock all downstream members and agents?",
   "bi_success_lock": "Modification successful.",
+  "bi_error_lock": "Modification failed.",
 
   "nu_creator_account": "Superior Agent",
   "nu_account": "Account Number",
@@ -199,6 +201,12 @@
   "t_succes_modify": "Modification Successful",
   "t_error_message": "Modification failed.",
 
+  "ms_account": "Username",
+  "ms_state": "State",
+  "ms_lock": "Locking",
+  "ms_succes_modify": "Modification Successful.",
+  "ms_error_message": "Modification failed.",
+
   "ucp_account": "Username",
   "ucp_password": "New Password",
   "ucp_password_holder": "At least 6 characters",
@@ -206,9 +214,20 @@
   "ucp_succes_modify": "Modification Successful.",
   "ucp_error_message": "Modification failed.",
 
-  "rl_account": "Account",
-  "rl_role_name": "Role Name",
-  "rl_bet_range": "Bet Range",
+  "rlc_account": "Account",
+  "rlc_role_name": "Role Name",
+  "rlc_bet_range": "Bet Range",
+  "rlc_select_all": "Select All",
+  "rlc_niuniu": "NIUNIU",
+  "rlc_baccarat": "BACCARAT",
+  "rlc_longhu": "LONGHU",
+  "rlc_rate_message": "Please select at least one betting range: ",
+  "rlc_succes_modify": "Modification Successful.",
+  "rlc_error_message": "Modification failed.",
+
+  "nn_name": "Nick Name",
+  "nn_succes_modify": "Modification Successful.",
+  "nn_error_message": "Modification failed.",
 
   "tu_account": "Account",
   "tu_amount": "Amount",

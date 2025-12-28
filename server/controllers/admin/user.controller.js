@@ -1,10 +1,11 @@
-const { sequelize, User, Role } = require("../../models");
+const { sequelize, User, Role, UserRateLimit } = require("../../models");
 const { response } = require("../../utils/response.js");
-const { Op } = require("sequelize");
+const { Op, INTEGER } = require("sequelize");
 const bcrypt = require("bcryptjs");
 const {
   createUserSchema,
   updateUserSchema,
+  updateBasicInformationSchema,
   updateUserBalanceSchema
 } = require("../../validations/user.validation.js");
 const { getAllHierarchyAgents, getTotalBalance, getAllHierarchyUsers } = require("../../utils/common.js");
@@ -38,6 +39,7 @@ const getUsers = async (req, res) => {
     }
     const includeMap = {
       role: { model: Role, as: "role" },
+      userRateLimits: { model: UserRateLimit, as: "userRateLimits" }
     };
     const rawInclude = req.query.include;
     let include;
@@ -54,6 +56,9 @@ const getUsers = async (req, res) => {
     });
     const creatorAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
     const whereClause = {};
+    if (req.query.id) {
+      whereClause.id = req.query.id;
+    }
     if (req.query.creator_account) {
       whereClause.creator_account = req.query.creator_account;
     }
@@ -219,7 +224,6 @@ const updateUser = async (req, res) => {
     if (value.screen_name) {
       oldData = {
         name: user.name,
-        state: user.state,
         passwordChanged: !!value.password
       };
     }
@@ -239,15 +243,8 @@ const updateUser = async (req, res) => {
     }
     await user.update(value, { transaction: t });
     if (value.screen_name) {
-      const userRole = await Role.findOne({
-        where: { id: req.user.role_id }
-      });
-      const creatorAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
-      const userLogin = await User.findOne({
-        where: { account: creatorAccount }
-      });
       const logData = {
-        operator_user_id: userLogin.id,
+        operator_user_id: req.user.id,
         operated_user_id: user.id,
         action: 'modify',
         ip_location: value.ip_location,
@@ -387,52 +384,54 @@ const checkExistOrNotAgents = async (req, res) => {
 }
 
 const userLockUnlock = async (req, res) => {
-  try {
   const t = await sequelize.transaction();
-    const { account, screen_name, ip_location, state: action } = req.query;
+  try {
+    const { error, value } = updateBasicInformationSchema.validate(req.body);
+    if (error) {
+      await t.rollback();
+      return response(res, 400, false, error.details[0].message);
+    }
+    const { account, screen_name, ip_location, state, event, locking } = value;
     const targetRoles = await Role.findAll({
       where: { name: ["member", "agent"] },
       attributes: ["id"]
     });
     const roleIds = targetRoles.map(r => r.id);
-    let newState = "";
-    let oldState = "";
-    if (action === "lock") {
-      newState = "locking";
-      oldState = "normal";
-    } else if (action === "unlock") {
-      newState = "normal";
-      oldState = "locking";
-    } else {
-        await t.rollback();
-      return response(res, 400, false, "Invalid state action. Use 'lock' or 'unlock'.");
-    }
-    let allUsers = await getAllHierarchyUsers(account, true);
-    const [updatedCount] = await User.update(
-      { state: newState },
-      {
-        where: {
-          id: allUsers,
-          state: oldState,
-          role_id: roleIds
-        }
-      }
-    );
-    const userRole = await Role.findOne({
-      where: { id: req.user.role_id }
-    });
-    const creatorAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
-    const userLogin = await User.findOne({
-      where: { account: creatorAccount }
-    });
     const userOperate = await User.findOne({
       where: { account: account }
     });
+    if (!userOperate) {
+      await t.rollback();
+      return response(res, 404, false, "User not found");
+    }
+    let updateData = {};
+    let allUsers = []
+    if (event === "locking") {
+      updateData = { locking: state };
+      allUsers = await getAllHierarchyUsers(account, true);
+    } else if (event === "state") {
+      updateData = { state: state, locking: locking };
+      allUsers = await getAllHierarchyUsers(account);
+    } else {
+      await t.rollback();
+      return response(res, 400, false, "Invalid state action. Use 'lock' or 'unlock'.");
+    }
+    const [updatedCount] = await User.update(
+      updateData,
+      {
+        where: {
+          id: allUsers,
+          role_id: roleIds
+        },
+        transaction: t
+      }
+    );
     const logData = {
-      operator_user_id: userLogin.id,
+      operator_user_id: req.user.id,
       operated_user_id: userOperate.id,
-      action: action,
-      newData: {screen_name: screen_name},
+      action: event,
+      newData: {screen_name: screen_name, state: state, locking: locking},
+      oldData: userOperate,
       ip_location: ip_location,
       remark: ""
     };
@@ -483,32 +482,32 @@ const updateUserBalance = async (req, res) => {
       return res.status(404).json({ success: false, message: "Child or Parent not found" });
     }
     if (status === "1") {
-      if (upperUser.balance < Number(amount)){
+      if (upperUser.balance < parseInt(amount)){
         await t.rollback();
         return res.status(400).json({ success: false, message: `${upperUser.account}金额不得大${upperUser.balance}` });
       }
-      lowerUser.balance += Number(amount);
-      upperUser.balance -= Number(amount);
+      lowerUser.balance += parseInt(amount);
+      upperUser.balance -= parseInt(amount);
     } else if (status === "2") {
-      if (lowerUser.balance < Number(amount)){
+      if (lowerUser.balance < parseInt(amount)){
         await t.rollback();
         return res.status(400).json({ success: false, message: `${lowerUser.account}金额不得大${lowerUser.balance}` });
       }
-      lowerUser.balance -= Number(amount);
-      upperUser.balance += Number(amount);
+      lowerUser.balance -= parseInt(amount);
+      upperUser.balance += parseInt(amount);
     } else {
       await t.rollback();
       return res.status(400).json({ success: false, message: "Invalid status" });
     }
     await lowerUser.save({ transaction: t });
     await upperUser.save({ transaction: t });
-      const logData = {
-      operator_user_id,
+    const logData = {
+      operator_user_id: req.user.id,
       action,
       operated_user_id,
       ip_location, 
-      actual_amount,
-      amount,
+      actual_amount: parseInt(actual_amount),
+      amount: parseInt(amount),
       remark,
     };
     const result = await createOperationLog(t, logData);

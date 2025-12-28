@@ -26,6 +26,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "user_id",
         as: "bet",
       });
+      User.hasMany(models.UserRateLimit, { 
+        foreignKey: 'user_id', 
+        as: 'userRateLimits'
+      });
     }
 
     async validPassword(password) {
@@ -41,7 +45,7 @@ module.exports = (sequelize, DataTypes) => {
       password: DataTypes.STRING,
       level: DataTypes.INTEGER,
       state: DataTypes.STRING,
-      status: DataTypes.STRING,
+      locking: DataTypes.STRING,
       balance: DataTypes.INTEGER,
       bonus_type: DataTypes.STRING,
       bonus_rate: DataTypes.DECIMAL(10, 2),

@@ -1,4 +1,4 @@
-import { getUsers, updateUserBalance } from "@/api/admin/user";
+import { getUser, getUsers, updateUserBalance } from "@/api/admin/user";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
 import ErrorTooltip from "@/components/shared/ErrorTooltip";
@@ -30,7 +30,7 @@ import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Controller, Resolver, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { InferType } from "yup";
 
 const TopUp = () => {
@@ -44,7 +44,9 @@ const TopUp = () => {
   const [path, setPath] = useState("");
   const { isLoading, setIsLoading } = useLoading();
   const [formDataCache, setFormDataCache] = useState<FormValues | null>(null);
+  const [prohibited, setProhibited] = useState(false);
   const [illegal, setIllegal] = useState(false);
+  const { id } = useParams();
   const navigate = useNavigate();
   const didFetch = useRef(false);
   const { t } = useTranslation();
@@ -88,31 +90,38 @@ const TopUp = () => {
   const fetchUpperLowerUsers = async () => {
     try {
       setIsLoading(true);
+      const data = await getUser(Number(id));
       const payload = {
-        accounts: `${String(
-          localStorage.getItem("upperUserAccount")
-        )}, ${String(localStorage.getItem("lowerUserAccount"))}`,
+        accounts: `${String(data.creator_account)}, ${String(data.account)}`,
       };
       const result = await getUsers(payload);
       setUpperLowerUsers(result.data.users ?? []);
       const upperUserData = result.data.users.find(
-        (u) => u.account === String(localStorage.getItem("upperUserAccount"))
+        (u) => u.account === String(data.creator_account)
       );
       setUpperUser(upperUserData);
       const lowerUserData = result.data.users.find(
-        (u) => u.account === String(localStorage.getItem("lowerUserAccount"))
+        (u) => u.account === String(data.account)
       );
       setLowerUser(lowerUserData);
       setIsLoading(false);
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
@@ -149,13 +158,24 @@ const TopUp = () => {
       setIsLoading(false);
       setSuccessDialogOpen(true);
     } catch (error) {
-      if (error instanceof AxiosError) {
-        setErrorMessage(error.response?.data?.message || t("t_error_message"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage("An unexpected error occurred");
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(
+            error.response?.data?.message || t("t_error_message")
+          );
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setIsLoading(false);
-      setErrorDialogOpen(true);
     }
   };
 
@@ -172,7 +192,7 @@ const TopUp = () => {
 
   return (
     <div>
-      {!illegal ? (
+      {!illegal && !prohibited ? (
         <div className="relative min-h-[400px]">
           {path === "agent" && (
             <div className="overflow-x-auto max-h-[500px] mb-2 rounded-md border">
@@ -319,7 +339,6 @@ const TopUp = () => {
                   variant="destructive"
                   type="button"
                   onClick={() => {
-                    localStorage.removeItem("lowerUserAccount");
                     if (path !== "") {
                       navigate(`/admin/user_management/${path}`);
                     }

@@ -10,15 +10,6 @@ const login = async (req, res) => {
       where: { account },
       include: [{ model: Role, as: "role" }],
     });
-    const logsData = {
-      operator_user_id: user.id,
-      operated_user_id: user.id,
-      action: "login",
-      ip_location: ip_address,
-      operation_id: null,
-      amount: null,
-      remark: null
-    };
     if (!user) {
       return res.status(401).json({
         message: "帐号密码错误",
@@ -51,7 +42,16 @@ const login = async (req, res) => {
       });
     }
     const t = await sequelize.transaction();
-    await createOperationLog(t, logsData);
+    const logData = {
+      operator_user_id: user.id,
+      operated_user_id: user.id,
+      action: "login",
+      ip_location: ip_address,
+      operation_id: null,
+      amount: null,
+      remark: null
+    };
+    await createOperationLog(t, logData);
     await t.commit(); 
     return res.json({
       id: roleName === "sub_account" ? parent.id : user.id,

@@ -14,9 +14,11 @@ import { Icons } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLoading } from "@/contexts/LoadingContext";
-import { RateLimit } from "@/types";
+import { useUserManagement } from "@/contexts/UserManagementContext";
+import { NewUserRateLimitSave, RateLimit } from "@/types";
 import { Role } from "@/types/Role";
 import { User } from "@/types/User";
+import { getPublicIp } from "@/utils/PublicIp";
 import { NewUserSchema } from "@/validation/admin/NewUserSchema";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
@@ -49,8 +51,10 @@ const NewUser = () => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [prohibited, setProhibited] = useState(false);
   const [illegal, setIllegal] = useState(false);
   const { isLoading, setIsLoading } = useLoading();
+  const { selected } = useUserManagement();
   const didFetch = useRef(false);
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -80,14 +84,22 @@ const NewUser = () => {
       setValue("role_id", String(initialRole?.name));
       setIsLoading(false);
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
@@ -97,14 +109,22 @@ const NewUser = () => {
       setRateLimits(res.data.rateLimits);
       await fetchUser(account);
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
@@ -123,14 +143,22 @@ const NewUser = () => {
         shouldValidate: true,
       });
     } catch (error) {
-      if (error === "illegal") {
-        setIllegal(true);
-        setErrorMessage(t("dialog_illegal"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage(String(error));
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(error.response?.data?.message ?? String(error));
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setErrorDialogOpen(true);
-      setIsLoading(false);
     }
   };
 
@@ -254,8 +282,11 @@ const NewUser = () => {
       }
       const result = await createUser(payload);
       const createdId = Number(result.data.user.id);
-      const rateLimitPayload = {
+      const ip_location = await getPublicIp();
+      const rateLimitPayload: NewUserRateLimitSave = {
         user_id: createdId,
+        ip_location: ip_location,
+        screen_name: "添加用户",
         rate_limits: betRates.map((id) => ({ rate_limit_id: id })),
       };
       const response = await saveUserRateLimits(rateLimitPayload);
@@ -265,13 +296,24 @@ const NewUser = () => {
         setRefreshTrigger((prev) => prev + 1);
       }
     } catch (error) {
-      if (error instanceof AxiosError) {
-        setErrorMessage(error.response?.data?.message || t("nu_fail_massage"));
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage("An unexpected error occurred");
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          setErrorMessage(
+            error.response?.data?.message || t("nu_fail_massage")
+          );
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setIsLoading(false);
-      setErrorDialogOpen(true);
     }
   };
 
@@ -289,7 +331,7 @@ const NewUser = () => {
 
   return (
     <div>
-      {!illegal ? (
+      {!illegal && !prohibited ? (
         <div>
           <fieldset disabled={isLoading}>
             <form onSubmit={handleSubmit(onSubmitValidate)}>
@@ -663,24 +705,18 @@ const NewUser = () => {
           />
           <ConfirmDialog
             open={errorDialogOpen}
-            onClose={() => {
-              setErrorDialogOpen(false);
-              if (illegal) {
-                setIllegal(false);
-                navigate("/admin");
-              }
-            }}
+            onClose={() => setErrorDialogOpen(false)}
             status="fail"
             message={errorMessage ?? ""}
           />
           <ConfirmDialog
             open={successDialogOpen}
             onClose={() => {
+              setSuccessDialogOpen(false);
               reset();
               setSelectedBetRates({});
               setSelectedRoleName("agent");
-              handleAgentSearch(String(formDataCache?.creator_account));
-              setSuccessDialogOpen(false);
+              handleAgentSearch(String(selected));
             }}
             status="success"
             message={t("nu_success_message")}

@@ -46,9 +46,8 @@ module.exports = {
         defaultValue: "normal",
         type: Sequelize.STRING,
       },
-      status: {
-        allowNull: false,
-        defaultValue: "online",
+      locking: {
+        defaultValue: "normal",
         type: Sequelize.STRING,
       },
       balance: {
