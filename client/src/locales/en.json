@@ -42,7 +42,12 @@
   "auto_settle_wash_code": "Auto Settle Wash Code",
   "auto_settle_rebate": "Auto Settle Rebate",
   "change_name": "Change Name",
-  "info_update": "Info Update",
+  "please_select": "Please Select",
+  "increase_balance": "Add Credit",
+  "decrease_balance": "Deduct Credit",
+  "update_info": "Info Update",
+  "save": "Save",
+  "cancel": "Cancel",
 
   "no_data": "No data found",
   "row_per_page": "Rows per Page :",
@@ -86,6 +91,7 @@
   "cp_confirm_password": "Confirm Password",
   "cp_success_password": "Password changed successfully.",
   "cp_error_password": "Password change failed.",
+  "cp_locking": "Locking",
 
   "sa_account": "Account Number",
   "sa_name": "Name",
@@ -249,7 +255,10 @@
   "us_share": "Share Rate",
   "us_created_at": "Created At",
   "us_updated_at": "Updated At",
+  "us_transfer": "Transfer",
+  "us_operation": "Action",
   "us_view_subordinates": "View Subordinates",
+  "us_select_all": "All",
 
   "pll_title": "Player Login Log",
   "pll_account": "Account",
@@ -381,5 +390,38 @@
   "op_login": "Login",
   "op_modify_wash_code": "Modify Wash Code",
   "op_recalculate": "Recalculate",
-  "op_cancel": "Cancel"
+  "op_cancel": "Cancel",
+
+  "v_required":"{{field}} is required",
+  "v_not_space": "{{field}} must not contain spaces",
+  "v_mismatch": "{{field1}} does not match {{field2}}",
+  "v_min_length": "{{field}} must be at least {{len}} characters",
+  "v_max_length": "{{field}} must be at most {{len}} characters",
+  "v_type_error": "Please enter a valid {{field2}} for {{field1}}",
+
+  "v_password_match": "{{field1}} does not match {{field2}}",
+  "v_pattern_mismatch": "{{field}} format is invalid. Format: {{format}}",
+  "v_password_equal": "{{field1}} must not be the same as {{field2}}",
+  "v_password_strong": "Password must include uppercase letters, lowercase letters, numbers, and special characters",
+
+  "v_invalid_email": "{{field}} must be a valid email address",
+
+  "v_min_value": "{{field}} must be at least {{min}}",
+  "v_max_value": "{{field}} must be at most {{max}}",
+  "v_integer": "{{field}} must be an integer",
+
+  "v_select_required": "Please select {{field}}",
+  "v_checkbox_required": "Please check {{field}}",
+  "v_radio_required": "Please select {{field}}",
+
+  "v_invalid_url": "{{field}} must be a valid URL",
+
+  "v_file_required": "Please upload {{field}}",
+  "v_file_size": "{{field}} file size must not exceed {{sizeMB}}MB",
+  "v_file_type": "{{field}} file type must be {{types}}",
+
+  "v_date_required": "Please select {{field}} date",
+  "v_min_date": "{{field}} date must not be earlier than {{date}}",
+  "v_max_date": "{{field}} date must not be later than {{date}}",
+  "v_no_special_character": "{{field}} cannot contain special characters"
 }

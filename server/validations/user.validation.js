@@ -45,6 +45,7 @@ const updateUserSchema = Joi.object({
   is_subaccount: Joi.boolean().optional(),
   ip_location: Joi.string().optional(),
   screen_name: Joi.string().optional(),
+  locking: Joi.string().optional(),
 });
 
 const updateBasicInformationSchema = Joi.object({

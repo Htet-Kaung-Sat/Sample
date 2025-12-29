@@ -149,7 +149,7 @@ function App() {
           element: <RedLimitConfiguration />,
         },
         { path: "user_search/agent/:id/change_name", element: <NickName /> },
-        { path: "user_search/agent/:id/info_update", element: <InfoUpdate /> },
+        { path: "user_search/agent/:id/update_info", element: <InfoUpdate /> },
         { path: "user_search/member/:id/topup", element: <TopUp /> },
         {
           path: "user_search/member/:id/modify_status",
@@ -164,7 +164,7 @@ function App() {
           element: <RedLimitConfiguration />,
         },
         { path: "user_search/member/:id/change_name", element: <NickName /> },
-        { path: "user_search/member/:id/info_update", element: <InfoUpdate /> },
+        { path: "user_search/member/:id/update_info", element: <InfoUpdate /> },
         { path: "player_login_log", element: <PlayerLoginLog /> },
         { path: "account_information", element: <AccountInformation /> },
         { path: "online_player", element: <OnlinePlayer /> },

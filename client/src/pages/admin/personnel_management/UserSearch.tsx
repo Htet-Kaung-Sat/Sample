@@ -302,9 +302,9 @@ const UserSearch = () => {
                 `/admin/user_search/${row.original.role?.name}/${row.original.id}/change_name`
               );
               break;
-            case "info_update":
+            case "update_info":
               navigate(
-                `/admin/user_search/${row.original.role?.name}/${row.original.id}/info_update`
+                `/admin/user_search/${row.original.role?.name}/${row.original.id}/update_info`
               );
               break;
             default:

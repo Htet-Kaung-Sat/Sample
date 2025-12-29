@@ -3,16 +3,24 @@ import {
   minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
+  strongPasswordMsg,
 } from "../messages/ValidationMessages";
 
 export const UserChangePasswordSchema = yup.object({
-  account: yup.string().required(requiredMsg("帐户")),
+  account: yup.string().required(requiredMsg()),
   password: yup
     .string()
-    .required(requiredMsg("新密码"))
-    .min(6, minLengthMsg("新密码", 6)),
+    .required(requiredMsg())
+    .min(6, minLengthMsg(6))
+    .matches(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+      strongPasswordMsg()
+    ),
   confirm_password: yup
     .string()
-    .min(6, minLengthMsg("确认密码", 6))
-    .oneOf([yup.ref("password")], passwordMatchMsg("确认密码", "新密码")),
+    .min(6, minLengthMsg(6))
+    .oneOf(
+      [yup.ref("password")],
+      passwordMatchMsg("ucp_confirm_password", "ucp_password")
+    ),
 });

@@ -6,6 +6,7 @@ import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import { getPublicIp } from "@/utils/PublicIp";
 import { NickNameSchema } from "@/validation/admin/NickNameSchema";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -146,7 +147,7 @@ const NickName = () => {
                   type="text"
                   required={true}
                   registerProps={register("name")}
-                  error={errors.name?.message}
+                  error={translateError(t, "nn_name", errors.name)}
                 />
               </div>
               <div className="flex justify-end gap-2 mt-4">

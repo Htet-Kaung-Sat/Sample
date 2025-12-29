@@ -1,31 +1,37 @@
 import * as yup from "yup";
 import {
+  requiredMsg,
   minLengthMsg,
   passwordEqualMsg,
   passwordMatchMsg,
-  requiredMsg,
+  strongPasswordMsg,
 } from "../messages/ValidationMessages";
 
 export const UpdateUserSchema = yup.object({
-  account: yup.string().required(requiredMsg("管理员帐号")),
-  name: yup.string().required(requiredMsg("管理员名称")),
-  password: yup.string().required(requiredMsg("管理员密码")),
+  account: yup.string().label("cp_account").required(requiredMsg()),
+  name: yup.string().label("cp_name").required(requiredMsg()),
+  password: yup.string().label("cp_password").required(requiredMsg()),
   new_password: yup
     .string()
-    .required(requiredMsg("新管理员密码"))
-    .min(6, minLengthMsg("新管理员密码", 6))
+    .label("cp_new_password")
+    .required(requiredMsg())
+    .min(6, minLengthMsg(6))
     .notOneOf(
       [yup.ref("password")],
-      passwordEqualMsg("新管理员密码", "管理员密码")
+      passwordEqualMsg("cp_password", "cp_new_password")
+    )
+    .matches(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+      strongPasswordMsg()
     ),
   confirm_password: yup
     .string()
-    .required(requiredMsg("再次确认密码"))
-    .min(6, minLengthMsg("再次确认密码", 6))
+    .label("cp_confirm_password")
+    .required(requiredMsg())
     .oneOf(
       [yup.ref("new_password")],
-      passwordMatchMsg("再次确认密码", "新管理员密码")
+      passwordMatchMsg("cp_confirm_password", "cp_password")
     ),
-  state: yup.string().required(requiredMsg("帐号状态")),
-  status: yup.string().required(requiredMsg("帐号在线状态")),
+  state: yup.string().label("saf_state").required(requiredMsg()),
+  locking: yup.string().label("cp_locking").required(requiredMsg()),
 });

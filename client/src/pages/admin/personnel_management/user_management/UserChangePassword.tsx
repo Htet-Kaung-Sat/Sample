@@ -7,6 +7,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
 import { getPublicIp } from "@/utils/PublicIp";
 import { UserChangePasswordSchema } from "@/validation/admin/UserChangePasswordSchema";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -155,7 +156,7 @@ const UserChangePassword = () => {
                     required={false}
                     readOnly
                     registerProps={register("account")}
-                    error={errors.account?.message}
+                    error={translateError(t, "ucp_account", errors.account)}
                   />
                 </div>
                 <div className="w-100">
@@ -167,7 +168,7 @@ const UserChangePassword = () => {
                     required={true}
                     placeholder={t("ucp_password_holder")}
                     registerProps={register("password")}
-                    error={errors.password?.message}
+                    error={translateError(t, "ucp_password", errors.password)}
                   />
                 </div>
                 <div className="w-100">
@@ -178,7 +179,11 @@ const UserChangePassword = () => {
                     type="password"
                     registerProps={register("confirm_password")}
                     required={false}
-                    error={errors.confirm_password?.message}
+                    error={translateError(
+                      t,
+                      "ucp_confirm_password",
+                      errors.confirm_password
+                    )}
                   />
                 </div>
                 <div className="flex justify-end gap-2 mt-4">

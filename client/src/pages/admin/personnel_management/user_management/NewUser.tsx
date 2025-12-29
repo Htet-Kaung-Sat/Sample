@@ -20,6 +20,7 @@ import { Role } from "@/types/Role";
 import { User } from "@/types/User";
 import { getPublicIp } from "@/utils/PublicIp";
 import { NewUserSchema } from "@/validation/admin/NewUserSchema";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -347,7 +348,11 @@ const NewUser = () => {
                     inputWidth="w-full"
                     registerProps={register("creator_account")}
                     readOnly
-                    error={errors.creator_account?.message}
+                    error={translateError(
+                      t,
+                      "nu_creator_account",
+                      errors.creator_account
+                    )}
                   />
                   <InputField
                     id="account"
@@ -357,7 +362,7 @@ const NewUser = () => {
                     required={true}
                     placeholder={t("nu_acc_holder")}
                     registerProps={register("account")}
-                    error={errors.account?.message}
+                    error={translateError(t, "nu_account", errors.account)}
                   />
                   <InputField
                     id="name"
@@ -366,7 +371,7 @@ const NewUser = () => {
                     inputWidth="w-full"
                     required={true}
                     registerProps={register("name")}
-                    error={errors.name?.message}
+                    error={translateError(t, "nu_name", errors.name)}
                   />
                   <InputField
                     id="password"
@@ -377,7 +382,7 @@ const NewUser = () => {
                     placeholder={t("nu_password_holder")}
                     inputWidth="w-full"
                     registerProps={register("password")}
-                    error={errors.password?.message}
+                    error={translateError(t, "nu_password", errors.password)}
                   />
                   <InputField
                     id="password_confirmation"
@@ -387,7 +392,11 @@ const NewUser = () => {
                     required={true}
                     inputWidth="w-full"
                     registerProps={register("password_confirmation")}
-                    error={errors.password_confirmation?.message}
+                    error={translateError(
+                      t,
+                      "nu_confirm_password",
+                      errors.password_confirmation
+                    )}
                   />
                   <SelectField
                     id="role_id"
@@ -412,7 +421,7 @@ const NewUser = () => {
                       setRoleId(Number(selectedRole?.id));
                       setSelectedBetRates({});
                     }}
-                    error={errors.role_id?.message}
+                    error={translateError(t, "nu_identity", errors.role_id)}
                   />
                 </div>
                 <div className="flex flex-col gap-3">
@@ -595,7 +604,7 @@ const NewUser = () => {
                         labelWidth={dynamicLabelWidth1}
                         required={false}
                         registerProps={register("bonus_rate")}
-                        error={errors.bonus_rate?.message}
+                        error={translateError(t, "nu_bonus", errors.bonus_rate)}
                       />
                     </div>
                     <div className="text-sm whitespace-nowrap mb-2 ml-2">
@@ -675,7 +684,11 @@ const NewUser = () => {
                           labelWidth={dynamicLabelWidth1}
                           required={false}
                           registerProps={register("share_rate")}
-                          error={errors.share_rate?.message}
+                          error={translateError(
+                            t,
+                            "nu_share",
+                            errors.share_rate
+                          )}
                         />
                       </div>
                       <div className="text-sm whitespace-nowrap mb-2 ml-2">
