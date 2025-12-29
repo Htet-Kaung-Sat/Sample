@@ -344,9 +344,59 @@ const cancelBetResult = async (req, res) => {
   }
 };
 
+const updateBetKey = async (req, res) => {
+  const t = await sequelize.transaction();
+
+  try {
+    const { last_round, result_id, new_result_id } = req.body;
+    const user_id = req.user.id;
+
+    const bet = await Bet.findOne({
+      where: {
+        round_id: last_round,
+        user_id,
+      },
+      transaction: t,
+    });
+
+    if (!bet) {
+      await t.rollback();
+      return response(res, 200, false, "Bet not found");
+    }
+
+    const betResult = await BetResult.findOne({
+      where: {
+        bet_id: bet.id,
+        result_id,
+      },
+      transaction: t,
+    });
+
+    if (!betResult) {
+      await t.rollback();
+      return response(res, 200, false, "Bet result not found");
+    }
+
+    await betResult.update({ result_id: new_result_id }, { transaction: t });
+
+    await t.commit();
+
+    return response(res, 200, true, "Bet Result updated successfully");
+  } catch (err) {
+    await t.rollback();
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: err.message,
+    });
+  }
+};
+
 module.exports = {
   getResultsByDesk,
   createBetResult,
   updateBetResult,
   cancelBetResult,
+  updateBetKey,
 };

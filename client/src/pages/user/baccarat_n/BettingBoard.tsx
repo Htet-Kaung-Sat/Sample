@@ -1,4 +1,9 @@
-import { cancelBetResult, createBetResult, updateBetResult } from "@/api/user";
+import {
+  cancelBetResult,
+  createBetResult,
+  updateBetKey,
+  updateBetResult,
+} from "@/api/user";
 import { getResultsByDesk } from "@/api/user";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
@@ -95,8 +100,22 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       const bet = confirmedBets[betKey];
       if (!bet || typeof bet.amount !== "number") continue;
 
-      const winResult = results.find((r) => r.key === betKey);
-      const isWinner = winners.includes(betKey);
+      let finalBetKey = betKey;
+
+      if (betKey === "supertwoSix" && winners.includes("superthreeSix")) {
+        finalBetKey = "superthreeSix";
+        const super_result = results.find((r) => r.key === finalBetKey);
+        if (super_result?.id) {
+          await updateBetKey({
+            last_round: lastRound.id,
+            result_id: bet.id,
+            new_result_id: super_result.id,
+          });
+        }
+      }
+
+      const winResult = results.find((r) => r.key === finalBetKey);
+      const isWinner = winners.includes(finalBetKey);
       const ratio = winResult?.ratio ? winResult.ratio : 1;
 
       const finalAmount = isWinner ? bet.amount * ratio : bet.amount;
@@ -104,8 +123,13 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       if (isWinner) totalWin += finalAmount;
       else totalLose += finalAmount;
 
+      if (!winResult?.id) {
+        console.error("Result config not found for key:", finalBetKey);
+        continue;
+      }
+
       updateArray.push({
-        result_id: bet.id,
+        result_id: winResult.id,
         win_lose_flg: isWinner,
       });
     }
