@@ -38,3 +38,12 @@ export const cancelBetResult = async (payload: { last_round: number }) => {
   const { data } = await API.post("/user/cancle_bet_results", payload);
   return data;
 };
+
+export const updateBetKey = async (payload: {
+  last_round: number;
+  result_id: number;
+  new_result_id: number;
+}) => {
+  const { data } = await API.put("/user/bet_keys", payload);
+  return data;
+};
