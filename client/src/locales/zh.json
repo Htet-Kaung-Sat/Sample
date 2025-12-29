@@ -42,7 +42,7 @@
   "auto_settle_wash_code": "自动结算洗码",
   "auto_settle_rebate": "自动结算返点",
   "change_name": "修改昵称",
-  "info_update": "信息更新",
+  "update_info": "信息更新",
 
   "no_data": "查无资料",
   "row_per_page": "每页行数 :",
@@ -229,6 +229,17 @@
   "nn_succes_modify": "修改成功",
   "nn_error_message": "修改失败",
 
+  "iu_account": "管理员帐号",
+  "iu_name": "管理员名称",
+  "iu_password": "管理员密码",
+  "iu_new_password": "新管理员密码",
+  "iu_notice": "变更数据请输入後台登录密码。",
+  "iu_confirm_password": "再次确认密码",
+  "iu_success_password": "修改密码成功",
+  "iu_error_password": "修改密码失败",
+  "iu_locking": "锁定状态",
+  "iu_state":"状态",
+
   "us_title": "用户搜索",
   "us_account": "帐号",
   "us_parent_account": "上级帐号",
@@ -243,7 +254,10 @@
   "us_share": "占成",
   "us_created_at": "创建时间",
   "us_updated_at": "更新时间",
+  "us_transfer": "转账",
+  "us_operation": "操作",
   "us_view_subordinates": "查看下级",
+  "us_select_all": "全选",
 
   "pll_title": "玩家登录日志",
   "pll_account": "帐号",
@@ -375,5 +389,38 @@
   "op_login": "登录",
   "op_modify_wash_code": "修改洗码设置",
   "op_recalculate": "重算",
-  "op_cancel": "撤销"
+  "op_cancel": "撤销", 
+
+  "v_required":"{{field}} 是必填栏位",
+  "v_not_space": "{{field}}中不得包含空格",
+  "v_mismatch": "{{field1}}与{{field2}}不相符",
+  "v_min_length": "{{field}}最少需要{{len}}个字",
+  "v_max_length": "{{field}}最多只能有{{len}}个字", 
+  "v_type_error": "{{field1}}请输入正确的 {{field2}}",
+
+  "v_password_match": "{{field1}}与{{field2}}不相符",
+  "v_pattern_mismatch": "{{field}}格式不正确，格式：{{format}}",
+  "v_password_equal": "{{field1}}不得与{{field2}}相同",
+  "v_password_strong": "密码必须包含大写字母、小写字母、数字和特殊字符",
+
+  "v_invalid_email": "{{field}}必须是有效的电子邮件",
+
+  "v_min_value": "{{field}}最小值为{{min}}",
+  "v_max_value": "{{field}}最大值为{{max}}",
+  "v_integer": "{{field}}必须是整数",
+
+  "v_select_required": "请选择{{field}}",
+  "v_checkbox_required": "请勾选{{field}}",
+  "v_radio_required": "请选择{{field}}",
+
+  "v_invalid_url": "{{field}}必须是有效的网址",
+
+  "v_file_required": "请上传{{field}}",
+  "v_file_size": "{{field}}文件大小不能超过{{sizeMB}}MB",
+  "v_file_type": "{{field}}文件类型必须为{{types}}",
+
+  "v_date_required": "请选择{{field}}日期",
+  "v_min_date": "{{field}}日期不能早于{{date}}",
+  "v_max_date": "{{field}}日期不能晚于{{date}}",
+  "v_no_special_character": "{{field}}中不得包含特殊字符"
 }

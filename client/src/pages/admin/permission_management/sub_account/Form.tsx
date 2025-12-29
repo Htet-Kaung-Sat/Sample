@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
 import { SubAccountSchema } from "@/validation";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -303,7 +304,7 @@ const Form = () => {
             readOnly={!!id}
             placeholder={t("saf_acc_holder")}
             registerProps={register("account")}
-            error={errors.account?.message}
+            error={translateError(t, "saf_account", errors.account)}
           />
         </div>
         <div className="flex-1 min-w-[500px] max-w-[500px]">
@@ -312,7 +313,7 @@ const Form = () => {
             label={t("saf_name")}
             labelWidth={dynamicLabelWidth}
             registerProps={register("name")}
-            error={errors.name?.message}
+            error={translateError(t, "saf_name", errors.name)}
           />
         </div>
         {id && (
@@ -325,7 +326,11 @@ const Form = () => {
                   labelWidth={dynamicLabelWidth}
                   type="password"
                   registerProps={register("login_password")}
-                  error={errors.login_password?.message}
+                  error={translateError(
+                    t,
+                    "saf_login_password",
+                    errors.login_password
+                  )}
                 />
               </div>
               <div className="flex items-center gap-2 whitespace-nowrap">
@@ -344,7 +349,7 @@ const Form = () => {
             placeholder={t("saf_password_holder")}
             required={!id}
             registerProps={register("password")}
-            error={errors.password?.message}
+            error={translateError(t, "saf_password", errors.password)}
           />
         </div>
         <div className="flex-1 min-w-[500px] max-w-[500px]">
@@ -355,7 +360,11 @@ const Form = () => {
             type="password"
             required={!id}
             registerProps={register("confirm_password")}
-            error={errors.confirm_password?.message}
+            error={translateError(
+              t,
+              "saf_confirm_password",
+              errors.confirm_password
+            )}
           />
         </div>
         <div className="flex-1 min-w-[500px] max-w-[500px]">
@@ -364,11 +373,9 @@ const Form = () => {
             label={t("saf_day")}
             labelWidth={dynamicLabelWidth}
             type="number"
-            min={1}
-            max={90}
             placeholder={t("saf_day_holder")}
             registerProps={register("day_limit", { valueAsNumber: true })}
-            error={errors.day_limit?.message}
+            error={translateError(t, "saf_day", errors.day_limit)}
           />
         </div>
         <div>

@@ -6,13 +6,13 @@ import {
 } from "../messages/ValidationMessages";
 
 export const UserChangePasswordSchema = yup.object({
-  account: yup.string().required(requiredMsg("帐户")),
-  password: yup
-    .string()
-    .required(requiredMsg("新密码"))
-    .min(6, minLengthMsg("新密码", 6)),
+  account: yup.string().required(requiredMsg()),
+  password: yup.string().required(requiredMsg()).min(6, minLengthMsg(6)),
   confirm_password: yup
     .string()
-    .min(6, minLengthMsg("确认密码", 6))
-    .oneOf([yup.ref("password")], passwordMatchMsg("确认密码", "新密码")),
+    .min(6, minLengthMsg(6))
+    .oneOf(
+      [yup.ref("password")],
+      passwordMatchMsg("ucp_confirm_password", "ucp_password")
+    ),
 });

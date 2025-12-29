@@ -6,6 +6,7 @@ import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
 import { ChangePasswordSchema } from "@/validation";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -169,7 +170,7 @@ const ChangePassword = () => {
                     required={true}
                     horizontal={true}
                     registerProps={register("account")}
-                    error={errors.account?.message}
+                    error={translateError(t, "cp_account", errors.account)}
                   />
                 </div>
                 <div className="w-full max-w-[500px]">
@@ -183,7 +184,7 @@ const ChangePassword = () => {
                     horizontal={true}
                     placeholder={t("cp_name")}
                     registerProps={register("name")}
-                    error={errors.name?.message}
+                    error={translateError(t, "cp_name", errors.name)}
                   />
                 </div>
                 <div className="flex items-center gap-4 flex-wrap">
@@ -198,7 +199,7 @@ const ChangePassword = () => {
                       placeholder={t("cp_password")}
                       registerProps={register("password")}
                       autocomplete="current-password"
-                      error={errors.password?.message}
+                      error={translateError(t, "cp_password", errors.password)}
                     />
                   </div>
                   <div className="flex items-center gap-2 whitespace-nowrap">
@@ -219,7 +220,11 @@ const ChangePassword = () => {
                     placeholder={t("cp_new_password")}
                     registerProps={register("new_password")}
                     autocomplete="new_password"
-                    error={errors.new_password?.message}
+                    error={translateError(
+                      t,
+                      "cp_new_password",
+                      errors.new_password
+                    )}
                   />
                 </div>
                 <div className="w-full max-w-[500px]">
@@ -233,7 +238,11 @@ const ChangePassword = () => {
                     placeholder={t("cp_confirm_password")}
                     registerProps={register("confirm_password")}
                     autocomplete="confirm_password"
-                    error={errors.confirm_password?.message}
+                    error={translateError(
+                      t,
+                      "cp_confirm_password",
+                      errors.confirm_password
+                    )}
                   />
                 </div>
               </div>

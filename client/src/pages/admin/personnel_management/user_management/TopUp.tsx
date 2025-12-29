@@ -24,6 +24,7 @@ import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
 import { getPublicIp } from "@/utils/PublicIp";
 import { TopUpSchema } from "@/validation";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
@@ -256,7 +257,7 @@ const TopUp = () => {
                           required={false}
                           registerProps={register("amount")}
                           placeholder="0"
-                          error={errors.amount?.message}
+                          error={translateError(t, "t_amount", errors.amount)}
                         />
                       </TableCell>
                       <TableCell className="!text-center w-80">
@@ -283,7 +284,11 @@ const TopUp = () => {
                                   onValueChange={field.onChange}
                                 >
                                   <ErrorTooltip
-                                    error={fieldState.error?.message}
+                                    error={translateError(
+                                      t,
+                                      "t_source",
+                                      errors.status
+                                    )}
                                   >
                                     <SelectTrigger
                                       className={`w-full ${
@@ -319,7 +324,7 @@ const TopUp = () => {
                           type="text"
                           required={false}
                           registerProps={register("remark")}
-                          error={errors.remark?.message}
+                          error={translateError(t, "t_remark", errors.remark)}
                         />
                       </TableCell>
                     </TableRow>

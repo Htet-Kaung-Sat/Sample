@@ -7,6 +7,7 @@ import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import { getPublicIp } from "@/utils/PublicIp";
 import { ModifyStatusSchema } from "@/validation/admin/ModifyStatusSchema";
+import { translateError } from "@/validation/messages/translateError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -165,7 +166,7 @@ const ModifyStatus = () => {
                     required={false}
                     disabled={true}
                     registerProps={register("account")}
-                    error={errors.account?.message}
+                    error={translateError(t, "ms_account", errors.account)}
                   />
                 </div>
                 <div className="w-100">
@@ -178,7 +179,7 @@ const ModifyStatus = () => {
                       label: d.label ?? "",
                     }))}
                     register={register("state")}
-                    error={errors.state?.message}
+                    error={translateError(t, "ms_state", errors.state)}
                   />
                 </div>
                 <div className="w-100">
@@ -191,7 +192,7 @@ const ModifyStatus = () => {
                       label: d.label ?? "",
                     }))}
                     register={register("locking")}
-                    error={errors.locking?.message}
+                    error={translateError(t, "ms_lock", errors.locking)}
                   />
                 </div>
                 <div className="flex justify-end gap-2 mt-4">

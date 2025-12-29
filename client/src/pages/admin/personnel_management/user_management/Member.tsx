@@ -201,6 +201,15 @@ const MemberPage = () => {
                 `/admin/user_management/member/${row.original.id}/change_name`
               );
               break;
+            case "update_info":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
+              navigate(
+                `/admin/user_management/member/${row.original.id}/update_info`
+              );
+              break;
             default:
               break;
           }

@@ -1,75 +1,49 @@
-//General
-const requiredMsg = (field: string) => `${field}是必填栏位`;
-const notSpaceMsg = (field: string) => `${field}中不得包含空格`;
-const mismatchMsg = (field1: string, field2: string) =>
-  `${field1}与${field2}不相符`;
-const minLengthMsg = (field: string, len: number) =>
-  `${field}最少需要${len}个字`;
-const maxLengthMsg = (field: string, len: number) =>
-  `${field}最多只能有${len}个字`;
+// General
+export const requiredMsg = () => "v_required";
+export const notSpaceMsg = () => "v_not_space";
+export const mismatchMsg = (field1: string, field2: string) =>
+  `v_mismatch:${field1},${field2}`;
+export const minLengthMsg = (len: number) => `v_min_length:${len}`;
+export const maxLengthMsg = (len: number) => `v_max_length:${len}`;
+export const noSpecialCharacterMsg = () => "v_no_special_character";
 
-//Password
-const passwordMatchMsg = (field1: string, field2: string) =>
-  `${field1}与${field2}不相符`;
+// Password
+export const passwordMatchMsg = (field1: string, field2: string) =>
+  `v_password_match:${field1},${field2}`;
+export const passwordEqualMsg = (field1: string, field2: string) =>
+  `v_password_equal:${field1},${field2}`;
+export const strongPasswordMsg = () => "v_password_strong";
+
 // Generic pattern / regex
-const patternMismatchMsg = (field: string, format: string) =>
-  `${field}格式不正确.格式:${format}`;
-const passwordEqualMsg = (field1: string, field2: string) =>
-  `${field1}不得与${field2}相同`;
+export const patternMismatchMsg = (format: string) =>
+  `v_pattern_mismatch:${format}`;
+export const typeErrorMsg = (field: string, type: string) =>
+  `v_type_error:${field},${type}`;
 
 // Email
-const invalidEmailMsg = (field: string) => `${field}必须是有效的电子邮件`;
+export const invalidEmailMsg = () => "v_invalid_email";
 
 // Numbers
-const minValueMsg = (field: string, min: number) => `${field}最小值为${min}`;
-const maxValueMsg = (field: string, max: number) => `${field}最大值为${max}`;
-const integerMsg = (field: string) => `${field}必须是整数`;
+export const minValueMsg = (min: number) => `v_min_value:${min}`;
+export const maxValueMsg = (max: number) => `v_max_value:${max}`;
+export const integerMsg = () => "v_integer";
 
 // Select / Dropdown
-const selectRequiredMsg = (field: string) => `请选择${field}`;
+export const selectRequiredMsg = () => "v_select_required";
 
 // Checkbox / Radio
-const checkboxRequiredMsg = (field: string) => `请勾选${field}`;
-const radioRequiredMsg = (field: string) => `请选择${field}`;
+export const checkboxRequiredMsg = () => "v_checkbox_required";
+export const radioRequiredMsg = () => "v_radio_required";
 
 // URL
-const invalidUrlMsg = (field: string) => `${field}必须是有效的网址`;
+export const invalidUrlMsg = () => "v_invalid_url";
 
 // File Upload
-const fileRequiredMsg = (field: string) => `请上传${field}`;
-const fileSizeMsg = (field: string, sizeMB: number) =>
-  `${field}文件大小不能超过${sizeMB}MB`;
-const fileTypeMsg = (field: string, types: string) =>
-  `${field}文件类型必须为${types}`;
+export const fileRequiredMsg = () => "v_file_required";
+export const fileSizeMsg = (sizeMB: number) => `v_file_size:${sizeMB}`;
+export const fileTypeMsg = (types: string) => `v_file_type:${types}`;
 
 // Date
-const dateRequiredMsg = (field: string) => `请选择${field}日期`;
-const minDateMsg = (field: string, date: string) =>
-  `${field}日期不能早于${date}`;
-const maxDateMsg = (field: string, date: string) =>
-  `${field}日期不能晚于${date}`;
-
-export {
-  requiredMsg,
-  notSpaceMsg,
-  mismatchMsg,
-  minLengthMsg,
-  maxLengthMsg,
-  passwordMatchMsg,
-  patternMismatchMsg,
-  passwordEqualMsg,
-  invalidEmailMsg,
-  minValueMsg,
-  maxValueMsg,
-  integerMsg,
-  selectRequiredMsg,
-  checkboxRequiredMsg,
-  radioRequiredMsg,
-  invalidUrlMsg,
-  fileRequiredMsg,
-  fileSizeMsg,
-  fileTypeMsg,
-  dateRequiredMsg,
-  minDateMsg,
-  maxDateMsg,
-};
+export const dateRequiredMsg = () => "v_date_required";
+export const minDateMsg = (date: string) => `v_min_date:${date}`;
+export const maxDateMsg = (date: string) => `v_max_date:${date}`;
