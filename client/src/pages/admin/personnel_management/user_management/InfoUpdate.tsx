@@ -128,7 +128,7 @@ const InfoUpdate = () => {
           <div className="w-full max-w-[600px]">
             <InputField
               id="account"
-              label={t("cp_account")}
+              label={t("iu_account")}
               type="text"
               defaultValue={user?.account || ""}
               labelWidth={dynamicLabelWidth}
@@ -136,71 +136,71 @@ const InfoUpdate = () => {
               required={true}
               horizontal={true}
               registerProps={register("account")}
-              error={translateError(t, "cp_account", errors.account)}
+              error={translateError(t, "iu_account", errors.account)}
             />
           </div>
           <div className="w-full max-w-[600px]">
             <InputField
               id="name"
-              label={t("cp_name")}
+              label={t("iu_name")}
               type="text"
               labelWidth={dynamicLabelWidth}
               defaultValue={user?.name || ""}
               required={true}
               horizontal={true}
-              placeholder={t("cp_name")}
+              placeholder={t("iu_name")}
               registerProps={register("name")}
-              error={translateError(t, "cp_name", errors.name)}
+              error={translateError(t, "iu_name", errors.name)}
             />
           </div>
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex-1 min-w-[200px] max-w-[600px]">
               <InputField
                 id="password"
-                label={t("cp_password")}
+                label={t("iu_password")}
                 type="password"
                 required={true}
                 labelWidth={dynamicLabelWidth}
                 horizontal={true}
-                placeholder={t("cp_password")}
+                placeholder={t("iu_password")}
                 autocomplete="current-password"
                 registerProps={register("password")}
-                error={translateError(t, "cp_password", errors.password)}
+                error={translateError(t, "iu_password", errors.password)}
               />
             </div>
             <div className="flex items-center gap-2 whitespace-nowrap">
               <Icons.question size={20} />
-              <span className="text-base text-black">{t("cp_notice")}</span>
+              <span className="text-base text-black">{t("iu_notice")}</span>
             </div>
           </div>
           <div className="w-full max-w-[600px]">
             <InputField
               id="new_password"
-              label={t("cp_new_password")}
+              label={t("iu_new_password")}
               type="password"
               required={true}
               horizontal={true}
               labelWidth={dynamicLabelWidth}
-              placeholder={t("cp_new_password")}
+              placeholder={t("iu_new_password")}
               autocomplete="new_password"
               registerProps={register("new_password")}
-              error={translateError(t, "cp_new_password", errors.new_password)}
+              error={translateError(t, "iu_new_password", errors.new_password)}
             />
           </div>
           <div className="w-full max-w-[600px]">
             <InputField
               id="confirm_password"
-              label={t("cp_confirm_password")}
+              label={t("iu_confirm_password")}
               type="password"
               required={true}
               labelWidth={dynamicLabelWidth}
               horizontal={true}
-              placeholder={t("cp_confirm_password")}
+              placeholder={t("iu_confirm_password")}
               autocomplete="confirm_password"
               registerProps={register("confirm_password")}
               error={translateError(
                 t,
-                "cp_confirm_password",
+                "iu_confirm_password",
                 errors.confirm_password
               )}
             />
@@ -212,7 +212,7 @@ const InfoUpdate = () => {
               render={({ field }) => (
                 <SelectField
                   id="state"
-                  label={t("saf_state")}
+                  label={t("iu_state")}
                   labelWidth={dynamicLabelWidth}
                   options={[
                     { value: "normal", label: t("common_normal") },
@@ -224,8 +224,8 @@ const InfoUpdate = () => {
                   register={register("state")}
                   value={field.value}
                   onChange={(val) => field.onChange(val)}
-                  placeholder={t("please_select")}
-                  error={translateError(t, "saf_state", errors.state)}
+                  placeholder={t("common_please_select")}
+                  error={translateError(t, "iu_state", errors.state)}
                 />
               )}
             />
@@ -237,7 +237,7 @@ const InfoUpdate = () => {
               render={({ field }) => (
                 <SelectField
                   id="locking"
-                  label={t("cp_locking")}
+                  label={t("iu_locking")}
                   labelWidth={dynamicLabelWidth}
                   options={[
                     { value: "normal", label: t("common_normal") },
@@ -246,8 +246,8 @@ const InfoUpdate = () => {
                   register={register("locking")}
                   value={field.value}
                   onChange={(val) => field.onChange(val)}
-                  error={translateError(t, "cp_locking", errors.locking)}
-                  placeholder={t("please_select")}
+                  error={translateError(t, "iu_locking", errors.locking)}
+                  placeholder={t("common_please_select")}
                 />
               )}
             />
@@ -283,7 +283,7 @@ const InfoUpdate = () => {
           reset();
         }}
         status="success"
-        message={t("cp_success_password")}
+        message={t("iu_success_password")}
       />
       <ConfirmDialog
         open={confirmDialogOpen}

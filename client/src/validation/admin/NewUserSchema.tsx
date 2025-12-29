@@ -7,7 +7,6 @@ import {
   passwordMatchMsg,
   requiredMsg,
   noSpecialCharacterMsg,
-  strongPasswordMsg,
 } from "../messages/ValidationMessages";
 
 export const NewUserSchema = yup.object({
@@ -22,24 +21,13 @@ export const NewUserSchema = yup.object({
     .string()
     .required(requiredMsg())
     .matches(/^[a-zA-Z0-9_ ]*$/, noSpecialCharacterMsg()),
-  password: yup
-    .string()
-    .required(requiredMsg())
-    .min(6, minLengthMsg(6))
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-      strongPasswordMsg()
-    ),
+  password: yup.string().required(requiredMsg()).min(6, minLengthMsg(6)),
   password_confirmation: yup
     .string()
     .required(requiredMsg())
     .oneOf(
       [yup.ref("password")],
       passwordMatchMsg("nu_confirm_password", "nu_password")
-    )
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-      strongPasswordMsg()
     ),
   role_id: yup.string().required(requiredMsg()),
   bonus_type: yup.string().required(),

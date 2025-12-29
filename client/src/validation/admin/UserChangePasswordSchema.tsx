@@ -3,19 +3,11 @@ import {
   minLengthMsg,
   passwordMatchMsg,
   requiredMsg,
-  strongPasswordMsg,
 } from "../messages/ValidationMessages";
 
 export const UserChangePasswordSchema = yup.object({
   account: yup.string().required(requiredMsg()),
-  password: yup
-    .string()
-    .required(requiredMsg())
-    .min(6, minLengthMsg(6))
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-      strongPasswordMsg()
-    ),
+  password: yup.string().required(requiredMsg()).min(6, minLengthMsg(6)),
   confirm_password: yup
     .string()
     .min(6, minLengthMsg(6))

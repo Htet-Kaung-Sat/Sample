@@ -9,13 +9,11 @@ import {
   typeErrorMsg,
   maxValueMsg,
   minValueMsg,
-  strongPasswordMsg,
 } from "../messages/ValidationMessages";
 
 export const SubAccountSchema = yup
   .object({
     is_update: yup.boolean().defined(),
-
     state: yup.string().required("状态必选"),
     account: yup
       .string()
@@ -23,25 +21,11 @@ export const SubAccountSchema = yup
       .matches(/^\S*$/, notSpaceMsg())
       .required(requiredMsg())
       .matches(/^[a-zA-Z0-9_ ]*$/, noSpecialCharacterMsg()),
-    name: yup
-      .string()
-      .required(requiredMsg())
-      .matches(/^[a-zA-Z0-9_ ]*$/, noSpecialCharacterMsg())
-      .matches(/^\S*$/, notSpaceMsg()),
+    name: yup.string().required(requiredMsg()),
     login_password: yup.string().defined(),
-    password: yup
-      .string()
-      .defined()
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-        strongPasswordMsg()
-      ),
+    password: yup.string().defined(),
     confirm_password: yup
       .string()
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-        strongPasswordMsg()
-      )
       .oneOf(
         [yup.ref("password")],
         passwordMatchMsg("saf_confirm_password", "saf_password")

@@ -320,7 +320,7 @@ const RedLimitConfiguration = () => {
                 <Icons.undo2 /> {t("cancel")}
               </Button>
               <Button variant="info" type="submit">
-                <Icons.save /> {t("save")}
+                <Icons.save /> {t("common_submit")}
               </Button>
             </div>
           </div>

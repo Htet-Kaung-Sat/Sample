@@ -42,12 +42,7 @@
   "auto_settle_wash_code": "自动结算洗码",
   "auto_settle_rebate": "自动结算返点",
   "change_name": "修改昵称",
-  "please_select": "请选择",
-  "increase_balance": "上分",
-  "decrease_balance": "下分",
   "update_info": "信息更新",
-  "save": "保存",
-  "cancel": "取消",
 
   "no_data": "查无资料",
   "row_per_page": "每页行数 :",
@@ -91,7 +86,6 @@
   "cp_confirm_password": "再次确认密码",
   "cp_success_password": "修改密码成功",
   "cp_error_password": "修改密码失败",
-  "cp_locking": "锁定状态",
 
   "sa_account": "帐号",
   "sa_name": "姓名",
@@ -234,6 +228,17 @@
   "nn_name": "昵称",
   "nn_succes_modify": "修改成功",
   "nn_error_message": "修改失败",
+
+  "iu_account": "管理员帐号",
+  "iu_name": "管理员名称",
+  "iu_password": "管理员密码",
+  "iu_new_password": "新管理员密码",
+  "iu_notice": "变更数据请输入後台登录密码。",
+  "iu_confirm_password": "再次确认密码",
+  "iu_success_password": "修改密码成功",
+  "iu_error_password": "修改密码失败",
+  "iu_locking": "锁定状态",
+  "iu_state":"状态",
 
   "us_title": "用户搜索",
   "us_account": "帐号",
