@@ -7,8 +7,8 @@ const {
   deleteBetResult,
   getCodeLookUps,
   getSummaryReports,
-  getDailyReports
-  
+  getDailyReports,
+  getOnlinePlayers,
 } = require("../../controllers/admin/betResult.controller.js");
 
 const router = express.Router();
@@ -21,4 +21,5 @@ router.delete("/:id", deleteBetResult);
 router.get("/report_mamnagement/code_lookup", getCodeLookUps);
 router.get("/report_mamnagement/summary_report", getSummaryReports);
 router.get("/report_mamnagement/daily_report", getDailyReports);
+router.get("/report_mamnagement/online_players", getOnlinePlayers);
 module.exports = router;

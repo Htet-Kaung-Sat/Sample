@@ -57,6 +57,9 @@ export type ResponseData = {
   //result rate limit
   betLimitRanges: BetLimitRange[]; // Account Information Screen
 
+  //OnlinePlayer.ts
+  onlinePlayers: OnlinePlayers[];
+
   // betresult.ts
 
   /* 
@@ -362,6 +365,14 @@ export type OperationLogs = {
   updatedAt?: Date;
 };
 
+export type OnlinePlayers = {
+  desk_session_round: string;
+  betting_time: number;
+  betting_area: string;
+  bets: string;
+  ip: string;
+};
+
 /* export type FilterField = {
   key: keyof FilterValues;
   type: FieldType;
@@ -387,15 +398,7 @@ export type SetValuesFn = <K extends keyof FilterValues>(
   value: FilterValues[K]
 ) => void;
 
-export type OnlinePlayers = {
-  bet_slip: string;
-  id: number;
-  account_no: string;
-  name: string;
-  upper_agent: string;
-  general_agent: string;
-  memeber_balance: number;
-};
+
 
 export type UsersSearch = {
   serial_number: string;

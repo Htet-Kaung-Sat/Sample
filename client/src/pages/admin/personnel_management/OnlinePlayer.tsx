@@ -1,38 +1,116 @@
-import ActionDropdown from "@/components/shared/ActionDropdown";
-import BasePagination from "@/components/shared/BasePagination";
+import { getUsers, updateUser } from "@/api/admin/user";
+import { getOnlinePlayers } from "@/api/admin/betResult";
 import DataTable from "@/components/shared/DataTable";
-import DeleteDialog from "@/components/shared/DeleteDialog";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
 import { OnlinePlayers } from "@/types";
+import { User } from "@/types/User";
 import { ColumnDef } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-
-type FormValues = {
-  id: number;
-};
+import dayjs from "dayjs";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 
 const OnlinePlayer = () => {
-  const { watch } = useForm<FormValues>();
   const { t } = useTranslation();
-  const [openDialog, setOpenDialog] = useState(false);
-  const columns: ColumnDef<OnlinePlayers>[] = [
+  const [users, setUsers] = useState<User[]>([]);
+  const [searchAccount, setSearchAccount] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [expandedUserId, setExpandedUserId] = useState<number | null>(null);
+  const [updateUserId, setUpdateUserId] = useState<number | null>(null);
+  const [onlinePlayers, setOnlinePlayers] = useState<OnlinePlayers[]>([]);
+  const [pollingSeconds, setPollingSeconds] = useState<number>(3);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+
+  const fetchUserOnlinePlayers = async () => {
+    setErrorMessage(null);
+    try {
+      const filters = {
+        state: "online",
+        hierarchyMembers: true,
+        account: searchAccount,
+      };
+      const results = await getUsers(filters);
+      setUsers(results.data.users);
+    } catch (error) {
+      setErrorMessage(String(error));
+      toast.error(errorMessage);
+    }
+  };
+
+  const fetchOnlinePlayers = async (userId: number) => {
+    setErrorMessage(null);
+    try {
+      const filters = {
+        user_id: userId,
+      };
+      const results = await getOnlinePlayers(filters);
+      setOnlinePlayers(results.data.onlinePlayers);
+    } catch (error) {
+      setErrorMessage(String(error));
+      toast.error(errorMessage);
+    }
+  };
+
+  const handleConfirmOffline = async (userId: number | null) => {
+    if (!userId) return;
+    try {
+      const result = await updateUser(Number(userId), { state: "offline" });
+      toast.success(result.message);
+      fetchUserOnlinePlayers();
+    } catch (error) {
+      setErrorMessage(String(error));
+      toast.error(errorMessage);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserOnlinePlayers();
+    if (!expandedUserId) return;
+    fetchOnlinePlayers(expandedUserId);
+    const interval = setInterval(() => {
+      fetchUserOnlinePlayers();
+      fetchOnlinePlayers(expandedUserId);
+    }, pollingSeconds * 1000);
+    return () => clearInterval(interval);
+  }, [expandedUserId, pollingSeconds]);
+
+  const columns: ColumnDef<User>[] = [
     {
       accessorKey: "bet_slip",
       header: t("op_search_bet"),
+      cell: ({ row }) => (
+        <Button
+          size="sm"
+          variant="default"
+          onClick={() => {
+            const userId = row?.original.id;
+            if (!userId) {
+              return null;
+            }
+            if (expandedUserId === userId) {
+              setExpandedUserId(null);
+              setOnlinePlayers([]);
+            } else {
+              setExpandedUserId(userId);
+            }
+          }}
+        >
+          {expandedUserId === row.original.id
+            ? t("common_destructive")
+            : t("common_search")}
+        </Button>
+      ),
     },
     {
       accessorKey: "id",
       header: t("op_no"),
     },
     {
-      accessorKey: "account_no",
+      accessorKey: "account",
       header: t("op_account_name"),
     },
     {
@@ -40,7 +118,7 @@ const OnlinePlayer = () => {
       header: t("op_full_name"),
     },
     {
-      accessorKey: "upper_agent",
+      accessorKey: "creator_account",
       header: t("op_parent_agent"),
     },
     {
@@ -48,141 +126,114 @@ const OnlinePlayer = () => {
       header: t("op_master_agent"),
     },
     {
-      accessorKey: "memeber_balance",
+      accessorKey: "balance",
       header: t("op_member_balance"),
     },
     {
       id: "actions",
       header: t("op_operation"),
-      cell: () => {
+      cell: ({ row }) => {
+        const userId = row.original.id;
+        if (!userId) {
+          return;
+        }
         return (
-          <ActionDropdown
-            onDelete={() => {
-              setOpenDialog(true);
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              setConfirmDialogOpen(true);
+              setUpdateUserId(userId);
             }}
-          />
+          >
+            {t("common_offline")}
+          </Button>
         );
       },
     },
   ];
-
-  const onlinePlayersData = useMemo<OnlinePlayers[]>(
-    () => [
-      {
-        bet_slip: "BS-1001",
-        id: 1,
-        account_no: "player001",
-        name: "Aung Aung",
-        upper_agent: "Agent001",
-        general_agent: "GA001",
-        memeber_balance: 1500.5,
-      },
-      {
-        bet_slip: "BS-1002",
-        id: 2,
-        account_no: "player002",
-        name: "Mg Mg",
-        upper_agent: "Agent003",
-        general_agent: "GA002",
-        memeber_balance: 820.75,
-      },
-      {
-        bet_slip: "BS-1003",
-        id: 3,
-        account_no: "player003",
-        name: "Kyaw Kyaw",
-        upper_agent: "Agent002",
-        general_agent: "GA001",
-        memeber_balance: 2130.0,
-      },
-      {
-        bet_slip: "BS-1004",
-        id: 4,
-        account_no: "player004",
-        name: "Zin Moe",
-        upper_agent: "Agent005",
-        general_agent: "GA003",
-        memeber_balance: 540.25,
-      },
-      {
-        bet_slip: "BS-1005",
-        id: 5,
-        account_no: "player005",
-        name: "Su Su",
-        upper_agent: "Agent004",
-        general_agent: "GA002",
-        memeber_balance: 9999.99,
-      },
-    ],
-    []
-  );
-
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const pageSize = 2;
-  const totalItems = onlinePlayersData.length;
-  const start = (currentPage - 1) * pageSize;
-  const end = start + pageSize;
-  const paginatedData = onlinePlayersData.slice(start, end);
-
-  const handleConfirmDelete = async () => {
-    toast.success("Successfully deleted.");
-    setOpenDialog(false);
-  };
-
+  const onlinePlayerColumns: ColumnDef<OnlinePlayers>[] = [
+    {
+      accessorKey: "desk_session_round",
+      header: t("op_order_number"),
+    },
+    {
+      accessorKey: "betting_time",
+      header: t("op_bet_time"),
+      cell: ({ row }) => (
+        <span>
+          {dayjs(row.original.betting_time).format("YYYY-MM-DD HH:mm:ss")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "betting_area",
+      header: t("op_betting_area"),
+    },
+    {
+      accessorKey: "bets",
+      header: t("op_betting_amount"),
+    },
+    {
+      accessorKey: "ip",
+      header: t("op_ip"),
+    },
+  ];
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold">Online PLayers</h2>
-      <Card className="max-w-xl w-full p-4">
-        <CardContent>
-          <fieldset>
-            <form className="space-y-3">
-              <div className="flex gap-4 items-center">
-                <div className="w-full">
-                  <SelectField
-                    id="identity_id"
-                    label={t("op_second")}
-                    required={false}
-                    value={watch("id")}
-                    options={[
-                      { value: 1, label: String("1 " + t("op_second")) },
-                      { value: 3, label: String("3 " + t("op_second")) },
-                      { value: 5, label: String("5 " + t("op_second")) },
-                      { value: 10, label: String("10 " + t("op_second")) },
-                      { value: 15, label: String("15 " + t("op_second")) },
-                    ]}
-                  />
-                </div>
-                <div className="w-full">
-                  <InputField
-                    id="parent\_name"
-                    label={t("op_name")}
-                    required={false}
-                    type="text"
-                  />
-                </div>
-              </div>
-              <div>
-                <Button variant="info" type="submit">
-                  <Icons.save />
-                  {t("common_search")}
-                </Button>
-              </div>
-            </form>
-          </fieldset>
-        </CardContent>
-      </Card>
-      <DataTable columns={columns} data={paginatedData} title="在线玩家" />
-      <DeleteDialog
-        open={openDialog}
-        onOpenChange={setOpenDialog}
-        onConfirm={handleConfirmDelete}
+      <div className="flex flex-row gap-5 items-start">
+        <div className="w-half">
+          <SelectField
+            id="identity_id"
+            label={t("op_second")}
+            value={pollingSeconds}
+            onChange={(val) => setPollingSeconds(Number(val))}
+            options={[
+              { value: 1, label: "1 Second" },
+              { value: 3, label: "3 Seconds" },
+              { value: 5, label: "5 Seconds" },
+              { value: 10, label: "10 Seconds" },
+            ]}
+          />
+        </div>
+        <div className="w-half">
+          <InputField
+            id="account"
+            label={t("op_account_name")}
+            type="text"
+            required={false}
+            horizontal={true}
+            onChange={(e) => setSearchAccount(e.target.value)}
+            placeholder={t("op_account_name")}
+          />
+        </div>
+      </div>
+      <div>
+        <Button variant="info" type="submit" onClick={fetchUserOnlinePlayers}>
+          <Icons.save />
+          {t("common_search")}
+        </Button>
+      </div>
+      <DataTable
+        columns={columns}
+        data={users}
+        title="在线玩家"
+        expandedRowId={expandedUserId}
+        getRowId={(user) => user.id ?? ""}
+        renderExpandedRow={() => (
+          <DataTable columns={onlinePlayerColumns} data={onlinePlayers} />
+        )}
       />
-      <BasePagination
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={setCurrentPage}
+      <ConfirmDialog
+        open={confirmDialogOpen}
+        onClose={() => {
+          setConfirmDialogOpen(false);
+        }}
+        onConfirm={() => {
+          handleConfirmOffline(updateUserId);
+          setConfirmDialogOpen(false);
+        }}
+        status="confirm"
       />
     </div>
   );

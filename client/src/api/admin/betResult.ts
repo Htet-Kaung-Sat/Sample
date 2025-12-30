@@ -27,3 +27,12 @@ export const getDailyReports = async (filters = {}): Promise<Response> => {
   );
   return data;
 };
+
+export const getOnlinePlayers = async (filters = {}): Promise<Response> => {
+  const params = { ...filters };
+  const { data } = await API.get(
+    "/admin/bet_results/report_mamnagement/online_players",
+    { params }
+  );
+  return data;
+};

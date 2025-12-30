@@ -43,6 +43,8 @@
   "auto_settle_rebate": "自动结算返点",
   "change_name": "修改昵称",
   "update_info": "信息更新",
+  "common_online": "在线",
+  "common_offline": "离线",
 
   "no_data": "查无资料",
   "row_per_page": "每页行数 :",
@@ -290,6 +292,11 @@
   "op_master_agent": "总代",
   "op_member_balance": "会员馀额",
   "op_operation": "操作",
+  "op_order_number": "订单号",
+  "op_bet_time": "投注时间",
+  "op_betting_area": "投注区域",
+  "op_betting_amount": "投注金额",
+  "op_ip": "IP地址",
 
   "pm_title": "人员管理",
   "pm_account": "帐号",
