@@ -1,7 +1,7 @@
 import { getRoles } from "@/api/admin/role";
 import DataTable from "@/components/shared/DataTable";
 import { useLoading } from "@/contexts/LoadingContext";
-import { Role } from "@/types";
+import { Role } from "@/types/Role";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
