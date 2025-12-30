@@ -10,7 +10,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
-import { GameProvider } from "@/contexts/GameContext";
 import { useLoading } from "@/contexts/LoadingContext";
 import { useScaleLayout } from "@/hooks/useScaleLayout";
 import { getSocket } from "@/lib/socket";
@@ -22,9 +21,12 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import GamePlayer from "./GamePlayer";
 import VideoIframe from "./VideoIframe";
+import { useGameContext } from "@/contexts/GameContext";
+import { getUser } from "@/api/admin/user";
 
 const Home = () => {
   const navigate = useNavigate();
+  const playerID = Number(localStorage.getItem("playerID"));
   const { setIsLoading } = useLoading();
   const [time, setTime] = useState(new Date());
   const dateStr = time.toLocaleDateString();
@@ -34,6 +36,7 @@ const Home = () => {
   const [selectedDesk, setSelectedDesk] = useState<Desk | null>(null);
   const [games, setGames] = useState<Game[]>([]);
   const [desks, setDesks] = useState<Desk[]>([]);
+  const { user, setUser, refreshKey } = useGameContext();
 
   const scale = useScaleLayout();
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -90,6 +93,21 @@ const Home = () => {
   };
 
   useEffect(() => {
+    if (!playerID) return;
+    fetchPlayer(playerID);
+  }, [playerID, refreshKey]);
+
+  const fetchPlayer = async (playerID: number) => {
+    try {
+      const data = await getUser(playerID);
+      setUser(data);
+    } catch (error) {
+      console.error("Error fetching player", error);
+      toast.error("Something went wrong.");
+    }
+  };
+
+  useEffect(() => {
     const socket = getSocket();
 
     socket.on("user:updateTimer", (t: number) => {
@@ -135,12 +153,10 @@ const Home = () => {
         className="flex flex-col shrink-0 overflow-hidden"
       >
         {selectedDesk ? (
-          <GameProvider>
-            <GamePlayer
-              desk={selectedDesk}
-              onBack={() => setSelectedDesk(null)}
-            />
-          </GameProvider>
+          <GamePlayer
+            desk={selectedDesk}
+            onBack={() => setSelectedDesk(null)}
+          />
         ) : (
           <>
             <div className=" bg-gradient-to-r from-[#3b2a1f] to-[#2c1f16] flex px-4 text-white shrink-0">
@@ -202,11 +218,11 @@ const Home = () => {
                 <div className="flex flex-col items-center gap-1">
                   <div className="flex items-center text-sm text-yellow-200 bg-gray-900 rounded-xl w-full py-1 px-5 gap-1">
                     <Icon icon="ph:user-circle-fill" width="30" />
-                    <span className="text-2xl">kyaw</span>
+                    <span className="text-2xl">{user?.account}</span>
                   </div>
                   <div className="flex items-center text-sm text-yellow-200 bg-gray-900 rounded-xl w-full py-1 px-5 gap-1">
                     <Icon icon="pepicons-pop:yen-circle-filled" width="26" />
-                    <span className="text-2xl">1000</span>
+                    <span className="text-2xl">{user?.balance}</span>
                   </div>
                 </div>
                 <div className="flex flex-col items-end me-3 gap-1 text-lg text-yellow-200">

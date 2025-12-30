@@ -31,6 +31,7 @@ const coins = [
 ];
 
 const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
+  const confirmedKey = `betting_confirmedBets_${desk.id}`;
   const [selectedCoin, setSelectedCoin] = useState<{
     value: number;
     image: string;
@@ -40,24 +41,25 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   const [showKeypad, setShowKeypad] = useState(false);
   const [amount, setAmount] = useState("0");
   const [results, setResults] = useState<Result[]>([]);
-  const [pendingBets, setPendingBets] = useState<
-    Record<string, { id: number; amount: number; image: string }>
-  >({});
   const [gameResult, setGameResult] = useState<string>("");
   const winners = gameResult ? gameResult.split("|") : [];
   const [changeResult, setChangeResult] = useState(0);
-
-  const [confirmedBets, setConfirmedBets] = useState<
+  const [pendingBets, setPendingBets] = useState<
     Record<string, { id: number; amount: number; image: string }>
   >({});
-  const {
-    status,
-    betBalance,
-    setBetBalance,
-    player,
-    lastRound,
-    triggerRefresh,
-  } = useGameContext();
+  const [confirmedBets, setConfirmedBets] = useState<
+    Record<string, { id: number; amount: number; image: string }>
+  >(() => {
+    try {
+      const stored = localStorage.getItem(confirmedKey);
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const { status, betBalance, setBetBalance, user, lastRound, triggerRefresh } =
+    useGameContext();
 
   const hasPendingBets = Object.keys(pendingBets).length > 0;
   const hasConfirmedBets = Object.keys(confirmedBets).length > 0;
@@ -76,6 +78,10 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       socket.off(resultEvent);
     };
   }, [desk]);
+
+  useEffect(() => {
+    localStorage.setItem(confirmedKey, JSON.stringify(confirmedBets));
+  }, [confirmedBets]);
 
   useEffect(() => {
     calculateFinalResult();
@@ -149,6 +155,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
     setPendingBets({});
     setConfirmedBets({});
+    localStorage.removeItem(confirmedKey);
     setBetBalance(0);
     setAmount("0");
 
@@ -212,7 +219,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       0
     );
 
-    const balance = player?.balance || 0;
+    const balance = user?.balance || 0;
 
     if (totalPending > balance) {
       setErrorMessage("余额不足");
@@ -269,7 +276,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
         (sum, bet) => sum + bet.amount,
         0
       );
-      if (player && player.balance) player.balance -= totalAmount;
+      if (user && user.balance) user.balance -= totalAmount;
 
       const totalConfirmed = Object.values(newConfirmedBets).reduce(
         (sum, bet) => sum + bet.amount,
@@ -294,8 +301,8 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     setConfirmMessage("pending");
 
     try {
-      if (player && player.balance) {
-        player.balance = player.balance + betBalance;
+      if (user && user.balance) {
+        user.balance = user.balance + betBalance;
       }
 
       await cancelBetResult({
@@ -303,6 +310,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       });
 
       setConfirmedBets({});
+      localStorage.removeItem(confirmedKey);
       setBetBalance(0);
       setAmount("0");
 

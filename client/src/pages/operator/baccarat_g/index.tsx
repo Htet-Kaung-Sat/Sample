@@ -1,4 +1,4 @@
-import { createResult, getGameInfos } from "@/api/operator";
+import { createResult, getGameInfos, updateGameRound } from "@/api/operator";
 import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
@@ -39,7 +39,8 @@ const Index = () => {
   const navigate = useNavigate();
   const desk_id = localStorage.getItem("desk_id");
   const socket = getSocket();
-
+  const isDealingRef = useRef(false);
+  const isFinishedRef = useRef(false);
   const [timer, setTimer] = useState(0);
   const [status, setStatus] = useState<
     "active" | "betting" | "dealing" | "finished"
@@ -98,6 +99,15 @@ const Index = () => {
     }
   };
 
+  const updateGameRoundStatus = async (status: string) => {
+    if (!lastRound) return;
+    try {
+      await updateGameRound(lastRound.id, { status });
+    } catch (err) {
+      console.error("Failed to update game round:", err);
+    }
+  };
+
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
@@ -105,7 +115,13 @@ const Index = () => {
 
   /* ------------------------- START BETTING -------------------------- */
   const startBetting = () => {
+    if (timer > 0) {
+      stopBetting();
+      return;
+    }
+
     setStatus("betting");
+    updateGameRoundStatus("betting");
     socket.emit(`desk:${desk?.id}:status`, "betting");
 
     // reset cards
@@ -114,12 +130,6 @@ const Index = () => {
     setPlayerDraw(null);
     setBankerDraw(null);
     setRoundResult(null);
-
-    if (timer > 0) {
-      stopBetting();
-      return;
-    }
-
     setTimer(30);
     socket.emit(`desk:${desk?.id}:startTimer`, 30);
 
@@ -138,9 +148,13 @@ const Index = () => {
   };
 
   const stopBetting = () => {
+    if (isDealingRef.current) return;
+    isDealingRef.current = true;
+
     if (intervalRef.current) clearInterval(intervalRef.current);
 
     setStatus("dealing");
+    updateGameRoundStatus("dealing");
     socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
 
@@ -306,6 +320,9 @@ const Index = () => {
     pTotal: number,
     bTotal: number
   ) => {
+    if (isFinishedRef.current) return;
+    isFinishedRef.current = true;
+
     /* ------------ FINAL RESULT (P / B / T) ------------ */
     let finalResult = "";
     if (pTotal > bTotal) finalResult = "player";
@@ -344,6 +361,7 @@ const Index = () => {
     setRoundResult({ key: resultString });
 
     setStatus("finished");
+    updateGameRoundStatus("finished");
     socket.emit(`desk:${desk?.id}:status`, "finished");
     socket.emit(`desk:${desk?.id}:result`, resultString);
 
@@ -354,6 +372,8 @@ const Index = () => {
         if (prev <= 1) {
           clearInterval(interval);
           setStatus("active");
+          isDealingRef.current = false;
+          isFinishedRef.current = false;
           socket.emit(`desk:${desk?.id}:status`, "active");
           return 0;
         }
@@ -361,7 +381,7 @@ const Index = () => {
       });
     }, 1000);
 
-    /* ------------ API: CREATE RESULT ------------ */
+    /* ------------ CREATE RESULT ------------ */
     try {
       if (!lastRound || !desk || !desk.game) return;
       await createResult({
@@ -513,21 +533,21 @@ const Index = () => {
                   return (
                     <div
                       className={cn(
-                        "absolute flex justify-center items-center w-32 h-32 border-[8px] rounded-full text-[80px] font-bold bottom-20",
+                        "absolute flex justify-center items-center w-86 h-86 border-[12px] rounded-full text-[220px] font-bold bottom-20",
                         operatorClass
                       )}
                     >
                       {isBankerPair && (
                         <div
-                          className="absolute w-6 h-6 bg-red-600 rounded-full"
-                          style={{ top: "1px", left: "1px" }}
+                          className="absolute w-10 h-10 bg-red-600 rounded-full"
+                          style={{ top: "45px", left: "1px" }}
                         />
                       )}
 
                       {isPlayerPair && (
                         <div
-                          className="absolute w-6 h-6 bg-blue-600 rounded-full"
-                          style={{ bottom: "1px", right: "1px" }}
+                          className="absolute w-10 h-10 bg-blue-600 rounded-full"
+                          style={{ bottom: "45px", right: "1px" }}
                         />
                       )}
 

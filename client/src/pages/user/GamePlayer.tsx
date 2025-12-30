@@ -13,7 +13,6 @@ import CardBoard from "./baccarat_g/CardBoard";
 import LonghuResultTable from "./longhu/ResultTable";
 import LonghuCardBoard from "./longhu/CardBoard";
 import { getSocket } from "@/lib/socket";
-import { getUser } from "@/api/admin/user";
 import { useGameContext } from "@/contexts/GameContext";
 
 interface GamePlayerProps {
@@ -26,13 +25,11 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
   const [sessionCount, setSessionCount] = useState<number>();
   const [deskTimer, setDeskTimer] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const playerID = Number(localStorage.getItem("playerID"));
   const {
     status,
     setStatus,
     betBalance,
-    player,
-    setPlayer,
+    user,
     lastRound,
     setLastRound,
     refreshKey,
@@ -54,21 +51,6 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
     document.addEventListener("fullscreenchange", handler);
     return () => document.removeEventListener("fullscreenchange", handler);
   }, []);
-
-  useEffect(() => {
-    if (!playerID) return;
-    fetchPlayer(playerID);
-  }, [playerID, refreshKey]);
-
-  const fetchPlayer = async (playerID: number) => {
-    try {
-      const data = await getUser(playerID);
-      setPlayer(data);
-    } catch (error) {
-      console.error("Error fetching player", error);
-      toast.error("Something went wrong.");
-    }
-  };
 
   useEffect(() => {
     const fetchGameInfos = async () => {
@@ -225,7 +207,7 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
               </div>
               <div className="flex justify-between">
                 <span>余额：</span>
-                <span className="font-semibold">{player?.balance}</span>
+                <span className="font-semibold">{user?.balance}</span>
               </div>
               <div className="flex justify-between">
                 <span>已下注：</span>

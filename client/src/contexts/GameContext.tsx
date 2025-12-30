@@ -1,4 +1,5 @@
-import { GameRound, User } from "@/types";
+import { GameRound } from "@/types";
+import { User } from "@/types/User";
 import React, { createContext, useContext, useState } from "react";
 
 interface GameContextType {
@@ -6,8 +7,8 @@ interface GameContextType {
   setStatus: (status: string) => void;
   betBalance: number;
   setBetBalance: (betBalance: number) => void;
-  player: User | null;
-  setPlayer: (player: User) => void;
+  user: User | null;
+  setUser: (user: User) => void;
   lastRound: GameRound | null;
   setLastRound: (lastRound: GameRound) => void;
   refreshKey: number;
@@ -19,8 +20,8 @@ const GameContext = createContext<GameContextType>({
   setStatus: () => {},
   betBalance: 0,
   setBetBalance: () => {},
-  player: null,
-  setPlayer: () => {},
+  user: null,
+  setUser: () => {},
   lastRound: null,
   setLastRound: () => {},
   refreshKey: 0,
@@ -32,7 +33,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [status, setStatus] = useState<string>("acctive");
   const [betBalance, setBetBalance] = useState<number>(0);
-  const [player, setPlayer] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [lastRound, setLastRound] = useState<GameRound | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -45,8 +46,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({
         setStatus,
         betBalance,
         setBetBalance,
-        player,
-        setPlayer,
+        user,
+        setUser,
         lastRound,
         setLastRound,
         refreshKey,
