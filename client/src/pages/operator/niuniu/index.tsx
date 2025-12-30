@@ -1,4 +1,9 @@
-import { createNiuniuResult, createResult, getGameInfos } from "@/api/operator";
+import {
+  createNiuniuResult,
+  createResult,
+  getGameInfos,
+  updateGameRound,
+} from "@/api/operator";
 import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";
@@ -73,7 +78,8 @@ const Index = () => {
   const navigate = useNavigate();
   const desk_id = localStorage.getItem("desk_id");
   const socket = getSocket();
-
+  const isDealingRef = useRef(false);
+  const isFinishedRef = useRef(false);
   const [timer, setTimer] = useState(0);
   const [addTime, setAddTime] = useState("");
   const [status, setStatus] = useState<
@@ -143,6 +149,15 @@ const Index = () => {
     }
   };
 
+  const updateGameRoundStatus = async (status: string) => {
+    if (!lastRound) return;
+    try {
+      await updateGameRound(lastRound.id, { status });
+    } catch (err) {
+      console.error("Failed to update game round:", err);
+    }
+  };
+
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
@@ -150,7 +165,13 @@ const Index = () => {
 
   /* ------------------------- START BETTING -------------------------- */
   const startBetting = () => {
+    if (timer > 0) {
+      stopBetting();
+      return;
+    }
+
     setStatus("betting");
+    updateGameRoundStatus("betting");
     socket.emit(`desk:${desk?.id}:status`, "betting");
 
     setCards({
@@ -161,11 +182,6 @@ const Index = () => {
     });
     setFirstCard(null);
     setRoundResult(null);
-
-    if (timer > 0) {
-      stopBetting();
-      return;
-    }
 
     setTimer(30);
     socket.emit(`desk:${desk?.id}:startTimer`, 30);
@@ -185,9 +201,13 @@ const Index = () => {
   };
 
   const stopBetting = () => {
+    if (isDealingRef.current) return;
+    isDealingRef.current = true;
+
     if (intervalRef.current) clearInterval(intervalRef.current);
 
     setStatus("dealing");
+    updateGameRoundStatus("dealing");
     socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
   };
@@ -323,6 +343,9 @@ const Index = () => {
   };
 
   const finishNiuNiuRound = async () => {
+    if (isFinishedRef.current) return;
+    isFinishedRef.current = true;
+
     if (!lastRound || !desk) return;
 
     const bankerNiu = calcNiu(cards.banker);
@@ -366,12 +389,15 @@ const Index = () => {
       })),
     });
 
-    socket.emit(`desk:${desk?.id}:result`, resultString);
-
     setShoeMode(false);
     setDealOrder([]);
     setDealPointer(0);
     setSelectedSuit(null);
+
+    setStatus("finished");
+    updateGameRoundStatus("finished");
+    socket.emit(`desk:${desk?.id}:status`, "finished");
+    socket.emit(`desk:${desk?.id}:result`, resultString);
 
     setProgressTimer(5);
 
@@ -380,6 +406,8 @@ const Index = () => {
         if (prev <= 1) {
           clearInterval(interval);
           setStatus("active");
+          isDealingRef.current = false;
+          isFinishedRef.current = false;
           socket.emit(`desk:${desk?.id}:status`, "active");
           return 0;
         }
@@ -419,8 +447,6 @@ const Index = () => {
       });
 
       fetchGameInfos();
-      setStatus("finished");
-      socket.emit(`desk:${desk?.id}:status`, "finished");
     } catch (err) {
       console.error("Create Niuniu result error:", err);
       toast.error("Result save failed");

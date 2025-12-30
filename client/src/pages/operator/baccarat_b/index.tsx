@@ -1,4 +1,4 @@
-import { createResult, getGameInfos } from "@/api/operator";
+import { createResult, getGameInfos, updateGameRound } from "@/api/operator";
 import { ChangeDialog } from "@/components/shared/ChangeDialog";
 import { ConfirmResultDialog } from "@/components/shared/ConfirmResultDialog";
 import { SettingMenu } from "@/components/shared/SettingMenu";
@@ -32,13 +32,8 @@ const showResults = [
 const Index = () => {
   const navigate = useNavigate();
   const desk_id = localStorage.getItem("desk_id");
-  useEffect(() => {
-    if (!desk_id) {
-      navigate("/operator/login");
-    }
-  }, [desk_id, navigate]);
-
   const socket = getSocket();
+  const isDealingRef = useRef(false);
   const [timer, setTimer] = useState(0);
   const [progressTimer, setProgressTimer] = useState(0);
   const [time, setTime] = useState(new Date());
@@ -63,6 +58,14 @@ const Index = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!desk_id) navigate("/operator/login");
+  }, []);
+
+  useEffect(() => {
+    fetchGameInfos();
+  }, []);
+
   const fetchGameInfos = async () => {
     if (!desk_id) return;
     try {
@@ -80,9 +83,14 @@ const Index = () => {
     }
   };
 
-  useEffect(() => {
-    fetchGameInfos();
-  }, []);
+  const updateGameRoundStatus = async (status: string) => {
+    if (!lastRound) return;
+    try {
+      await updateGameRound(lastRound.id, { status });
+    } catch (err) {
+      console.error("Failed to update game round:", err);
+    }
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -99,16 +107,10 @@ const Index = () => {
 
   const confirmResult = async () => {
     if (!lastRound || !selectedResult || !desk || !desk.game) return;
-    await createResult({
-      round_id: lastRound?.id,
-      result: selectedResult.key,
-      game_id: desk.game?.id,
-      baccarat_type: desk.baccarat_type,
-    });
 
     setConfirmDialogOpen(false);
-    await fetchGameInfos();
     setStatus("finished");
+    updateGameRoundStatus("finished");
     socket.emit(`desk:${desk?.id}:status`, "finished");
     socket.emit(`desk:${desk?.id}:result`, selectedResult.key);
     setProgressTimer(5);
@@ -118,12 +120,29 @@ const Index = () => {
         if (prev <= 1) {
           clearInterval(interval);
           setStatus("active");
+          isDealingRef.current = false;
           socket.emit(`desk:${desk?.id}:status`, "active");
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
+
+    /* ------------ CREATE RESULT ------------ */
+    try {
+      if (!lastRound || !desk || !desk.game) return;
+      await createResult({
+        round_id: lastRound?.id,
+        result: selectedResult.key,
+        game_id: desk.game?.id,
+        baccarat_type: desk.baccarat_type,
+      });
+
+      fetchGameInfos();
+    } catch (err) {
+      console.error("Create result error:", err);
+      toast.error("Result save failed");
+    }
   };
 
   const confirmChange = async () => {
@@ -131,39 +150,41 @@ const Index = () => {
   };
 
   const startBetting = () => {
-    setStatus("betting");
-    socket.emit(`desk:${desk?.id}:status`, "betting");
     if (timer > 0) {
       stopBetting();
       return;
     }
 
+    setStatus("betting");
+    updateGameRoundStatus("betting");
+    socket.emit(`desk:${desk?.id}:status`, "betting");
     setTimer(30);
     socket.emit(`desk:${desk?.id}:startTimer`, 30);
 
     intervalRef.current = setInterval(() => {
       setTimer((prev) => {
-        const newTime = prev - 1;
+        const t = prev - 1;
+        socket.emit(`desk:${desk?.id}:startTimer`, t <= 0 ? 0 : t);
 
-        socket.emit(`desk:${desk?.id}:startTimer`, newTime <= 0 ? 0 : newTime);
-
-        if (newTime <= 0) {
-          setStatus("dealing");
-          socket.emit(`desk:${desk?.id}:status`, "dealing");
-          clearInterval(intervalRef.current!);
+        if (t <= 0) {
+          stopBetting();
           return 0;
         }
-        return newTime;
+        return t;
       });
     }, 1000);
   };
 
   const stopBetting = () => {
+    if (isDealingRef.current) return;
+    isDealingRef.current = true;
+
+    if (intervalRef.current) clearInterval(intervalRef.current);
+
     setStatus("dealing");
+    updateGameRoundStatus("dealing");
     socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
-    socket.emit(`desk:${desk?.id}:startTimer`, 0);
-    if (intervalRef.current) clearInterval(intervalRef.current);
   };
 
   useEffect(() => {

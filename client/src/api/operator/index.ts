@@ -39,3 +39,13 @@ export const createNiuniuResult = async (payload: {
   const { data } = await API.post("/operator/niuniu_results", payload);
   return data;
 };
+
+export const updateGameRound = async (
+  id: number,
+  payload: {
+    status: string;
+  }
+) => {
+  const { data } = await API.put(`/user/game_rounds/${id}`, payload);
+  return data;
+};

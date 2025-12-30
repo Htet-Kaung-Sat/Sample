@@ -181,10 +181,8 @@ const createNiuniuResult = async (req, res) => {
       banker_multiplier,
     });
 
-    const playerRecords = [];
-
     for (const p of players) {
-      const record = await NiuniuPlayerHand.create({
+      await NiuniuPlayerHand.create({
         niuniu_round_id: niuniuRound.id,
         player_position: p.position,
         cards: p.cards.join(","),
@@ -192,25 +190,9 @@ const createNiuniuResult = async (req, res) => {
         result: p.result,
         multiplier: p.multiplier,
       });
-
-      playerRecords.push(record);
     }
 
-    gameRound.status = "finished";
-    await gameRound.save();
-
-    const newRound = await GameRound.create({
-      session_id: gameRound.session_id,
-      round_no: gameRound.round_no + 1,
-      status: "active",
-    });
-
-    response(res, 201, true, "Niuniu result created successfully", {
-      niuniuRound,
-      players: playerRecords,
-      finishedRound: gameRound,
-      newRound,
-    });
+    response(res, 201, true, "Niuniu result created successfully");
   } catch (error) {
     console.error("Create Niuniu Result Error:", error);
     response(res, 500, false, "Server error", { error: error.message });

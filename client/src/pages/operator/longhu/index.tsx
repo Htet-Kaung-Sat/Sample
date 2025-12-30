@@ -1,4 +1,4 @@
-import { createResult, getGameInfos } from "@/api/operator";
+import { createResult, getGameInfos, updateGameRound } from "@/api/operator";
 import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
@@ -38,7 +38,8 @@ const Index = () => {
   const navigate = useNavigate();
   const desk_id = localStorage.getItem("desk_id");
   const socket = getSocket();
-
+  const isDealingRef = useRef(false);
+  const isFinishedRef = useRef(false);
   const [timer, setTimer] = useState(0);
   const [status, setStatus] = useState<
     "active" | "betting" | "dealing" | "finished"
@@ -94,6 +95,15 @@ const Index = () => {
     }
   };
 
+  const updateGameRoundStatus = async (status: string) => {
+    if (!lastRound) return;
+    try {
+      await updateGameRound(lastRound.id, { status });
+    } catch (err) {
+      console.error("Failed to update game round:", err);
+    }
+  };
+
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
@@ -101,18 +111,18 @@ const Index = () => {
 
   /* ------------------------- START BETTING -------------------------- */
   const startBetting = () => {
-    setStatus("betting");
-    socket.emit(`desk:${desk?.id}:status`, "betting");
-
-    setDragonCard(null);
-    setTigerCard(null);
-    setRoundResult(null);
-
     if (timer > 0) {
       stopBetting();
       return;
     }
 
+    setStatus("betting");
+    updateGameRoundStatus("betting");
+    socket.emit(`desk:${desk?.id}:status`, "betting");
+
+    setDragonCard(null);
+    setTigerCard(null);
+    setRoundResult(null);
     setTimer(30);
     socket.emit(`desk:${desk?.id}:startTimer`, 30);
 
@@ -131,9 +141,13 @@ const Index = () => {
   };
 
   const stopBetting = () => {
+    if (isDealingRef.current) return;
+    isDealingRef.current = true;
+
     if (intervalRef.current) clearInterval(intervalRef.current);
 
     setStatus("dealing");
+    updateGameRoundStatus("dealing");
     socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
 
@@ -199,6 +213,9 @@ const Index = () => {
   /* -------------------------- CALCULATE RESULT -------------------------- */
 
   const finishRound = async (dragon: string, tiger: string) => {
+    if (isFinishedRef.current) return;
+    isFinishedRef.current = true;
+
     if (!lastRound || !desk) return;
 
     const dRank = rankValue(getRank(dragon));
@@ -226,9 +243,27 @@ const Index = () => {
     setRoundResult({ key: mainResult });
 
     setStatus("finished");
+    updateGameRoundStatus("finished");
     socket.emit(`desk:${desk.id}:status`, "finished");
     socket.emit(`desk:${desk?.id}:result`, resultString);
 
+    setProgressTimer(5);
+
+    const interval = setInterval(() => {
+      setProgressTimer((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setStatus("active");
+          isDealingRef.current = false;
+          isFinishedRef.current = false;
+          socket.emit(`desk:${desk.id}:status`, "active");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    /* ------------ CREATE RESULT ------------ */
     try {
       await createResult({
         round_id: lastRound.id,
@@ -242,20 +277,6 @@ const Index = () => {
       console.error(err);
       toast.error("Result save failed");
     }
-
-    setProgressTimer(5);
-
-    const interval = setInterval(() => {
-      setProgressTimer((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setStatus("active");
-          socket.emit(`desk:${desk.id}:status`, "active");
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
   };
 
   useEffect(() => {

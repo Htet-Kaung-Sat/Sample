@@ -4,10 +4,14 @@ const {
   Bet,
   BetResult,
   User,
+  GameRound,
   Transaction,
   sequelize,
 } = require("../../models");
 const { response } = require("../../utils/response.js");
+const {
+  updateGameRoundSchema,
+} = require("../../validations/gameRound.validation.js");
 
 const getResultsByDesk = async (req, res) => {
   try {
@@ -393,10 +397,26 @@ const updateBetKey = async (req, res) => {
   }
 };
 
+const updateGameRound = async (req, res) => {
+  try {
+    const { error, value } = updateGameRoundSchema.validate(req.body);
+    if (error) return response(res, 400, false, error.details[0].message);
+
+    const round = await GameRound.findByPk(req.params.id);
+    if (!round) return response(res, 404, false, "Game round not found");
+
+    await round.update(value);
+    response(res, 200, true, "Game round updated successfully", { round });
+  } catch (err) {
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
 module.exports = {
   getResultsByDesk,
   createBetResult,
   updateBetResult,
   cancelBetResult,
   updateBetKey,
+  updateGameRound,
 };
