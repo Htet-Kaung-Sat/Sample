@@ -43,6 +43,8 @@
   "auto_settle_rebate": "Auto Settle Rebate",
   "change_name": "Change Name",
   "update_info": "Info Update",
+  "common_online": "Online",
+  "common_offline": "Offline",
 
   "no_data": "No data found",
   "row_per_page": "Rows per Page :",
@@ -296,6 +298,11 @@
   "op_master_agent": "Master Agent",
   "op_member_balance": "Member Balance",
   "op_operation": "Action",
+  "op_order_number": "Order Number",
+  "op_bet_time": "Bet Time",
+  "op_betting_area": "Betting Area",
+  "op_betting_amount": "Betting Amount",
+  "op_ips": "IP Address",
 
   "pm_title": "Personal Management",
   "pm_account": "Account",

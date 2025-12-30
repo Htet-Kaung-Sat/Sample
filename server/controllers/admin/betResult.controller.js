@@ -1,4 +1,4 @@
-const { BetResult, Result, Bet, sequelize, User, Role } = require("../../models");
+const { BetResult, Result, Bet, sequelize, User, Role, GameRound, GameSession, Desk, } = require("../../models");
 const { response } = require("../../utils/response.js");
 const { Op } = require("sequelize");
 const {
@@ -729,6 +729,80 @@ const getDailyReports = async (req, res) => {
   }
 }
 
+const getOnlinePlayers = async (req, res) => {
+  try {
+    const { user_id } = req.query;
+    if (!user_id) {
+      return response(res, 400, false, "User ID is required");
+    }
+    const betResults = await BetResult.findAll({
+      where: { settle_flg: false },
+      attributes: [
+        "amount",
+        "createdAt",
+      ],
+      include: [
+        {
+          model: Result,
+          as: "result",
+          attributes: ["name"],
+        },
+        {
+          model: Bet,
+          as: "bet",
+          required: true,
+          where: { user_id },
+          attributes: ["ip_address"],
+          include: [
+            {
+              model: GameRound,
+              as: "gameround",
+              required: true,
+              attributes: ["round_no"],
+              include: [
+                {
+                  model: GameSession,
+                  as: "gameSession",
+                  attributes: ["session_no"],
+                  include: [
+                    {
+                      model: Desk,
+                      as: "desk",
+                      attributes: ["name"],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
+    const onlinePlayers = betResults.map((item) => {
+      const deskName =
+        item.bet?.gameround?.gameSession?.desk?.name || "-";
+      const sessionNo =
+        item.bet?.gameround?.gameSession?.session_no || "-";
+      const roundNo =
+        item.bet?.gameround?.round_no || "-";
+      return {
+        desk_session_round: `${deskName} / ${sessionNo}-${roundNo}`,
+        betting_time: item.createdAt,
+        betting_area: item.result?.name || "-",
+        bets: item.amount,
+        ip: item.bet?.ip_address || "-",
+      };
+    });
+    response(res, 200, true, "Unfinished round bet results fetched successfully", {
+      onlinePlayers,
+    });
+  } catch (error) {
+    response(res, 500, false, "Server error", { error: error.message });
+  }
+};
+
+
 module.exports = {
   getBetResults,
   getBetResult,
@@ -737,5 +811,6 @@ module.exports = {
   deleteBetResult,
   getCodeLookUps,
   getSummaryReports,
-  getDailyReports
+  getDailyReports,
+  getOnlinePlayers,
 };
