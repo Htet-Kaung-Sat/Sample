@@ -1,3 +1,4 @@
+import { LoginInfo } from "./LoginInfo";
 import { Role } from "./Role";
 import { User } from "./User";
 
@@ -16,10 +17,12 @@ export type ResponseData = {
     limit: number;
     totalPages: number;
   };
-
   users: User[];
-
   rateLimits: RateLimit[]; // New User
+  loginInfos: LoginInfo[]; // Player Login Log Screen
+  betRateLimits: BetRateLimit[]; // Account Information Screen
+
+  onlinePlayers: OnlinePlayers[]; // OnlinePlayer Screen
 
   // betResult.ts
   codeLookups: CodeLookups[]; // Code Lookup Screen
@@ -42,9 +45,6 @@ export type ResponseData = {
   // gameSession.ts
   bootReports: BootReports[]; // Boot Report Screen
 
-  // loginInfo.ts
-  loginInfos: LoginInfo[]; // Player Login Log Screen
-
   //operationLog.ts
   operationLogs: OperationLogs[];
 
@@ -53,12 +53,6 @@ export type ResponseData = {
 
   // role.ts
   roles: Role[];
-
-  //result rate limit
-  betLimitRanges: BetLimitRange[]; // Account Information Screen
-
-  //OnlinePlayer.ts
-  onlinePlayers: OnlinePlayers[];
 
   // betresult.ts
 
@@ -80,16 +74,11 @@ export type ResponseData = {
   winCount: WinCount;
 };
 
-export type DefaultSelect = {
-  id: number;
-  name: string;
-};
-
 export type ModifyUser = {
   account: string;
   screen_name: string;
   ip_location: string;
-  state: string;
+  locking: string;
   event: string;
 };
 
@@ -112,7 +101,24 @@ export type NewUserRateLimitSave = {
   }[];
 };
 
-// betResult.ts
+export type BetRateLimit = {
+  id: number;
+  game_name: string;
+  bet_name: string;
+  game_min_bet: number;
+  game_max_bet: number;
+  result_min_bet: number;
+  result_max_bet: number;
+};
+
+export type OnlinePlayers = {
+  desk_session_round: string;
+  betting_time: number;
+  betting_area: string;
+  bets: string;
+  ip: string;
+};
+
 /* Code Lookup Screen */
 export type CodeLookups = {
   id: number;
@@ -187,17 +193,6 @@ export type DirectMembers = {
   actual_win_lose: number;
 };
 
-/* Daily Report Screen */
-export type DailyReports = {
-  date: string;
-  total_amount: number;
-  valid_total_amount: number;
-  wash_code_amount: number;
-  win_lose_total_amount: number;
-  wash_code_payment: number;
-  total_win_lose: number;
-};
-
 // desk.ts
 /* Tabletop Screen */
 export type TabletopReports = {
@@ -215,7 +210,7 @@ export type TabletopReports = {
 /* Boot Report Screen */
 export type BootReports = {
   id: number;
-  shoe_size: number;
+  shoe_size: string;
   total_amount: number;
   valid_total_amount: number;
   win_lose_total_amount: number;
@@ -223,29 +218,15 @@ export type BootReports = {
   commission_fee?: number;
 };
 
-// betresults table
-export type BetResult = {
-  id: number;
-  result_id: number;
-  bet_id: number;
-  order_number: string;
-  amount: number;
-  actual_win_lose_amount: number;
-  win_lose_flg: boolean;
-  cancel_flg: boolean;
-  settle_flg: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-// bets table
-export type Bet = {
-  id: number;
-  round_id: number;
-  user_id: number;
-  ip_address: string;
-  createdAt: Date;
-  updatedAt: Date;
+/* Daily Report Screen */
+export type DailyReports = {
+  date: string;
+  total_amount: number;
+  valid_total_amount: number;
+  wash_code_amount: number;
+  win_lose_total_amount: number;
+  wash_code_payment: number;
+  total_win_lose: number;
 };
 
 // desks table
@@ -293,20 +274,6 @@ export type GameSession = {
   updatedAt: Date;
 };
 
-// logininfos table
-export type LoginInfo = {
-  id: number;
-  user_id: number;
-  user: User;
-  state: number;
-  equipment: string;
-  browser: string;
-  ip_address: string;
-  site: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
 // results table
 export type Result = {
   id?: number;
@@ -340,17 +307,6 @@ export type Transaction = {
   updatedAt: Date;
 };
 
-//result rate limit
-export type BetLimitRange = {
-  id: number;
-  game_name: string;
-  bet_name: string;
-  game_min_bet: number;
-  game_max_bet: number;
-  result_min_bet: number;
-  result_max_bet: number;
-};
-
 export type OperationLogs = {
   id?: number;
   operator_user_id: number;
@@ -363,14 +319,6 @@ export type OperationLogs = {
   remark?: string;
   createdAt?: Date;
   updatedAt?: Date;
-};
-
-export type OnlinePlayers = {
-  desk_session_round: string;
-  betting_time: number;
-  betting_area: string;
-  bets: string;
-  ip: string;
 };
 
 /* export type FilterField = {
@@ -397,8 +345,6 @@ export type SetValuesFn = <K extends keyof FilterValues>(
   key: K,
   value: FilterValues[K]
 ) => void;
-
-
 
 export type UsersSearch = {
   serial_number: string;

@@ -1,4 +1,4 @@
-const { BetResult, Result, Bet, sequelize, User, Role, GameRound, GameSession, Desk, } = require("../../models");
+const { BetResult, Result, Bet, sequelize, User, Role, GameRound, GameSession, Desk, } = require("../../models/index.js");
 const { response } = require("../../utils/response.js");
 const { Op } = require("sequelize");
 const {
@@ -127,7 +127,7 @@ const getCodeLookUps = async (req, res) => {
       replacements.endDate = endDate;
     }
     if(customerAccount) {
-      let allUsers = await getAllHierarchyUsers(creatorAccount);
+      let allUsers = await getAllHierarchyMembers(creatorAccount);
       const user = await User.findOne({
         where: {
           account: customerAccount,
@@ -159,9 +159,6 @@ const getCodeLookUps = async (req, res) => {
       whereClauses.push(`d.id = :deskNo`);
       replacements.deskNo = deskNo;
     }
-    if(!isNaN(stateFlg)) {
-      replacements.stateFlg = stateFlg;
-    }
     if(!isNaN(cancelFlg)) {
       whereClauses.push(`br.cancel_flg = :cancelFlg`);
       replacements.cancelFlg = cancelFlg;
@@ -173,7 +170,10 @@ const getCodeLookUps = async (req, res) => {
       whereClauses.push(`br.settle_flg = :settlementFlg`);
       replacements.settlementFlg = settlementFlg;
     }
-    whereClauses.push(`u.creator_account = :creatorAccount AND role.name = 'member'`);
+    let allUsers = await getAllHierarchyMembers(creatorAccount);
+    whereClauses.id = {
+      [Op.in]: allUsers
+    }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
       : "";
@@ -190,7 +190,7 @@ const getCodeLookUps = async (req, res) => {
         ) AS total_valid_amount,
         COALESCE(
           SUM(
-            CASE WHEN br.cancel_flg = FALSE && br.settle_flg = TRUE
+            CASE WHEN br.cancel_flg = FALSE && br.settle_flg = TRUE && br.win_lose_flg IS NOT NULL
               THEN 
                 CASE WHEN br.win_lose_flg = TRUE 
                   THEN br.actual_win_lose_amount
@@ -201,7 +201,21 @@ const getCodeLookUps = async (req, res) => {
           ), 0
         ) AS total_win_loss_amount,
         COALESCE(COUNT(DISTINCT br.id), 0) AS total_rows,
-        COALESCE(SUM(0), 0) AS total_commission
+        COALESCE(
+          SUM(
+            CASE 
+              WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND d.name NOT LIKE '%N%' AND d.name != 'G20' THEN
+                CASE 
+                  WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
+                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                  WHEN u.bonus_type = 'both' AND br.win_lose_flg IS NOT NULL
+                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                  ELSE 0 
+                END
+              ELSE 0 
+            END
+          ), 0
+        ) AS total_commission
       FROM 
         BetResults br
         LEFT JOIN Transactions t ON t.bet_result_id = br.id
@@ -232,10 +246,22 @@ const getCodeLookUps = async (req, res) => {
               ELSE 0 
             END
           ) AS valid_amount,
-          0 AS commission,
+          COALESCE(
+            CASE 
+              WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND d.name NOT LIKE '%N%' AND d.name != 'G20' THEN
+                CASE 
+                  WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
+                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                  WHEN u.bonus_type = 'both' AND br.win_lose_flg IS NOT NULL
+                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                  ELSE 0 
+                END
+              ELSE 0 
+            END
+          ) AS commission,
           COALESCE(
             (
-              CASE WHEN br.cancel_flg = FALSE && br.settle_flg = TRUE
+              CASE WHEN br.cancel_flg = FALSE && br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
                 THEN CASE 
                   WHEN br.win_lose_flg = TRUE 
                     THEN br.actual_win_lose_amount
@@ -702,7 +728,7 @@ const getDailyReports = async (req, res) => {
           0 AS wash_code_amount,
           COALESCE(
             SUM(
-              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
                 THEN 
                   CASE WHEN br.win_lose_flg = TRUE 
                     THEN br.actual_win_lose_amount

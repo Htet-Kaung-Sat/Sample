@@ -1,4 +1,4 @@
-import { getOperationLog } from "@/api/admin/operationLog";
+import { getOperationLog } from "@/api/admin/operation-log";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";

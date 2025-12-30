@@ -263,12 +263,16 @@ const TopUp = () => {
                       <TableCell className="!text-center w-80">
                         <span className="text-lg">
                           {lowerUser?.share_rate && lowerUser.share_rate !== 0
-                            ? Number(amount)
-                              ? Number(amount) /
-                                ((100 - lowerUser?.share_rate) / 100)
+                            ? parseFloat(Number(amount).toFixed(3)).toString()
+                              ? parseFloat(
+                                  (
+                                    Number(amount) /
+                                    ((100 - lowerUser?.share_rate) / 100)
+                                  ).toFixed(3)
+                                ).toString()
                               : 0
-                            : Number(amount)
-                            ? Number(amount)
+                            : parseFloat(Number(amount).toFixed(3)).toString()
+                            ? parseFloat(Number(amount).toFixed(3)).toString()
                             : 0}
                         </span>
                       </TableCell>

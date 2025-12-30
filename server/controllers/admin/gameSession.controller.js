@@ -92,7 +92,7 @@ const getBootReports = async (req, res) => {
     const creatorAccount = userRole.name === 'sub_account' ? req.user.creator_account : req.user.account;
     const members = await getAllHierarchyMembers(creatorAccount);
     if(members && members.length > 0) {
-      if(deskId) {
+      if(!isNaN(deskId)) {
         whereClauses.push(`d.id = :deskId`);
         replacements.deskId = deskId;
       }
@@ -129,7 +129,7 @@ const getBootReports = async (req, res) => {
           ) AS valid_total_amount,
           COALESCE(
             SUM(
-              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+              CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
                 THEN 
                   CASE WHEN br.win_lose_flg = TRUE 
                     THEN br.actual_win_lose_amount
@@ -139,8 +139,48 @@ const getBootReports = async (req, res) => {
               END
             )
           ) AS win_lose_total_amount,
-          0 AS wash_code_volume,
-          0 AS commission_fee
+          COALESCE(SUM(
+            CASE 
+              WHEN d.name LIKE '%N%' OR d.name = 'G20' THEN 0
+              WHEN r.key IN ('big', 'small') THEN 0
+              WHEN br.win_lose_flg IS NULL THEN 0
+              WHEN r.key IN ('banker', 'player') THEN
+                CASE 
+                  WHEN EXISTS (
+                      SELECT 1 FROM betresults br2 
+                      JOIN results r2 ON br2.result_id = r2.id 
+                      WHERE br2.bet_id = br.bet_id AND r2.key IN ('banker', 'player') AND r2.key != r.key
+                  ) THEN
+                    CASE 
+                      WHEN r.key = 'banker' THEN 
+                        ABS(
+                          br.actual_win_lose_amount - 
+                          (SELECT br3.actual_win_lose_amount FROM betresults br3 
+                          JOIN results r3 ON br3.result_id = r3.id 
+                          WHERE br3.bet_id = br.bet_id AND r3.key = 'player' LIMIT 1)
+                        )
+                      ELSE 0
+                    END
+                  ELSE br.actual_win_lose_amount
+                END
+              ELSE br.actual_win_lose_amount 
+            END
+          ), 0) AS wash_code_volume,
+          COALESCE(
+            SUM(
+              CASE 
+                WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND d.name NOT LIKE '%N%' AND d.name != 'G20' THEN
+                  CASE 
+                    WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
+                      THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                    WHEN u.bonus_type = 'both' AND br.win_lose_flg IS NOT NULL
+                      THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                    ELSE 0 
+                  END
+                ELSE 0 
+              END
+            ), 0
+          ) AS commission_fee
         FROM GameSessions gs
           LEFT JOIN GameRounds gr 
             ON gr.session_id = gs.id
@@ -148,6 +188,8 @@ const getBootReports = async (req, res) => {
             ON b.round_id = gr.id
           LEFT JOIN BetResults br 
             ON br.bet_id = b.id
+          LEFT JOIN results r 
+            ON br.result_id = r.id
           LEFT JOIN Desks d 
             ON gs.desk_id = d.id
           LEFT JOIN Users u 
@@ -164,7 +206,7 @@ const getBootReports = async (req, res) => {
     }
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: err.message });
   }
 };
 

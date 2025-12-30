@@ -59,6 +59,7 @@ const MemberPage = () => {
         limit: commonPageSize,
         creator_account: account ? account : loginUser?.account,
         role_name: "member",
+        order: "id:DESC",
       });
       setMembers(res.data.users);
       setUpperUserAccount(account);

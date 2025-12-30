@@ -179,7 +179,7 @@ const getTabletopReports = async (req, res) => {
         ) AS valid_total_amount,
         COALESCE(
           SUM(
-            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
               THEN 
                 CASE WHEN br.win_lose_flg = TRUE 
                   THEN br.actual_win_lose_amount
@@ -189,8 +189,46 @@ const getTabletopReports = async (req, res) => {
             END
           )
         ) AS win_lose_total_amount,
-        0 AS wash_code_volume,
-        0 AS water_bill
+        COALESCE(SUM(
+          CASE 
+            WHEN d.name LIKE '%N%' OR d.name = 'G20' THEN 0
+            WHEN r.key IN ('big', 'small') THEN 0
+            WHEN br.win_lose_flg IS NULL THEN 0
+            WHEN r.key IN ('banker', 'player') THEN
+              CASE 
+                WHEN EXISTS (
+                    SELECT 1 FROM betresults br2 
+                    JOIN results r2 ON br2.result_id = r2.id 
+                    WHERE br2.bet_id = br.bet_id AND r2.key IN ('banker', 'player') AND r2.key != r.key
+                ) THEN
+                  CASE 
+                    WHEN r.key = 'banker' THEN 
+                      ABS(
+                        br.actual_win_lose_amount - 
+                        (SELECT br3.actual_win_lose_amount FROM betresults br3 
+                        JOIN results r3 ON br3.result_id = r3.id 
+                        WHERE br3.bet_id = br.bet_id AND r3.key = 'player' LIMIT 1)
+                      )
+                    ELSE 0
+                  END
+                ELSE br.actual_win_lose_amount
+              END
+            ELSE br.actual_win_lose_amount 
+          END
+        ), 0) AS wash_code_volume,
+        COALESCE(
+          SUM(
+            CASE 
+              WHEN r.key = 'banker' AND EXISTS (
+                SELECT 1 FROM roundresults rr
+                JOIN results r_round ON rr.result_id = r_round.id
+                WHERE rr.round_id = gr.id AND r_round.key in ('supertwoSix', 'superthreeSix')
+              ) THEN br.actual_win_lose_amount
+              ELSE 0 
+            END
+          )
+          , 0
+        ) AS water_bill
       FROM Desks d
         LEFT JOIN GameSessions gs 
           ON gs.desk_id = d.id
@@ -202,6 +240,8 @@ const getTabletopReports = async (req, res) => {
           ${userCondition}
         LEFT JOIN BetResults br 
           ON br.bet_id = b.id
+        LEFT JOIN results r 
+          ON br.result_id = r.id
       GROUP BY d.id
       ORDER BY d.id;
     `, { replacements });

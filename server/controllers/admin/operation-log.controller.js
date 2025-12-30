@@ -234,8 +234,12 @@ const createOperationLog = async(t, logData)=>{
         changes += limitStr;
       }
     }
+    let remarkValue = ""
+    if(remark) {
+      remarkValue = "备注: "+ remark;
+    }
     const descriptions = {
-      points_boost: "对玩家["+ users[0].account +"]执行了[上分]操作，<br />充值金额["+ actual_amount +"]，<br />分数为["+ amount +"]，<br />操作后余额为["+ (Number(users[0].balance) + Number(amount)) +"] <br /> 备注: "+ remark,
+      points_boost: "对玩家["+ users[0].account +"]执行了[上分]操作，<br />充值金额["+ actual_amount +"]，<br />分数为["+ amount +"]，<br />操作后余额为["+ (Number(users[0].balance) + Number(amount)) +"] <br />"+ remarkValue,
       deposit: "对玩家["+ users[0].account +"]执行了[下分]操作，<br />充值金额["+ actual_amount +"]，<br />分数为["+ amount +"]，<br />操作后余额为["+ (Number(users[0].balance) - Number(amount)) +"] <br /> 备注: "+ remark,
       login: users[0].account +" 登录操作",
       modify: "对玩家["+ users[0].account +"]执行了[修改人员基本资料]操作" + changes,

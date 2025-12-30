@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 const BasicInformation = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
-  const [state, setState] = useState("");
+  const [locking, setLocking] = useState("");
   const [accountNo, setAccountNo] = useState(loginUser?.account);
   const [name, setName] = useState("");
   const [balance, setBalance] = useState("");
@@ -83,14 +83,14 @@ const BasicInformation = () => {
   const handleConfirmLock = () => {
     setDialogMessage(t("bi_lock_message"));
     setTitle(t("bi_locking"));
-    setState("locking");
+    setLocking("locking");
     setConfirmDialogOpen(true);
   };
 
   const handleConfirmUnlock = () => {
     setDialogMessage(t("bi_unlock_message"));
     setTitle(t("bi_unlocking"));
-    setState("normal");
+    setLocking("normal");
     setConfirmDialogOpen(true);
   };
 
@@ -103,7 +103,7 @@ const BasicInformation = () => {
         account: String(accountNo),
         screen_name: "基本信息",
         ip_location: ip_location,
-        state: state,
+        locking: locking,
         event: "locking",
       };
       const response = await userLockUnlock(payload);

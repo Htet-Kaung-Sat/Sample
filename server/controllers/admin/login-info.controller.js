@@ -1,7 +1,8 @@
 const { Op } = require("sequelize");
-const { LoginInfo, User } = require("../../models/index.js");
+const { LoginInfo, User, Role } = require("../../models/index.js");
 const { response } = require("../../utils/response.js");
 const { loginSchema } = require("../../validations/login-info.validation.js");
+const { getAllHierarchyUsers } = require("../../utils/common.js");
 
 const getLoginInfos = async (req, res) => {
   try {
@@ -64,6 +65,16 @@ const getLoginInfos = async (req, res) => {
       dateRange[Op.lte] = req.query.endDate;
       if (Reflect.ownKeys(dateRange).length > 0) {
         whereClause.createdAt = dateRange;
+      }
+    }
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    const creatorAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
+    if(req.query.allHierarchy) {
+      let allUsers = await getAllHierarchyUsers(creatorAccount);
+      whereClause.user_id = {
+        [Op.in]: allUsers
       }
     }
     const options = {};

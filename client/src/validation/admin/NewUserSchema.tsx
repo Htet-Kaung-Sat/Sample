@@ -7,6 +7,7 @@ import {
   passwordMatchMsg,
   requiredMsg,
   noSpecialCharacterMsg,
+  formatMsg,
 } from "../messages/ValidationMessages";
 
 export const NewUserSchema = yup.object({
@@ -17,10 +18,7 @@ export const NewUserSchema = yup.object({
     .matches(/^\S*$/, notSpaceMsg())
     .required(requiredMsg())
     .matches(/^[a-zA-Z0-9_ ]*$/, noSpecialCharacterMsg()),
-  name: yup
-    .string()
-    .required(requiredMsg())
-    .matches(/^[a-zA-Z0-9_ ]*$/, noSpecialCharacterMsg()),
+  name: yup.string().required(requiredMsg()),
   password: yup.string().required(requiredMsg()).min(6, minLengthMsg(6)),
   password_confirmation: yup
     .string()
@@ -36,7 +34,7 @@ export const NewUserSchema = yup.object({
     .transform((value, originalValue) => (originalValue === "" ? null : value))
     .moreThan(0, minValueMsg(1))
     .max(0.9, maxValueMsg(0.9))
-    .test("format", "格式不正确(例如:0.1 或 0.15)", (value) => {
+    .test("format", formatMsg(), (value) => {
       return /^\d+(\.\d{1,2})?$/.test(String(value));
     })
     .required(requiredMsg()),
@@ -45,11 +43,10 @@ export const NewUserSchema = yup.object({
     .number()
     .transform((value, originalValue) => (originalValue === "" ? null : value))
     .nullable()
-    .min(10, minValueMsg(10))
     .when(["role_id", "share_type"], {
       is: (role_id: string, share_type: boolean) =>
         role_id === "agent" && share_type === true,
-      then: (schema) => schema.required(requiredMsg()),
+      then: (schema) => schema.required(requiredMsg()).min(10, minValueMsg(10)),
       otherwise: (schema) => schema.notRequired(),
     }),
 });

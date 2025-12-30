@@ -1,5 +1,5 @@
 import { getUsers, updateUser } from "@/api/admin/user";
-import { getOnlinePlayers } from "@/api/admin/betResult";
+import { getOnlinePlayers } from "@/api/admin/bet-result";
 import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";

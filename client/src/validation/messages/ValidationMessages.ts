@@ -47,3 +47,6 @@ export const fileTypeMsg = (types: string) => `v_file_type:${types}`;
 export const dateRequiredMsg = () => "v_date_required";
 export const minDateMsg = (date: string) => `v_min_date:${date}`;
 export const maxDateMsg = (date: string) => `v_max_date:${date}`;
+
+// format
+export const formatMsg = () => `v_fromat_msg`;
