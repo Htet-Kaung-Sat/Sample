@@ -1,15 +1,9 @@
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
+import { DeskCardTables } from "@/components/shared/CommonCardTable";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLoading } from "@/contexts/LoadingContext";
 import { useScaleLayout } from "@/hooks/useScaleLayout";
 import { getSocket } from "@/lib/socket";
@@ -60,8 +54,8 @@ const Home = () => {
 
   useEffect(() => {
     const initialize = async () => {
-      fetchDesks();
-      fetchGames();
+      await fetchDesks();
+      await fetchGames();
     };
     initialize();
   }, []);
@@ -159,7 +153,7 @@ const Home = () => {
           />
         ) : (
           <>
-            <div className=" bg-gradient-to-r from-[#3b2a1f] to-[#2c1f16] flex px-4 text-white shrink-0">
+            <div className="bg-gradient-to-r from-[#3b2a1f] to-[#2c1f16] flex px-4 text-white shrink-0">
               <div className="flex items-center w-full gap-1 ms-4 mb-15 mt-2">
                 <Icon icon="el:speaker" width="35" className="text-[#d29b24]" />
                 <div className="flex-1 bg-gray-900 rounded-tl-lg rounded-l-lg ms-2 px-4 overflow-hidden">
@@ -253,7 +247,7 @@ const Home = () => {
                     key={g.id}
                     onClick={() => setSelectedGame(g.id)}
                     variant={selectedGame === g.id ? "default" : "secondary"}
-                    className={`text-3xl p-9   text-white rounded-none rounded-tl-2xl border-none ${
+                    className={`text-3xl p-9 text-white rounded-none rounded-tl-2xl border-none ${
                       selectedGame === g.id
                         ? "bg-yellow-600 hover:bg-yellow-700"
                         : "bg-[#8b5e34] hover:bg-[#9a6d40]"
@@ -278,7 +272,7 @@ const Home = () => {
                 <Button
                   variant="secondary"
                   className={cn(
-                    "bg-[#8b5e34] hover:bg-[#9a6d40] text-3xl p-9  text-yellow-400 border-none",
+                    "bg-[#8b5e34] hover:bg-[#9a6d40] text-3xl p-9 text-yellow-400 border-none",
                     "rounded-none mt-auto flex items-center justify-center gap-1"
                   )}
                 >
@@ -290,7 +284,7 @@ const Home = () => {
               {/* Game Tables */}
               <div className="flex-1 bg-[#1e1611] overflow-hidden">
                 <ScrollArea className="h-full scrollbar-hide">
-                  <div className="px-4 py-2 grid grid-cols-2 gap-x-4  gap-y-4">
+                  <div className="px-4 py-2 grid grid-cols-2 gap-x-4 gap-y-4">
                     {filteredDesks.map((desk) => (
                       <Card
                         key={desk.id}
@@ -301,7 +295,7 @@ const Home = () => {
                           "hover:scale-[1.02] hover:border-yellow-500/50 hover:shadow-[0_0_20px_rgba(210,155,36,0.2)]"
                         )}
                       >
-                        <CardHeader className="flex flex-row justify-between items-center py-1">
+                        <CardHeader className="flex flex-row justify-between items-center py-1 px-4">
                           <CardTitle className="text-white text-3xl font-bold">
                             {desk.name}
                           </CardTitle>
@@ -309,35 +303,14 @@ const Home = () => {
                             {deskTimer > 0 ? deskTimer : "开牌"}
                           </div>
                         </CardHeader>
-
-                        <CardContent className="px-4 h-[200px]">
-                          <img
-                            src="/images/result.png"
-                            alt="result"
-                            className="w-full h-full object-cover"
+                        {desk.game && (
+                          <DeskCardTables
+                            niuniu={false}
+                            desk_id={desk.id}
+                            game_type={desk.game.type}
+                            compact={true}
                           />
-                        </CardContent>
-
-                        <CardFooter className="py-2 bg-black/10">
-                          <div className="grid grid-cols-4 gap-4 w-full">
-                            <div className="flex gap-2 text-lg">
-                              <span className="text-cyan-400">闲1</span>
-                              <span>0</span>
-                            </div>
-                            <div className="flex gap-2 text-lg">
-                              <span className="text-cyan-400">闲2</span>
-                              <span>0</span>
-                            </div>
-                            <div className="flex gap-2 text-lg">
-                              <span className="text-cyan-400">闲3</span>
-                              <span>0</span>
-                            </div>
-                            <div className="flex gap-2 text-lg">
-                              <span className="text-white">总数</span>
-                              <span>0</span>
-                            </div>
-                          </div>
-                        </CardFooter>
+                        )}
                       </Card>
                     ))}
                   </div>
@@ -346,7 +319,7 @@ const Home = () => {
 
               {/* CCTV Streaming */}
               <div className="w-[330px] bg-[#2c1f16] p-4 border-l border-white/5 shrink-0 overflow-hidden">
-                <div className="flex flex-col gap-4 ">
+                <div className="flex flex-col gap-4">
                   <div className="rounded-lg overflow-hidden border border-white/10 shadow-lg">
                     <VideoIframe src="https://cctv.yarchang.net/5efd5130-e4ef-499f-9c88-a153dfc9cf76.html" />
                   </div>
