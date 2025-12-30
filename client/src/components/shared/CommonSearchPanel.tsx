@@ -52,28 +52,21 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
   changeAccount = "",
   showButton = true,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === "en";
   const [activeRangeButton, setActiveRangeButton] =
     useState<QuickDateRange>(initialRange);
 
   const setStartOfCustomDay = useCallback((d: Date): Date => {
     const newDate = new Date(d);
-    if (!showButton) {
-      newDate.setHours(0, 0, 0, 0);
-    } else {
-      newDate.setHours(7, 0, 0, 0);
-    }
+    newDate.setHours(7, 0, 0, 0);
     return newDate;
   }, []);
 
   const setEndOfCustomDay = useCallback((d: Date): Date => {
     const newDate = new Date(d);
-    if (!showButton) {
-      newDate.setHours(23, 59, 59, 999);
-    } else {
-      newDate.setDate(newDate.getDate() + 1);
-      newDate.setHours(6, 59, 59, 999);
-    }
+    newDate.setDate(newDate.getDate() + 1);
+    newDate.setHours(6, 59, 59, 999);
     return newDate;
   }, []);
 
@@ -280,7 +273,13 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
 
       <div className="date-input-row flex items-center justify-start">
         {!showButton && (
-          <Label className="mr-2 w-20 whitespace-nowrap">
+          <Label
+            className={
+              isEn
+                ? "mr-2 w-26 whitespace-nowrap"
+                : "mr-2 w-18 whitespace-nowrap"
+            }
+          >
             {t("common_search_created_at")}
           </Label>
         )}

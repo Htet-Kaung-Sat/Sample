@@ -1,6 +1,15 @@
 import { NewUserRateLimitSave, Response } from "@/types";
 import API from "../axios";
 
+export const getBetRateLimits = async (filters = {}): Promise<Response> => {
+  const params = { ...filters };
+  const { data } = await API.get(
+    `/admin/user_rate_limits/account_information/bet_rate_limits`,
+    { params }
+  );
+  return data;
+};
+
 export const getUpperUserRateLimits = async (
   filters = {}
 ): Promise<Response> => {

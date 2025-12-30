@@ -59,6 +59,7 @@ const login = async (req, res) => {
       role: roleName,
       login_id: user.id,
       login_account: user.account,
+      day_limit: user.day_limit,
       token: generateToken(user.id),
     });
   } catch (error) {

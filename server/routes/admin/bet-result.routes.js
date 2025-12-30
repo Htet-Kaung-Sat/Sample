@@ -9,7 +9,7 @@ const {
   getSummaryReports,
   getDailyReports,
   getOnlinePlayers,
-} = require("../../controllers/admin/betResult.controller.js");
+} = require("../../controllers/admin/bet-result.controller.js");
 
 const router = express.Router();
 

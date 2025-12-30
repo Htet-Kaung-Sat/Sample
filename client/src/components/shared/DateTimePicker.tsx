@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { enUS, zhCN } from "date-fns/locale";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, Clock, XCircle } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../ui/input";
@@ -20,8 +20,8 @@ interface DateTimePickerProps {
   className?: string;
   value?: Date;
   onChange?: (date: Date | null) => void;
-  includeTime?: boolean;
   disableDate?: (date: Date) => boolean;
+  includeTime?: boolean;
 }
 
 export function DateTimePicker({
@@ -34,7 +34,7 @@ export function DateTimePicker({
   disableDate,
   includeTime = true,
 }: DateTimePickerProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isEn = i18n.language === "en";
   const [open, setOpen] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(
@@ -63,6 +63,9 @@ export function DateTimePicker({
       return;
     }
     const dateWithPreservedTime = value ? new Date(value) : new Date();
+    if (!value) {
+      dateWithPreservedTime.setHours(7, 0, 0, 0);
+    }
     dateWithPreservedTime.setFullYear(
       newDate.getFullYear(),
       newDate.getMonth(),
@@ -87,6 +90,20 @@ export function DateTimePicker({
     if (onChange) onChange(newDate);
   };
 
+  const handleCurrent = () => {
+    const now = new Date();
+    setSelectedDate(now);
+    if (onChange) onChange(now);
+    setMonth(now);
+    setOpen(false);
+  };
+
+  const handleClear = () => {
+    setSelectedDate(undefined);
+    if (onChange) onChange(null);
+    setOpen(false);
+  };
+
   return (
     <div className={`flex flex-col ${className}`}>
       {label && <Label className="px-1 text-sm font-semibold">{label}</Label>}
@@ -103,18 +120,16 @@ export function DateTimePicker({
               <Button
                 variant="outline"
                 id="date-picker"
-                className="w-40 justify-between font-normal"
+                className="w-40 justify-between font-normal flex items-center"
               >
-                {selectedDate
-                  ? format(
-                      selectedDate,
-                      isEn ? "yyyy-MM-dd" : "yyyy年MM月dd日",
-                      {
+                <span className="truncate">
+                  {selectedDate
+                    ? format(selectedDate, t("dt_format"), {
                         locale: isEn ? enUS : zhCN,
-                      }
-                    )
-                  : "选择日期"}
-                <ChevronDownIcon className="w-4 h-4" />
+                      })
+                    : ""}
+                </span>
+                <ChevronDownIcon className="w-4 h-4 opacity-50 shrink-0" />
               </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -138,6 +153,26 @@ export function DateTimePicker({
                 fromYear={START_YEAR}
                 toYear={END_YEAR}
               />
+              <div className="flex items-center justify-between p-2 border-t bg-muted/50">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleClear}
+                  className="text-xs text-destructive hover:text-destructive"
+                >
+                  <XCircle className="mr-1 w-3 h-3" />
+                  {t("dt_clear")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCurrent}
+                  className="text-xs"
+                >
+                  <Clock className="mr-1 w-3 h-3" />
+                  {t("dt_current")}
+                </Button>
+              </div>
             </PopoverContent>
           </Popover>
         </div>
@@ -152,9 +187,7 @@ export function DateTimePicker({
               type="time"
               id="time-picker"
               step="1"
-              value={
-                selectedDate ? format(selectedDate, "HH:mm:ss") : "00:00:00"
-              }
+              value={selectedDate ? format(selectedDate, "HH:mm:ss") : ""}
               onChange={handleTimeChange}
               className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />

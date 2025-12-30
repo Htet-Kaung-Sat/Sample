@@ -27,6 +27,7 @@ type PayloadValues = User & {
 const UserSearch = () => {
   const [account, setAccount] = useState<string>("");
   const [creatorAccount, setCreatorAccount] = useState<string>("");
+  const [noData, setNoData] = useState<boolean>(false);
   const [users, setUsers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -108,6 +109,7 @@ const UserSearch = () => {
           setErrorMessage(t("dialog_illegal"));
         } else if (error instanceof AxiosError) {
           if (error.response?.data?.message === "查无资料") {
+            setNoData(true);
             setErrorMessage(t("no_data"));
           } else {
             setErrorMessage(error.response?.data?.message ?? String(error));
@@ -365,9 +367,10 @@ const UserSearch = () => {
               <InputField
                 id="account"
                 label={t("us_account")}
-                labelWidth={isEn ? "md:w-20" : "md:w-14"}
+                labelWidth={isEn ? "md:w-16" : "md:w-10"}
                 required={false}
                 type="text"
+                value={account}
                 onChange={(e) => {
                   setAccount(e.target.value);
                 }}
@@ -377,7 +380,7 @@ const UserSearch = () => {
               <InputField
                 id="creator_account"
                 label={t("us_parent_account")}
-                labelWidth={isEn ? "md:w-35" : "md:w-21"}
+                labelWidth={isEn ? "md:w-31" : "md:w-17 "}
                 required={false}
                 type="text"
                 value={creatorAccount}
@@ -411,7 +414,12 @@ const UserSearch = () => {
             open={errorDialogOpen}
             onClose={() => {
               setErrorDialogOpen(false);
-              setUsers([]);
+              if (noData) {
+                setNoData(false);
+                setAccount("");
+                setCreatorAccount("");
+                fetchUser("", "", currentPage, pageSize);
+              }
             }}
             status="fail"
             message={errorMessage ?? ""}

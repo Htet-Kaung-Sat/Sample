@@ -1,5 +1,6 @@
-import { LoginInfo, Response } from "@/types";
+import { Response } from "@/types";
 import API from "../axios";
+import { LoginInfo } from "@/types/LoginInfo";
 
 export const getLoginInfos = async (filters = {}): Promise<Response> => {
   const params = {

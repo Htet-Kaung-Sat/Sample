@@ -141,7 +141,7 @@ const NewUser = () => {
         { shouldValidate: true }
       );
       setValue("share_type", res?.data?.users?.[0]?.share_type);
-      setValue("share_rate", res?.data?.users?.[0]?.share_rate || 10, {
+      setValue("share_rate", res?.data?.users?.[0]?.share_rate || 0, {
         shouldValidate: true,
       });
     } catch (error) {
@@ -420,6 +420,28 @@ const NewUser = () => {
                       setSelectedRoleName(val);
                       setRoleId(Number(selectedRole?.id));
                       setSelectedBetRates({});
+                      setIsLoading(false);
+                      if (val === "member") {
+                        setValue("display_bonus", true, {
+                          shouldValidate: true,
+                        });
+                        setValue("share_type", undefined, {
+                          shouldValidate: true,
+                        });
+                        setValue("share_rate", undefined, {
+                          shouldValidate: true,
+                        });
+                      } else {
+                        setValue("display_bonus", undefined, {
+                          shouldValidate: true,
+                        });
+                        setValue("share_type", creator?.share_type, {
+                          shouldValidate: true,
+                        });
+                        setValue("share_rate", creator?.share_rate, {
+                          shouldValidate: true,
+                        });
+                      }
                     }}
                     error={translateError(t, "nu_identity", errors.role_id)}
                   />

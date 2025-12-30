@@ -60,6 +60,7 @@ const Agent = () => {
         creator_account: account ? account : loginUser?.account,
         role_name: "agent",
         totalBalance: true,
+        order: "id:DESC",
       });
       setAgentUsers(res.data.users);
       setUpperUserAccount(account);
@@ -208,6 +209,15 @@ const Agent = () => {
               );
               navigate(
                 `/admin/user_management/agent/${row.original.id}/change_name`
+              );
+              break;
+            case "update_info":
+              localStorage.setItem(
+                "upperUserAccount",
+                String(upperUserAccount)
+              );
+              navigate(
+                `/admin/user_management/member/${row.original.id}/update_info`
               );
               break;
             default:

@@ -1,4 +1,4 @@
-import { getSummaryReports } from "@/api/admin/betResult";
+import { getSummaryReports } from "@/api/admin/bet-result";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";

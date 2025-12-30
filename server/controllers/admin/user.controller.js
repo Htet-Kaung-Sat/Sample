@@ -125,7 +125,7 @@ const getUsers = async (req, res) => {
           whereClause.account = req.query.name;
         }
         whereClause.account = req.query.name;
-      } else if (req.query.nameAccount === "nick_name") {
+      } else if (req.query.nameAccount === "name") {
         whereClause.name = req.query.name;
       }
     }
@@ -435,7 +435,7 @@ const userLockUnlock = async (req, res) => {
     let updateData = {};
     let allUsers = []
     if (event === "locking") {
-      updateData = { locking: state };
+      updateData = { locking: locking };
       allUsers = await getAllHierarchyUsers(account, true);
     } else if (event === "state") {
       updateData = { state: state, locking: locking };

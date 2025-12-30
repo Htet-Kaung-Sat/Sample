@@ -64,7 +64,7 @@ module.exports = {
         creator_account: "agent1",
         state: "normal",
         balance: "3000",
-        level: 9
+        level: 8
       },
       {
         account: "agent3",
@@ -74,7 +74,7 @@ module.exports = {
         creator_account: "agent2",
         state: "normal",
         balance: "5000",
-        level: 8
+        level: 9
       },
       {
         account: "member2",

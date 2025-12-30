@@ -1,4 +1,4 @@
-import { getCodeLookUps } from "@/api/admin/betResult";
+import { getCodeLookUps } from "@/api/admin/bet-result";
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
 import "@/assets/css/report_management/codelookup.css";
@@ -9,14 +9,16 @@ import DataTable from "@/components/shared/DataTable";
 import InputField from "@/components/shared/InputField";
 import SelectField from "@/components/shared/SelectField";
 import { useLoading } from "@/contexts/LoadingContext";
-import type { DefaultSelect } from "@/types";
 import { CodeLookups, Desk, Game, SummaryResults } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { User } from "@/types/User";
 const CodeLookup = () => {
+  const stored = localStorage.getItem("loginUser");
+  const loginUser: User | null = stored ? JSON.parse(stored) : null;
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [customerAccount, setCustomerAccount] = useState("");
@@ -24,16 +26,11 @@ const CodeLookup = () => {
   const [numberOfMouths, setNumberOfMouths] = useState("");
   const [gameType, setGameType] = useState<string>("");
   const [deskNo, setDeskNo] = useState<string>("");
-  const [stateFlg, setStateFlg] = useState<string>("");
   const [cancelFlg, setCancelFlg] = useState<string>("");
   const [recalculationFlg, setRecalculationFlg] = useState<string>("");
   const [settlementFlg, setSettlementFlg] = useState<string>("");
   const [games, setGames] = useState<Game[]>([]);
   const [desks, setDesks] = useState<Desk[]>([]);
-  const [states, setStates] = useState<DefaultSelect[]>([]);
-  const [cancels, setCancels] = useState<DefaultSelect[]>([]);
-  const [recalculations, setRecalculations] = useState<DefaultSelect[]>([]);
-  const [settlements, setSettlements] = useState<DefaultSelect[]>([]);
   const [codeLookups, setCodeLookUps] = useState<CodeLookups[]>([]);
   const [summaryResults, setSummaryResults] = useState<SummaryResults[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -41,53 +38,62 @@ const CodeLookup = () => {
   const [pageSize, setPageSize] = useState(20);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [prohibited, setProhibited] = useState(false);
+  const [illegal, setIllegal] = useState(false);
   const { setIsLoading } = useLoading();
   const didFetch = useRef(false);
+  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const isEn = i18n.language === "en";
   const dynamicLabelWidth = isEn ? "md:w-20" : "md:w-15";
+  const cancels = [
+    { id: 0, name: t("cl_not_cancelled") },
+    { id: 1, name: t("cl_cancelled") },
+  ];
+  const recalculations = [
+    { id: 0, name: t("cl_not_recalculated") },
+    { id: 1, name: t("cl_recalculated") },
+  ];
+  const settlements = [
+    { id: 0, name: t("cl_unsettled") },
+    { id: 1, name: t("cl_settled") },
+  ];
+  const [searchKey, setSearchKey] = useState(0);
+  const handleReload = () => {
+    setSearchKey((prev) => prev + 1);
+  };
 
   useEffect(() => {
     if (!didFetch.current) {
-      const fetchDeskList = async () => {
+      const fetchInit = async () => {
         try {
-          const result = await getDesks();
-          const deskData: Desk[] = result.data.desks || [];
+          const desk = await getDesks();
+          const deskData: Desk[] = desk.data.desks || [];
           setDesks(deskData);
           setGameType("");
-        } catch (err) {
-          toast.error("Failed to fetch desks.");
-          console.error(err);
-        }
-      };
-      fetchDeskList();
-      const fetchGameList = async () => {
-        try {
-          const result = await getGames();
-          const gameData: Game[] = result.data.games || [];
+          const game = await getGames();
+          const gameData: Game[] = game.data.games || [];
           setGames(gameData);
-          setStates([
-            { id: 0, name: "未結算", name_eng: "Unsettled" },
-            { id: 1, name: "已結算", name_eng: "Settled" },
-          ]);
-          setCancels([
-            { id: 0, name: "未撤销", name_eng: "Unsettled" },
-            { id: 1, name: "已撤销", name_eng: "Settled" },
-          ]);
-          setRecalculations([
-            { id: 0, name: "未重算", name_eng: "Unsettled" },
-            { id: 1, name: "已重算", name_eng: "Settled" },
-          ]);
-          setSettlements([
-            { id: 0, name: "未結算", name_eng: "Unsettled" },
-            { id: 1, name: "已結算", name_eng: "Settled" },
-          ]);
-        } catch (err) {
-          toast.error("Failed to fetch desks.");
-          console.error(err);
+        } catch (error) {
+          if (error === "prohibited") {
+            setProhibited(true);
+            setIsLoading(true);
+            return false;
+          } else {
+            if (error === "illegal") {
+              setIllegal(true);
+              setErrorMessage(t("dialog_illegal"));
+            } else if (error instanceof AxiosError) {
+              setErrorMessage(error.response?.data?.message ?? String(error));
+            } else {
+              setErrorMessage(String(error));
+            }
+            setErrorDialogOpen(true);
+            setIsLoading(false);
+          }
         }
       };
-      fetchGameList();
+      fetchInit();
       didFetch.current = true;
     }
   }, []);
@@ -115,7 +121,15 @@ const CodeLookup = () => {
     startDate: string,
     endDate: string,
     commonPage?: number | undefined,
-    commonPageSize?: number | undefined
+    commonPageSize?: number | undefined,
+    currentAccount?: string | undefined,
+    currentShoeSize?: string | undefined,
+    currentNumberOfMouths?: string | undefined,
+    currentGameType?: string | undefined,
+    currentDeskNo?: string | undefined,
+    currentCancelFlg?: string | undefined,
+    currentRecalculationFlg?: string | undefined,
+    currentSettlementFlg?: string | undefined
   ) => {
     setStartDate(startDate);
     setEndDate(endDate);
@@ -123,29 +137,80 @@ const CodeLookup = () => {
     const filters = {
       startDate,
       endDate,
-      customerAccount,
-      shoeSize,
-      numberOfMouths,
-      gameType: parseInt(gameType),
-      deskNo: parseInt(deskNo),
-      stateFlg: parseInt(stateFlg),
-      cancelFlg: parseInt(cancelFlg),
-      recalculationFlg: parseInt(recalculationFlg),
-      settlementFlg: parseInt(settlementFlg),
+      customerAccount:
+        currentAccount !== undefined ? currentAccount : customerAccount,
+      shoeSize: currentShoeSize !== undefined ? currentShoeSize : shoeSize,
+      numberOfMouths:
+        currentNumberOfMouths !== undefined
+          ? currentNumberOfMouths
+          : numberOfMouths,
+      gameType:
+        currentGameType !== undefined
+          ? parseInt(currentGameType)
+          : parseInt(gameType),
+      deskNo:
+        currentDeskNo !== undefined
+          ? parseInt(currentDeskNo)
+          : parseInt(deskNo),
+      cancelFlg:
+        currentCancelFlg !== undefined
+          ? parseInt(currentCancelFlg)
+          : parseInt(cancelFlg),
+      recalculationFlg:
+        currentRecalculationFlg !== undefined
+          ? parseInt(currentRecalculationFlg)
+          : parseInt(recalculationFlg),
+      settlementFlg:
+        currentSettlementFlg !== undefined
+          ? parseInt(currentSettlementFlg)
+          : parseInt(settlementFlg),
       page: commonPage,
       pageSize: commonPageSize,
     };
     try {
       setIsLoading(true);
       const result = await getCodeLookUps(filters);
-      setCodeLookUps(result.data.codeLookups);
-      setSummaryResults(result.data.summaryResult);
-      setCurrentPage(result.data.pagination.page);
-      setTotalItems(result.data.pagination.total);
+      let dayDiff = 0;
+      if (startDate) {
+        const getAdjustedDate = (dateInput: string | Date) => {
+          const d = new Date(dateInput);
+          if (d.getHours() < 7) {
+            d.setDate(d.getDate() - 1);
+          }
+          d.setHours(7, 0, 0, 0);
+          return d;
+        };
+        const adjustedStart = getAdjustedDate(startDate);
+        const adjustedNow = getAdjustedDate(new Date());
+
+        const diffInMs = adjustedNow.getTime() - adjustedStart.getTime();
+        dayDiff = Math.round(diffInMs / (1000 * 60 * 60 * 24));
+      }
       setIsLoading(false);
+      if (
+        loginUser?.day_limit &&
+        (dayDiff > loginUser?.day_limit ||
+          (loginUser?.day_limit > 0 && startDate === ""))
+      ) {
+        setErrorMessage(
+          t("common_day_error_part1") +
+            loginUser?.day_limit +
+            t("common_day_error_part2")
+        );
+        setErrorDialogOpen(true);
+      } else {
+        setCodeLookUps(result.data.codeLookups);
+        setSummaryResults(result.data.summaryResult);
+        setCurrentPage(result.data.pagination.page);
+        setTotalItems(result.data.pagination.total);
+      }
     } catch (error) {
       if (error instanceof AxiosError) {
-        setErrorMessage(error.response?.data?.message || "查无资料");
+        if (error.response?.data?.message === "查无资料") {
+          setErrorMessage(t("no_data"));
+        } else {
+          setErrorMessage(error.response?.data?.message || t("no_data"));
+        }
       } else {
         setErrorMessage("An unexpected error occurred");
       }
@@ -164,13 +229,20 @@ const CodeLookup = () => {
     {
       accessorKey: "bet_name",
       header: t("cl_type"),
-      cell: ({ getValue }) => {
-        if (getValue() == null) return "";
-        return <span className="font-green">{String(getValue())}</span>;
+      cell: ({ row, getValue }) => {
+        const betName = String(getValue() || "");
+        const deskName = row.original.desk_name;
+        if (deskName === "G20") {
+          const transformed = `${betName.charAt(2)}-${betName.substring(0, 2)}`;
+          return <span className="font-green">{transformed}</span>;
+        }
+        if (betName === "超6") {
+          return <span className="font-green">超级6</span>;
+        }
+        return <span className="font-green">{betName}</span>;
       },
     },
     { accessorKey: "betting_amount", header: t("cl_bet_amount") },
-
     {
       accessorKey: "valid_amount",
       header: t("cl_valid_bet"),
@@ -179,7 +251,14 @@ const CodeLookup = () => {
         return <span>{data ? data : 0}</span>;
       },
     },
-    { accessorKey: "commission", header: t("cl_commission") },
+    {
+      accessorKey: "commission",
+      header: t("cl_commission"),
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{parseFloat(Number(data).toFixed(3)).toString()}</span>;
+      },
+    },
     {
       accessorKey: "win_loss_amount",
       header: t("cl_win_lose_amount"),
@@ -201,12 +280,20 @@ const CodeLookup = () => {
     {
       accessorKey: "actual_round_results",
       header: t("cl_result"),
-      cell: ({ getValue }) => {
+      cell: ({ row, getValue }) => {
         if (getValue() == null) return "";
-        const rawString = String(getValue());
-        const items = rawString
+        let rawString = String(getValue());
+        const deskName = row.original.desk_name;
+        if (deskName === "G20") {
+          rawString = rawString.replace(/翻倍|平倍/g, "");
+        }
+        rawString = rawString.replace(/超6/g, "超级6");
+        let items = rawString
           .split(/\s*,\s*/)
           .filter((item) => item.length > 0);
+        if (deskName === "G20") {
+          items = [...new Set(items)];
+        }
         const formattedElements = items.map((item, index) => {
           const isLastItem = index === items.length - 1;
           const isEndOfPair = (index + 1) % 2 === 0;
@@ -285,7 +372,7 @@ const CodeLookup = () => {
     { accessorKey: "ip_address", header: t("cl_ip") },
     {
       accessorKey: "bet_state",
-      header: t("cl_status"),
+      header: t("cl_settlement"),
       cell: ({ row }) => {
         const cancel_flg = row.original.cancel_flg;
         const betState = row.original.bet_state;
@@ -305,25 +392,33 @@ const CodeLookup = () => {
     { accessorKey: "total_valid_amount", header: t("cl_total_valid_bet") },
     { accessorKey: "total_win_loss_amount", header: t("cl_total_win_lose") },
     { accessorKey: "total_rows", header: t("cl_total_order_count") },
-    { accessorKey: "total_commission", header: t("cl_total_commission") },
+    {
+      accessorKey: "total_commission",
+      header: t("cl_total_commission"),
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{parseFloat(Number(data).toFixed(3)).toString()}</span>;
+      },
+    },
   ];
 
   return (
     <div>
-      {!errorDialogOpen ? (
+      {!illegal && !prohibited ? (
         <div>
           <CommonSearchPanel
+            key={searchKey}
             onSearch={handleSearch}
             onExport={handleExport}
             initFlg={true}
             commonPage={currentPage}
             commonPageSize={pageSize}
           >
-            <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2">
               <InputField
                 id="customerAccountInput"
                 label={t("cl_account")}
-                defaultValue={customerAccount}
+                value={customerAccount}
                 required={false}
                 labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
@@ -336,7 +431,7 @@ const CodeLookup = () => {
               <InputField
                 id="shoeSizeInput"
                 label={t("cl_boot_no")}
-                defaultValue={shoeSize}
+                value={shoeSize}
                 required={false}
                 labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
@@ -347,7 +442,7 @@ const CodeLookup = () => {
               <InputField
                 id="numberOfMouthsInput"
                 label={t("cl_round_no")}
-                defaultValue={numberOfMouths}
+                value={numberOfMouths}
                 required={false}
                 labelWidth={dynamicLabelWidth}
                 labelClassName="justify-end"
@@ -365,7 +460,14 @@ const CodeLookup = () => {
                 onChange={(newValue) => setGameType(newValue)}
                 options={games.map((d) => ({
                   value: String(d.id),
-                  label: i18n.language === "en" ? d.type : d.name,
+                  label:
+                    d.type === "NIUNIU"
+                      ? t("cl_niuniu")
+                      : d.type === "BACCARAT"
+                      ? t("cl_baccarat")
+                      : d.type === "LONGHU"
+                      ? t("cl_dragon_tiger")
+                      : d.name,
                 }))}
                 selectWidth="w-full"
                 placeholder={t("cl_all")}
@@ -386,24 +488,6 @@ const CodeLookup = () => {
                 placeholder={t("cl_all")}
               />
               <SelectField
-                id="state_flg"
-                label={t("cl_status")}
-                required={false}
-                value={stateFlg}
-                labelWidth={dynamicLabelWidth}
-                labelClassName="justify-end"
-                onChange={(newValue) => setStateFlg(newValue)}
-                options={states.map((d) => ({
-                  value: String(d.id),
-                  label:
-                    i18n.language === "en"
-                      ? String(d.name_eng)
-                      : String(d.name),
-                }))}
-                selectWidth="w-full"
-                placeholder={t("cl_all")}
-              />
-              <SelectField
                 id="cancel_flg"
                 label={t("cl_cancel")}
                 required={false}
@@ -413,10 +497,7 @@ const CodeLookup = () => {
                 onChange={(newValue) => setCancelFlg(newValue)}
                 options={cancels.map((d) => ({
                   value: String(d.id),
-                  label:
-                    i18n.language === "en"
-                      ? String(d.name_eng)
-                      : String(d.name),
+                  label: d.name,
                 }))}
                 selectWidth="w-full"
                 placeholder={t("cl_all")}
@@ -431,10 +512,7 @@ const CodeLookup = () => {
                 onChange={(newValue) => setRecalculationFlg(newValue)}
                 options={recalculations.map((d) => ({
                   value: String(d.id),
-                  label:
-                    i18n.language === "en"
-                      ? String(d.name_eng)
-                      : String(d.name),
+                  label: d.name,
                 }))}
                 selectWidth="w-full"
                 placeholder={t("cl_all")}
@@ -449,10 +527,7 @@ const CodeLookup = () => {
                 onChange={(newValue) => setSettlementFlg(newValue)}
                 options={settlements.map((d) => ({
                   value: String(d.id),
-                  label:
-                    i18n.language === "en"
-                      ? String(d.name_eng)
-                      : String(d.name),
+                  label: d.name,
                 }))}
                 selectWidth="w-full"
                 placeholder={t("cl_all")}
@@ -474,24 +549,35 @@ const CodeLookup = () => {
               onLimitChange={handleLimitChange}
             />
           </div>
-        </div>
-      ) : (
-        <div
-          className={`min-h-screen flex flex-col items-center justify-center relative text-white bg-gray-200`}
-        >
           <ConfirmDialog
             open={errorDialogOpen}
             onClose={() => {
+              setErrorDialogOpen(false);
               setCustomerAccount("");
               setShoeSize("");
               setNumberOfMouths("");
               setGameType("");
               setDeskNo("");
-              setStateFlg("");
               setCancelFlg("");
               setRecalculationFlg("");
               setSettlementFlg("");
+              handleReload();
+            }}
+            status="fail"
+            message={errorMessage ?? ""}
+          />
+        </div>
+      ) : (
+        <div
+          className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
+            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+          }`}
+        >
+          <ConfirmDialog
+            open={errorDialogOpen}
+            onClose={() => {
               setErrorDialogOpen(false);
+              navigate("/admin");
             }}
             status="fail"
             message={errorMessage ?? ""}

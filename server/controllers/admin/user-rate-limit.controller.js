@@ -4,6 +4,41 @@ const { response } = require("../../utils/response.js");
 const { Op } = require("sequelize");
 const { createOperationLog } = require("./operation-log.controller.js");
 
+const getBetRateLimits = async (req, res) => {
+  try {
+    const userId = req.query.id;
+    if (!userId) return response(res, 400, false, "user_id is required");
+    const query = `
+      SELECT
+        g.id AS id,
+        g.name AS game_name,
+        rr.name AS bet_name,
+        COALESCE(rl.min_bet, 0) AS game_min_bet,
+        COALESCE(rl.max_bet, 0) AS game_max_bet,
+        COALESCE(rrl.min_bet, rl.min_bet, 0) AS result_min_bet,
+        COALESCE(rrl.max_bet, rl.max_bet, 0) AS result_max_bet
+      FROM userratelimits AS url
+        JOIN ratelimits AS rl 
+          ON url.rate_limit_id = rl.id 
+        JOIN games AS g 
+          ON rl.game_id = g.id 
+        LEFT JOIN resultratelimits AS rrl 
+          ON rrl.rate_limit_id = rl.id 
+        LEFT JOIN results AS rr 
+          ON rrl.result_id = rr.id 
+      WHERE url.user_id = :userId
+      ORDER BY g.id, rr.id
+    `;
+    const betRateLimits = await sequelize.query(query, {
+      replacements: { userId },
+      type: sequelize.QueryTypes.SELECT,
+    });
+    return response(res, 200, true, "Bet limit ranges fetched successfully",{betRateLimits});
+  } catch (error) {
+    return response(res, 500, false, "Server error", { error: error.message });
+  }
+};
+
 const getUpperUserRateLimits = async (req, res) => {
   try {
     const account = req.query.account;
@@ -178,6 +213,7 @@ async function mergeUserRateLimits(req, res) {
 }
 
 module.exports = { 
+  getBetRateLimits,
   getUpperUserRateLimits,
   saveUserRateLimits,
   mergeUserRateLimits
