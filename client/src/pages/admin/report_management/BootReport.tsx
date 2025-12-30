@@ -1,5 +1,5 @@
 import { getDesks } from "@/api/admin/desk";
-import { getBootReports } from "@/api/admin/gameSession";
+import { getBootReports } from "@/api/admin/game-session";
 import CommonSearchPanel from "@/components/shared/CommonSearchPanel";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import DataTable from "@/components/shared/DataTable";
