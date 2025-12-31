@@ -8,7 +8,7 @@ import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";
 import { disconnectSocket, getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
-import { Desk, GameRound, Result } from "@/types";
+import { Desk, GameRound, Result, UserNetAmount } from "@/types";
 import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -110,9 +110,6 @@ const Index = () => {
 
     setConfirmDialogOpen(false);
     setStatus("finished");
-    updateGameRoundStatus("finished");
-    socket.emit(`desk:${desk?.id}:status`, "finished");
-    socket.emit(`desk:${desk?.id}:result`, selectedResult.key);
     setProgressTimer(5);
 
     const interval = setInterval(() => {
@@ -131,14 +128,32 @@ const Index = () => {
     /* ------------ CREATE RESULT ------------ */
     try {
       if (!lastRound || !desk || !desk.game) return;
-      await createResult({
+      const data = await createResult({
         round_id: lastRound?.id,
         result: selectedResult.key,
         game_id: desk.game?.id,
         baccarat_type: desk.baccarat_type,
       });
 
-      fetchGameInfos();
+      if (data.success) {
+        socket.emit(`desk:${desk?.id}:status`, "finished");
+        socket.emit(`desk:${desk?.id}:result`, selectedResult.key);
+
+        if (data?.data?.userNetAmounts?.length) {
+          (data.data.userNetAmounts as UserNetAmount[]).forEach(
+            (userNet: UserNetAmount) => {
+              socket.emit(
+                `desk:${desk?.id}:user:${userNet.user_id}:net-amount`,
+                {
+                  net_amount: userNet.net_amount,
+                }
+              );
+            }
+          );
+        }
+
+        fetchGameInfos();
+      }
     } catch (err) {
       console.error("Create result error:", err);
       toast.error("Result save failed");

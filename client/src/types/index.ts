@@ -388,3 +388,10 @@ export type WinCount = {
   player2: number;
   player3: number;
 };
+
+export type UserNetAmount = {
+  user_id: number;
+  win_amount: number;
+  lose_amount: number;
+  net_amount: number;
+};

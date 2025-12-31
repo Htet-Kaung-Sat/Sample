@@ -5,17 +5,11 @@ import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";
 import { disconnectSocket, getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
-import { Desk, GameRound, Result } from "@/types";
+import { Desk, GameRound, Result, UserNetAmount } from "@/types";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { SettingMenu } from "@/components/shared/SettingMenu";
-
-type DealCardPayload = {
-  target: "player" | "banker";
-  card: string;
-  step: number;
-};
 
 /* ----------------------------- CARD UTILITIES ------------------------------ */
 const suits = ["S", "H", "C", "D"];
@@ -180,12 +174,22 @@ const Index = () => {
     return card.slice(1);
   };
 
-  const sendCardToUsers = (payload: DealCardPayload) => {
-    socket.emit(`desk:${desk?.id}:dealCard`, payload);
+  const sendCardToUsers = (
+    nextPlayerCards: string[],
+    nextBankerCards: string[]
+  ) => {
+    socket.emit(`desk:${desk?.id}:dealCard`, {
+      cards: {
+        player: nextPlayerCards,
+        banker: nextBankerCards,
+      },
+    });
   };
 
   const dealCardsProcess = async () => {
     const deck: string[] = [];
+    let nextPlayerCards: string[] = [];
+    let nextBankerCards: string[] = [];
     suits.forEach((s) => ranks.forEach((r) => deck.push(`${s}${r}`)));
 
     /* ---- 1st card → PLAYER ---- */
@@ -193,44 +197,32 @@ const Index = () => {
     await delay(3000);
     setPlayerCards(["back", p1]);
 
-    sendCardToUsers({
-      target: "player",
-      step: 1,
-      card: p1,
-    });
+    nextPlayerCards = [p1];
+    sendCardToUsers(nextPlayerCards, []);
 
     /* ---- 2nd card → PLAYER ---- */
     const p2 = drawRandomCard(deck);
     await delay(3000);
     setPlayerCards([p2, p1]);
 
-    sendCardToUsers({
-      target: "player",
-      step: 2,
-      card: p2,
-    });
+    nextPlayerCards = [p2, p1];
+    sendCardToUsers(nextPlayerCards, []);
 
     /* ---- 3rd card → BANKER ---- */
     const b1 = drawRandomCard(deck);
     await delay(3000);
     setBankerCards(["back", b1]);
 
-    sendCardToUsers({
-      target: "banker",
-      step: 1,
-      card: b1,
-    });
+    nextBankerCards = [b1];
+    sendCardToUsers(nextPlayerCards, nextBankerCards);
 
     /* ---- 4th card → BANKER ---- */
     const b2 = drawRandomCard(deck);
     await delay(3000);
     setBankerCards([b2, b1]);
 
-    sendCardToUsers({
-      target: "banker",
-      step: 2,
-      card: b2,
-    });
+    nextBankerCards = [b2, b1];
+    sendCardToUsers(nextPlayerCards, nextBankerCards);
 
     /* ---------------- CALCULATE TOTALS ---------------- */
     let pTotal = (baccaratPoint(getRank(p1)) + baccaratPoint(getRank(p2))) % 10;
@@ -253,11 +245,8 @@ const Index = () => {
       await delay(3000);
       setPlayerDraw(p3);
 
-      sendCardToUsers({
-        target: "player",
-        step: 3,
-        card: p3,
-      });
+      nextPlayerCards = [...nextPlayerCards, p3];
+      sendCardToUsers(nextPlayerCards, nextBankerCards);
 
       pTotal = (pTotal + baccaratPoint(getRank(p3))) % 10;
     }
@@ -270,11 +259,8 @@ const Index = () => {
         await delay(3000);
         setBankerDraw(b3);
 
-        sendCardToUsers({
-          target: "banker",
-          step: 3,
-          card: b3,
-        });
+        nextBankerCards = [...nextBankerCards, b3];
+        sendCardToUsers(nextPlayerCards, nextBankerCards);
 
         bTotal = (bTotal + baccaratPoint(getRank(b3))) % 10;
       }
@@ -293,11 +279,8 @@ const Index = () => {
         await delay(3000);
         setBankerDraw(b3);
 
-        sendCardToUsers({
-          target: "banker",
-          step: 3,
-          card: b3,
-        });
+        nextBankerCards = [...nextBankerCards, b3];
+        sendCardToUsers(nextPlayerCards, nextBankerCards);
 
         bTotal = (bTotal + baccaratPoint(getRank(b3))) % 10;
       }
@@ -359,12 +342,7 @@ const Index = () => {
 
     const resultString = resultKeys.join("|");
     setRoundResult({ key: resultString });
-
     setStatus("finished");
-    updateGameRoundStatus("finished");
-    socket.emit(`desk:${desk?.id}:status`, "finished");
-    socket.emit(`desk:${desk?.id}:result`, resultString);
-
     setProgressTimer(5);
 
     const interval = setInterval(() => {
@@ -384,14 +362,32 @@ const Index = () => {
     /* ------------ CREATE RESULT ------------ */
     try {
       if (!lastRound || !desk || !desk.game) return;
-      await createResult({
+      const data = await createResult({
         round_id: lastRound.id,
         result: resultString,
         game_id: desk.game_id,
         baccarat_type: "G",
       });
 
-      fetchGameInfos();
+      if (data.success) {
+        socket.emit(`desk:${desk?.id}:status`, "finished");
+        socket.emit(`desk:${desk?.id}:result`, resultString);
+
+        if (data?.data?.userNetAmounts?.length) {
+          (data.data.userNetAmounts as UserNetAmount[]).forEach(
+            (userNet: UserNetAmount) => {
+              socket.emit(
+                `desk:${desk?.id}:user:${userNet.user_id}:net-amount`,
+                {
+                  net_amount: userNet.net_amount,
+                }
+              );
+            }
+          );
+        }
+
+        fetchGameInfos();
+      }
     } catch (err) {
       console.error("Create result error:", err);
       toast.error("Result save failed");

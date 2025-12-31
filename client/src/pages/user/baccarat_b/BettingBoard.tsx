@@ -1,4 +1,4 @@
-import { cancelBetResult, createBetResult, updateBetResult } from "@/api/user";
+import { cancelBetResult, createBetResult } from "@/api/user";
 import { getResultsByDesk } from "@/api/user";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
@@ -26,7 +26,6 @@ const coins = [
 ];
 
 const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
-  const confirmedKey = `betting_confirmedBets_${desk.id}`;
   const [selectedCoin, setSelectedCoin] = useState<{
     value: number;
     image: string;
@@ -35,6 +34,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
   const [showKeypad, setShowKeypad] = useState(false);
   const [amount, setAmount] = useState("0");
+  const [netAmount, setNetAmount] = useState(0);
   const [results, setResults] = useState<Result[]>([]);
   const [gameResult, setGameResult] = useState<string>("");
   const winners = gameResult ? gameResult.split("|") : [];
@@ -44,19 +44,33 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   >({});
   const [confirmedBets, setConfirmedBets] = useState<
     Record<string, { id: number; amount: number; image: string }>
-  >(() => {
-    try {
-      const stored = localStorage.getItem(confirmedKey);
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
+  >({});
   const { status, betBalance, setBetBalance, user, lastRound, triggerRefresh } =
     useGameContext();
 
   const hasPendingBets = Object.keys(pendingBets).length > 0;
   const hasConfirmedBets = Object.keys(confirmedBets).length > 0;
+
+  useEffect(() => {
+    if (!desk?.id || !user?.id) return;
+
+    const socket = getSocket();
+    const netAmountEvent = `desk:${desk.id}:user:${user.id}:net-amount`;
+
+    const handleNetAmount = (payload: { net_amount: number }) => {
+      setNetAmount(payload.net_amount);
+
+      setTimeout(() => {
+        setNetAmount(0);
+      }, 3000);
+    };
+
+    socket.on(netAmountEvent, handleNetAmount);
+
+    return () => {
+      socket.off(netAmountEvent, handleNetAmount);
+    };
+  }, [desk?.id, user?.id]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -66,76 +80,18 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     socket.on(resultEvent, (s: string) => {
       setGameResult(s);
       setChangeResult((prev) => prev + 1);
+
+      triggerRefresh();
+      setPendingBets({});
+      setConfirmedBets({});
+      setBetBalance(0);
+      setAmount("0");
     });
 
     return () => {
       socket.off(resultEvent);
     };
   }, [desk]);
-
-  useEffect(() => {
-    localStorage.setItem(confirmedKey, JSON.stringify(confirmedBets));
-  }, [confirmedBets]);
-
-  useEffect(() => {
-    calculateFinalResult();
-  }, [changeResult]);
-
-  const calculateFinalResult = async () => {
-    if (!gameResult || !lastRound) {
-      return { totalWin: 0, totalLose: 0, net: 0 };
-    }
-
-    if (!confirmedBets || Object.keys(confirmedBets).length === 0) {
-      return { totalWin: 0, totalLose: 0, net: 0 };
-    }
-
-    const winners = gameResult.split("|");
-    let totalWin = 0;
-    let totalLose = 0;
-
-    const updateArray = [];
-
-    for (const betKey of Object.keys(confirmedBets)) {
-      const bet = confirmedBets[betKey];
-      if (!bet || typeof bet.amount !== "number") continue;
-
-      const winResult = results.find((r) => r.key === betKey);
-      const isWinner = winners.includes(betKey);
-      const ratio = winResult?.ratio ? winResult.ratio : 1;
-
-      const finalAmount = isWinner ? bet.amount * ratio : bet.amount;
-
-      if (isWinner) totalWin += finalAmount;
-      else totalLose += finalAmount;
-
-      updateArray.push({
-        result_id: bet.id,
-        win_lose_flg: isWinner,
-      });
-    }
-
-    try {
-      await updateBetResult({
-        last_round: lastRound.id,
-        results: updateArray,
-      });
-
-      triggerRefresh();
-    } catch (error) {
-      console.error("Failed to update bet result:", error);
-    }
-
-    const net = totalWin - totalLose;
-
-    setPendingBets({});
-    setConfirmedBets({});
-    localStorage.removeItem(confirmedKey);
-    setBetBalance(0);
-    setAmount("0");
-
-    return { totalWin, totalLose, net };
-  };
 
   useEffect(() => {
     if (status !== "betting") {
@@ -285,7 +241,6 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       });
 
       setConfirmedBets({});
-      localStorage.removeItem(confirmedKey);
       setBetBalance(0);
       setAmount("0");
 
@@ -311,6 +266,29 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
   return (
     <>
+      <div
+        className={cn(
+          "absolute -top-36 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none",
+          netAmount >= 5 ? "opacity-100" : "opacity-0 pointer-events-none"
+        )}
+      >
+        <img src="/images/win.png" alt="win" className="h-46 z-10" />
+        <div className="absolute top-38 text-white text-4xl text-center bg-black/30 w-full py-14">
+          贏得 {netAmount}
+        </div>
+      </div>
+      <div
+        className={cn(
+          "absolute -top-36 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none",
+          netAmount <= -5 ? "opacity-100" : "opacity-0 pointer-events-none"
+        )}
+      >
+        <img src="/images/lose.png" alt="lose" className="h-46 z-20" />
+        <div className="absolute top-38 text-white text-4xl text-center bg-black/30 w-full py-14">
+          輸了 {Math.abs(netAmount)}
+        </div>
+      </div>
+
       <div className="flex justify-center gap-3 p-1 w-full mb-8">
         <div className="flex justify-center items-stretch bg-[#0b2c0b]/80 border-3 border-gray-300 rounded-lg overflow-hidden">
           {results.map((result) => (
