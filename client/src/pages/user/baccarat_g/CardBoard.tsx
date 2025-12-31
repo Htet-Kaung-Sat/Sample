@@ -19,28 +19,19 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   useEffect(() => {
     if (!desk) return;
 
-    socket.on(`desk:${desk.id}:dealCard`, (payload) => {
-      const { target, step, card } = payload;
+    const eventName = `desk:${desk.id}:dealCard`;
 
-      if (target === "player") {
-        setPlayerCards((prev) => {
-          const updated = [...prev];
-          updated[step - 1] = card;
-          return updated;
-        });
-      }
+    socket.on(eventName, (payload) => {
+      const { cards } = payload;
 
-      if (target === "banker") {
-        setBankerCards((prev) => {
-          const updated = [...prev];
-          updated[step - 1] = card;
-          return updated;
-        });
-      }
+      if (!cards) return;
+
+      setPlayerCards(cards.player || []);
+      setBankerCards(cards.banker || []);
     });
 
     return () => {
-      socket.off(`desk:${desk.id}:dealCard`);
+      socket.off(eventName);
     };
   }, [desk]);
 

@@ -27,5 +27,17 @@ module.exports = function gameSocket(io, socket) {
       const deskId = event.split(":")[1];
       io.emit(`desk:${deskId}:firstCard`, payload);
     }
+
+    if (
+      event.startsWith("desk:") &&
+      event.includes(":user:") &&
+      event.endsWith(":net-amount")
+    ) {
+      const parts = event.split(":");
+      const deskId = parts[1];
+      const userId = parts[3];
+
+      io.emit(`desk:${deskId}:user:${userId}:net-amount`, payload);
+    }
   });
 };

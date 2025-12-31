@@ -9,7 +9,7 @@ import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";
 import { disconnectSocket, getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
-import { Desk, GameRound } from "@/types";
+import { Desk, GameRound, UserNetAmount } from "@/types";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -393,12 +393,7 @@ const Index = () => {
     setDealOrder([]);
     setDealPointer(0);
     setSelectedSuit(null);
-
     setStatus("finished");
-    updateGameRoundStatus("finished");
-    socket.emit(`desk:${desk?.id}:status`, "finished");
-    socket.emit(`desk:${desk?.id}:result`, resultString);
-
     setProgressTimer(5);
 
     const interval = setInterval(() => {
@@ -416,7 +411,7 @@ const Index = () => {
     }, 1000);
 
     try {
-      await createResult({
+      const data = await createResult({
         round_id: lastRound.id,
         game_id: desk.game_id,
         baccarat_type: null,
@@ -446,7 +441,25 @@ const Index = () => {
         }),
       });
 
-      fetchGameInfos();
+      if (data.success) {
+        socket.emit(`desk:${desk?.id}:status`, "finished");
+        socket.emit(`desk:${desk?.id}:result`, resultString);
+
+        if (data?.data?.userNetAmounts?.length) {
+          (data.data.userNetAmounts as UserNetAmount[]).forEach(
+            (userNet: UserNetAmount) => {
+              socket.emit(
+                `desk:${desk?.id}:user:${userNet.user_id}:net-amount`,
+                {
+                  net_amount: userNet.net_amount,
+                }
+              );
+            }
+          );
+        }
+
+        fetchGameInfos();
+      }
     } catch (err) {
       console.error("Create Niuniu result error:", err);
       toast.error("Result save failed");

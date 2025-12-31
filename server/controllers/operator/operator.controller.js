@@ -7,6 +7,11 @@ const {
   RoundResult,
   NiuniuRound,
   NiuniuPlayerHand,
+  Bet,
+  BetResult,
+  Transaction,
+  User,
+  sequelize,
 } = require("../../models");
 const { response } = require("../../utils/response.js");
 
@@ -106,9 +111,11 @@ const getGameInfos = async (req, res) => {
 };
 
 const createResult = async (req, res) => {
+  const t = await sequelize.transaction();
   try {
     const { round_id, result, game_id, baccarat_type } = req.body;
 
+    /* ------------------ Create RoundResult ------------------ */
     const resultKeys = result.split("|");
 
     const resultRecords = await Result.findAll({
@@ -117,44 +124,188 @@ const createResult = async (req, res) => {
         baccarat_type,
         key: resultKeys,
       },
+      transaction: t,
     });
 
-    if (resultRecords.length === 0) {
+    if (!resultRecords.length) {
+      await t.rollback();
       return response(res, 404, false, "No matching Result records found");
     }
 
-    const createdRoundResults = [];
-
     for (const r of resultRecords) {
-      const rr = await RoundResult.create({
-        round_id,
-        result_id: r.id,
+      await RoundResult.create(
+        {
+          round_id,
+          result_id: r.id,
+        },
+        { transaction: t }
+      );
+    }
+
+    /* ------------------ Find all bets in round ------------------ */
+    const bets = await Bet.findAll({
+      where: { round_id },
+      transaction: t,
+    });
+
+    /* ================= Net amount map ================= */
+    const userNetMap = new Map();
+
+    /* ------------------ Settlement process ------------------ */
+    for (const bet of bets) {
+      const user = await User.findByPk(bet.user_id, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
       });
 
-      createdRoundResults.push(rr);
+      if (!user) continue;
+
+      let userWin = 0;
+      let userLose = 0;
+
+      const betResults = await BetResult.findAll({
+        where: {
+          bet_id: bet.id,
+          cancel_flg: false,
+          settle_flg: false,
+        },
+        include: [
+          {
+            model: Result,
+            as: "result",
+            attributes: ["id", "ratio"],
+          },
+        ],
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      if (!betResults.length) continue;
+
+      const transactions = await Transaction.findAll({
+        where: {
+          bet_result_id: betResults.map((br) => br.id),
+        },
+        order: [["id", "ASC"]],
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      if (!transactions.length) continue;
+
+      let runningBalance = Number(transactions[0].before_amount);
+
+      for (let i = 0; i < transactions.length; i++) {
+        const tr = transactions[i];
+        const br = betResults.find((b) => b.id === tr.bet_result_id);
+
+        if (!br) continue;
+
+        const isWin = resultRecords.some((r) => r.id === br.result_id);
+
+        let actualAmount = 0;
+        let transactionType = null;
+
+        if (!isWin) {
+          /* ------------------ LOSE ------------------ */
+          actualAmount = Number(br.amount);
+          transactionType = "lose";
+          userLose += actualAmount;
+
+          await br.update(
+            {
+              win_lose_flg: false,
+              actual_win_lose_amount: actualAmount,
+              settle_flg: true,
+            },
+            { transaction: t }
+          );
+
+          const after = runningBalance - actualAmount;
+
+          await tr.update(
+            {
+              transaction_type: transactionType,
+              before_amount: runningBalance,
+              after_amount: after,
+            },
+            { transaction: t }
+          );
+
+          runningBalance = after;
+        } else {
+          /* ------------------ WIN ------------------ */
+          const ratio = br.result?.ratio ? Number(br.result.ratio) : 0;
+          actualAmount = Number(br.amount) * ratio;
+          transactionType = "win";
+          userWin += actualAmount;
+
+          await br.update(
+            {
+              win_lose_flg: true,
+              actual_win_lose_amount: actualAmount,
+              settle_flg: true,
+            },
+            { transaction: t }
+          );
+
+          const after = runningBalance + actualAmount;
+
+          await tr.update(
+            {
+              transaction_type: transactionType,
+              before_amount: runningBalance,
+              after_amount: after,
+            },
+            { transaction: t }
+          );
+
+          runningBalance = after;
+        }
+
+        if (i + 1 < transactions.length) {
+          await transactions[i + 1].update(
+            { before_amount: runningBalance },
+            { transaction: t }
+          );
+        }
+      }
+
+      await user.update({ balance: runningBalance }, { transaction: t });
+
+      userNetMap.set(user.id, {
+        user_id: user.id,
+        win_amount: userWin,
+        lose_amount: userLose,
+        net_amount: userWin - userLose,
+      });
     }
 
-    const currentRound = await GameRound.findByPk(round_id);
-
-    if (!currentRound) {
-      return response(res, 404, false, "Round not found");
-    }
+    /* ------------------ Finish Round ------------------ */
+    const currentRound = await GameRound.findByPk(round_id, {
+      transaction: t,
+    });
 
     currentRound.status = "finished";
-    await currentRound.save();
+    await currentRound.save({ transaction: t });
 
-    const newRound = await GameRound.create({
-      session_id: currentRound.session_id,
-      round_no: currentRound.round_no + 1,
-      status: "active",
-    });
+    const newRound = await GameRound.create(
+      {
+        session_id: currentRound.session_id,
+        round_no: currentRound.round_no + 1,
+        status: "active",
+      },
+      { transaction: t }
+    );
 
-    response(res, 201, true, "RoundResult created successfully", {
-      roundResults: createdRoundResults,
+    await t.commit();
+    response(res, 201, true, "Round settled successfully", {
       finishedRound: currentRound,
       newRound,
+      userNetAmounts: Array.from(userNetMap.values()),
     });
   } catch (err) {
+    await t.rollback();
     response(res, 500, false, "Server error", { error: err.message });
   }
 };
