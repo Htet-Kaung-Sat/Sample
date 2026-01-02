@@ -37,6 +37,9 @@ export type ResponseData = {
   desk: Desk;
   tabletopReports: TabletopReports[]; // Tabletop Report Screen
 
+  // scanner.ts
+  scanners: Scanner[];
+
   // game.ts
   games: Game[];
   sessionCount: number; // Game Informations
@@ -238,6 +241,19 @@ export type Desk = {
   baccarat_type: string;
   desk_no: number;
   position: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+//scanners table
+export type Scanner = {
+  id: number;
+  name: string;
+  desk_id: number;
+  com_port: string;
+  serial_number: string;
+  position: number;
+  desk: Desk;
   createdAt: Date;
   updatedAt: Date;
 };

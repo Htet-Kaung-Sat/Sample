@@ -12,6 +12,7 @@ const betResultRoutes = require("./bet-result.routes.js");
 const roundResultRoutes = require("./roundResult.routes.js");
 const userRateLimitRoutes = require("./user-rate-limit.routes.js");
 const operationLogRoutes = require("./operation-log.routes.js")
+const scannerRoutes = require("./scanner.routes.js")
 
 const router = express.Router();
 
@@ -28,5 +29,6 @@ router.use("/bet_results", betResultRoutes);
 router.use("/round_results", roundResultRoutes);
 router.use("/user_rate_limits", userRateLimitRoutes);
 router.use("/operation_logs", operationLogRoutes);
+router.use("/scanners", scannerRoutes);
 
 module.exports = router;
