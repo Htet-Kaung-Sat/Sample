@@ -109,6 +109,35 @@ const Index = () => {
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    if (!desk || status !== "dealing" || desk?.desk_no !== 11) return;
+
+    socket.on(`desk:${desk.desk_no}:rawScan`, (payload) => {
+      const { cardCode, position } = payload;
+
+      if (position === 1 && !dragonCard) {
+        setDragonCard(cardCode);
+        sendCardToUsers({
+          target: "dragon",
+          card: cardCode,
+        });
+      } else if (position === 2 && !tigerCard) {
+        setTigerCard(cardCode);
+        sendCardToUsers({
+          target: "tiger",
+          card: cardCode,
+        });
+      }
+    });
+
+    if (dragonCard && tigerCard) {
+      finishRound(dragonCard, tigerCard);
+    }
+    return () => {
+      socket.off(`desk:${desk.desk_no}:rawScan`);
+    };
+  }, [desk, status, dragonCard, tigerCard]);
+
   /* ------------------------- START BETTING -------------------------- */
   const startBetting = () => {
     if (timer > 0) {
@@ -141,7 +170,7 @@ const Index = () => {
   };
 
   const stopBetting = () => {
-    if (isDealingRef.current) return;
+    if (isDealingRef.current || !desk) return;
     isDealingRef.current = true;
 
     if (intervalRef.current) clearInterval(intervalRef.current);
@@ -150,8 +179,9 @@ const Index = () => {
     updateGameRoundStatus("dealing");
     socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
-
-    dealCardsProcess();
+    if (desk.desk_no !== 11) {
+      dealCardsProcess();
+    }
   };
 
   /* ======================= DEAL + DRAW PROCESS ======================= */
@@ -189,20 +219,10 @@ const Index = () => {
       card: dragon,
     });
 
-    socket.emit(`desk:${desk?.id}:dealCard`, {
-      target: "dragon",
-      card: dragon,
-    });
-
     const tiger = drawRandomCard();
     await delay(3000);
     setTigerCard(tiger);
     sendCardToUsers({
-      target: "tiger",
-      card: tiger,
-    });
-
-    socket.emit(`desk:${desk?.id}:dealCard`, {
       target: "tiger",
       card: tiger,
     });

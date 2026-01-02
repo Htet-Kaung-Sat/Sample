@@ -97,7 +97,7 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
                     ? `/images/cards/${dragonCard}.jpg`
                     : "/images/cards/back.jpg"
                 }
-                className="w-40 h-56 rounded-lg shadow-md"
+                className="w-40 h-56 rounded-lg shadow-md z-20"
               />
             </div>
 
@@ -130,7 +130,7 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
                     ? `/images/cards/${tigerCard}.jpg`
                     : "/images/cards/back.jpg"
                 }
-                className="w-40 h-56 rounded-lg shadow-md"
+                className="w-40 h-56 rounded-lg shadow-md z-20"
               />
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Description, DialogTitle } from "@radix-ui/react-dialog";
 import { useState } from "react";
 
 interface Props {
@@ -15,6 +16,8 @@ export function EditDialog({ open, onConfirm, onCancel }: Props) {
   return (
     <Dialog open={open} onOpenChange={onCancel}>
       <DialogContent className="w-[350px] text-center p-6 [&>button]:hidden">
+        <DialogTitle />
+        <Description />
         <form onSubmit={onConfirm} className="space-y-6">
           <div className="grid grid-cols-1 gap-4">
             <label className="flex items-center justify-between">
