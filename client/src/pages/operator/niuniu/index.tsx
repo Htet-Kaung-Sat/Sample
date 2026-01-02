@@ -4,6 +4,8 @@ import {
   getGameInfos,
   updateGameRound,
 } from "@/api/operator";
+import { EditDialog } from "@/components/shared/EditDialog";
+import { SettingMenu } from "@/components/shared/SettingMenu";
 import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";
@@ -13,8 +15,6 @@ import { Desk, GameRound, UserNetAmount } from "@/types";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { SettingMenu } from "@/components/shared/SettingMenu";
-import { EditDialog } from "@/components/shared/EditDialog";
 
 type Seat = "banker" | "player1" | "player2" | "player3";
 
@@ -85,6 +85,7 @@ const Index = () => {
   const [status, setStatus] = useState<
     "active" | "betting" | "dealing" | "finished"
   >("active");
+  const [changeCard, setChangeCard] = useState(0);
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { setIsLoading } = useLoading();
@@ -108,6 +109,7 @@ const Index = () => {
   const [dealOrder, setDealOrder] = useState<Seat[]>([]);
   const [dealPointer, setDealPointer] = useState(0);
   const [roundResult, setRoundResult] = useState<Result | null>(null);
+  const [scannedCard, setScannedCard] = useState<string[]>([]);
 
   /* ------------- CURRENT TIME ------------- */
   const [time, setTime] = useState(new Date());
@@ -149,6 +151,21 @@ const Index = () => {
     }
   };
 
+  useEffect(() => {
+    if (!desk || status !== "dealing") return;
+    const handler = (payload: { cardCode: string }) => {
+      const { cardCode } = payload;
+
+      handleSelectCard(undefined, cardCode);
+      setChangeCard((prev) => prev + 1);
+    };
+
+    socket.on(`desk:${desk.desk_no}:rawScan`, handler);
+    return () => {
+      socket.off(`desk:${desk.desk_no}:rawScan`);
+    };
+  }, [desk, status, changeCard, scannedCard, firstCard, cards]);
+
   const updateGameRoundStatus = async (status: string) => {
     if (!lastRound) return;
     try {
@@ -182,6 +199,7 @@ const Index = () => {
     });
     setFirstCard(null);
     setRoundResult(null);
+    setScannedCard([]);
 
     setTimer(30);
     socket.emit(`desk:${desk?.id}:startTimer`, 30);
@@ -213,8 +231,8 @@ const Index = () => {
   };
 
   /* ======================= DEAL PROCESS ======================= */
-  const handleSelectCard = (rankLabel: string) => {
-    if (!selectedSuit) return;
+  const handleSelectCard = (rankLabel?: string, scannerCard?: string) => {
+    if (!scannerCard && !selectedSuit) return;
 
     const rankMap: Record<string, string> = {
       A: "1",
@@ -223,12 +241,30 @@ const Index = () => {
       K: "K",
     };
 
-    const rank = rankMap[rankLabel] ?? rankLabel;
-    const card = `${selectedSuit}${rank}`;
+    let rankValue;
+    let rank;
+    let card;
+    if (scannerCard) {
+      rank = rankMap[scannerCard.slice(1)] ?? scannerCard.slice(1);
+      rankValue = RANK_VALUE[scannerCard.slice(1)] ?? scannerCard.slice(1);
+      card = scannerCard;
+    } else {
+      if (!rankLabel) return;
+      rank = rankMap[rankLabel] ?? rankLabel;
+      rankValue = RANK_VALUE[rankLabel] ?? rankLabel;
+      card = `${selectedSuit}${rank}`;
+    }
+
+    if (scannedCard.includes(card)) {
+      console.warn("Duplicate scan ignored:", card);
+      return;
+    }
+
+    setScannedCard((prev) => [...prev, card]);
 
     if (!firstCard) {
       setFirstCard(card);
-      setDealOrder(getDealOrderByRank(Number(rank)));
+      setDealOrder(getDealOrderByRank(Number(rankValue)));
 
       const payload = {
         firstCard: card,
@@ -285,6 +321,11 @@ const Index = () => {
         ...prev,
         [seat]: newSeatCards,
       };
+    });
+
+    setScannedCard((prev) => {
+      if (prev.length === 0) return prev;
+      return prev.slice(0, -1);
     });
 
     setDealPointer(prevPointer);
@@ -605,14 +646,14 @@ const Index = () => {
                 onFinish={finishNiuNiuRound}
               />
             ) : status === "dealing" ? (
-              <div className="flex items-center justify-end w-full">
-                {/* <Button
+              <div className="flex items-center justify-end w-full gap-2">
+                <Button
                   variant="info"
                   className="text-3xl py-6"
                   onClick={handleDeleteLastCard}
                 >
                   清除一张
-                </Button> */}
+                </Button>
 
                 <Button
                   variant="info"
@@ -620,6 +661,15 @@ const Index = () => {
                   className="text-3xl py-6"
                 >
                   修改
+                </Button>
+
+                <Button
+                  variant="info"
+                  hidden={!isAllCardsDealt}
+                  onClick={() => finishNiuNiuRound()}
+                  className="text-2xl px-6 py-7"
+                >
+                  派彩
                 </Button>
               </div>
             ) : null}
