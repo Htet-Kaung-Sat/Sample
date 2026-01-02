@@ -117,6 +117,10 @@ const createResult = async (req, res) => {
 
     /* ------------------ Create RoundResult ------------------ */
     const resultKeys = result.split("|");
+    const hasTie = resultKeys.includes("tie");
+    const hasSuperSix =
+      resultKeys.includes("supertwoSix") ||
+      resultKeys.includes("superthreeSix");
 
     const resultRecords = await Result.findAll({
       where: {
@@ -130,6 +134,53 @@ const createResult = async (req, res) => {
     if (!resultRecords.length) {
       await t.rollback();
       return response(res, 404, false, "No matching Result records found");
+    }
+
+    /* ------------------ Super 6 upgrade logic ------------------ */
+    const hasSuperThreeSix = resultKeys.includes("superthreeSix");
+
+    if (hasSuperThreeSix) {
+      const superThreeSixResult = resultRecords.find(
+        (r) => r.key === "superthreeSix"
+      );
+
+      if (superThreeSixResult) {
+        const superTwoSixResult = await Result.findOne({
+          where: {
+            game_id,
+            baccarat_type,
+            key: "supertwoSix",
+          },
+          transaction: t,
+        });
+
+        if (superTwoSixResult) {
+          const roundBets = await Bet.findAll({
+            where: { round_id },
+            attributes: ["id"],
+            transaction: t,
+          });
+
+          const betIds = roundBets.map((b) => b.id);
+
+          if (betIds.length) {
+            await BetResult.update(
+              {
+                result_id: superThreeSixResult.id,
+              },
+              {
+                where: {
+                  bet_id: betIds,
+                  result_id: superTwoSixResult.id,
+                  cancel_flg: false,
+                  settle_flg: false,
+                },
+                transaction: t,
+              }
+            );
+          }
+        }
+      }
     }
 
     for (const r of resultRecords) {
@@ -173,7 +224,7 @@ const createResult = async (req, res) => {
           {
             model: Result,
             as: "result",
-            attributes: ["id", "ratio"],
+            attributes: ["id", "key", "ratio"],
           },
         ],
         transaction: t,
@@ -201,12 +252,43 @@ const createResult = async (req, res) => {
 
         if (!br) continue;
 
-        const isWin = resultRecords.some((r) => r.id === br.result_id);
+        const resultKey = br.result?.key;
+
+        const isTiePush =
+          hasTie &&
+          (resultKey === "banker" ||
+            resultKey === "player" ||
+            resultKey === "dragon" ||
+            resultKey === "tiger");
+
+        const isWin =
+          !isTiePush && resultRecords.some((r) => r.id === br.result_id);
 
         let actualAmount = 0;
         let transactionType = null;
 
-        if (!isWin) {
+        if (isTiePush) {
+          actualAmount = 0;
+          transactionType = "tie";
+
+          await br.update(
+            {
+              win_lose_flg: null,
+              actual_win_lose_amount: 0,
+              settle_flg: true,
+            },
+            { transaction: t }
+          );
+
+          await tr.update(
+            {
+              transaction_type: transactionType,
+              before_amount: runningBalance,
+              after_amount: runningBalance,
+            },
+            { transaction: t }
+          );
+        } else if (!isWin) {
           /* ------------------ LOSE ------------------ */
           actualAmount = Number(br.amount);
           transactionType = "lose";
@@ -235,7 +317,13 @@ const createResult = async (req, res) => {
           runningBalance = after;
         } else {
           /* ------------------ WIN ------------------ */
-          const ratio = br.result?.ratio ? Number(br.result.ratio) : 0;
+          let ratio = br.result?.ratio ? Number(br.result.ratio) : 0;
+
+          // Super 6 rule: banker ratio half
+          if (hasSuperSix && br.result?.key === "banker") {
+            ratio = ratio / 2;
+          }
+
           actualAmount = Number(br.amount) * ratio;
           transactionType = "win";
           userWin += actualAmount;
