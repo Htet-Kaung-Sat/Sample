@@ -1,4 +1,4 @@
-const { Desk, Game, Role, sequelize} = require("../../models");
+const { Desk, Scanner, Game, Role, sequelize} = require("../../models");
 const { getAllHierarchyMembers } = require("../../utils/common.js");
 const { response } = require("../../utils/response.js");
 const {
@@ -32,6 +32,7 @@ const getDesks = async (req, res) => {
     }
     const includeMap = {
       game: { model: Game, as: "game" },
+      scanners: { model: Scanner, as: "scanners" },
     };
     const rawInclude = req.query.include;
     let include;

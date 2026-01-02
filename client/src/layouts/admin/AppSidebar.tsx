@@ -117,6 +117,10 @@ const allMenus = [
         title: "desks",
         url: "desks",
       },
+      {
+        title: "scanners",
+        url: "scanners",
+      },
     ],
   },
 ];
@@ -167,7 +171,10 @@ export function AppSidebar() {
       {
         title: "game_management",
         url: "#",
-        items: [{ title: "desks", url: "desks" }],
+        items: [
+          { title: "desks", url: "desks" },
+          { title: "scanners", url: "scanners" },
+        ],
       },
     ];
   }, [permission]);
