@@ -60,6 +60,7 @@ const PlayerLoginLog = () => {
   ) => {
     setStartDate(startDate);
     setEndDate(endDate);
+    setCurrentPage(commonPage ? commonPage : 1);
     setPlayerLoginLogs([]);
     const filters = {
       startDate,
@@ -139,6 +140,16 @@ const PlayerLoginLog = () => {
     {
       accessorKey: "state",
       header: t("pll_state"),
+      cell: ({ getValue }) => {
+        const data = String(getValue() || "");
+        return data === "登录"
+          ? t("pll_success")
+          : data === "失败"
+          ? t("pll_fail")
+          : data === "禁止登录"
+          ? t("pll_denied")
+          : "";
+      },
     },
     {
       accessorKey: "createdAt",

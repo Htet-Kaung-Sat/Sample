@@ -59,10 +59,26 @@ const getLoginInfos = async (req, res) => {
         [Op.like]: `%${req.query.ipAddress}%`
       };
     }
-    if(req.query.startDate && req.query.endDate) {
+    if (req.query.startDate && req.query.endDate) {
       const dateRange = {};
       dateRange[Op.gte] = req.query.startDate;
       dateRange[Op.lte] = req.query.endDate;
+      if (Reflect.ownKeys(dateRange).length > 0) {
+        whereClause.createdAt = dateRange;
+      }
+    }
+    if (req.query.startDate && !req.query.endDate) {
+      const dateRange = {};
+      dateRange[Op.gte] = req.query.startDate;
+      
+      if (Reflect.ownKeys(dateRange).length > 0) {
+        whereClause.createdAt = dateRange;
+      }
+    }
+    if (!req.query.startDate && req.query.endDate) {
+      const dateRange = {};
+      dateRange[Op.lte] = req.query.endDate;
+      
       if (Reflect.ownKeys(dateRange).length > 0) {
         whereClause.createdAt = dateRange;
       }

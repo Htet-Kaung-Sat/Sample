@@ -110,6 +110,8 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
           if (includeTime) {
             start = setStartOfCustomDay(start);
             end = setEndOfCustomDay(end);
+          } else {
+            end.setDate(end.getDate() + 1);
           }
           break;
         }
@@ -119,6 +121,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
             end = setEndOfCustomDay(end);
           } else {
             start.setHours(0, 0, 0, 0);
+            end.setDate(now.getDate() + 1);
             end.setHours(0, 0, 0, 0);
           }
           break;
@@ -135,7 +138,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
             end = setEndOfCustomDay(endOfWeek);
           } else {
             start.setHours(0, 0, 0, 0);
-            end.setDate(start.getDate() + 6);
+            end.setDate(start.getDate() + 7);
             end.setHours(0, 0, 0, 0);
           }
           break;
@@ -152,7 +155,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
             end = setEndOfCustomDay(endOfLastWeek);
           } else {
             start.setHours(0, 0, 0, 0);
-            end.setDate(start.getDate() + 6);
+            end.setDate(start.getDate() + 7);
             end.setHours(0, 0, 0, 0);
           }
           break;
@@ -169,7 +172,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
             end = setEndOfCustomDay(endOfMonth);
           } else {
             start.setHours(0, 0, 0, 0);
-            end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
             end.setHours(0, 0, 0, 0);
           }
           break;
@@ -188,7 +191,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
             end = setEndOfCustomDay(endOfLastMonth);
           } else {
             start.setHours(0, 0, 0, 0);
-            end = new Date(now.getFullYear(), now.getMonth(), 0);
+            end = new Date(now.getFullYear(), now.getMonth(), 1);
             end.setHours(0, 0, 0, 0);
           }
           break;
@@ -324,7 +327,10 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
           <button
             type="button"
             className="action-btn search-btn"
-            onClick={() => handleAction(onSearch)}
+            onClick={() => {
+              commonPage = 1;
+              handleAction(onSearch);
+            }}
           >
             {t("common_search")}
           </button>

@@ -1,5 +1,6 @@
-import { OperationLogs, Response } from "@/types";
+import { Response } from "@/types";
 import API from "../axios";
+import { OperationLogs } from "@/types/OperationLog";
 
 export const getOperationLog = async (filters = {}): Promise<Response> => {
   const params = {

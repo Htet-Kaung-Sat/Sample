@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { useLoading } from "@/contexts/LoadingContext";
 import { User } from "@/types/User";
+import { formatLocalDateTime } from "@/utils/DateFormat";
 import { ColumnDef } from "@tanstack/react-table";
 import { AxiosError } from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -131,6 +132,14 @@ const UserSearch = () => {
     {
       accessorKey: "role.chinese_name",
       header: t("us_role"),
+      cell: ({ getValue }) => {
+        const data = String(getValue() || "");
+        return data === "会员"
+          ? t("member")
+          : data === "代理"
+          ? t("agent")
+          : "";
+      },
     },
     {
       accessorKey: "account",
@@ -235,7 +244,7 @@ const UserSearch = () => {
       cell: ({ row }) => {
         const created = row.original.createdAt;
         const rawString = String(created);
-        const parts = rawString.split("T");
+        const parts = formatLocalDateTime(rawString).split(" ");
         if (parts.length < 2) {
           return <span>{rawString}</span>;
         }
@@ -257,7 +266,7 @@ const UserSearch = () => {
       cell: ({ row }) => {
         const updated = row.original.updatedAt;
         const rawString = String(updated);
-        const parts = rawString.split("T");
+        const parts = formatLocalDateTime(rawString).split(" ");
         if (parts.length < 2) {
           return <span>{rawString}</span>;
         }
@@ -403,13 +412,15 @@ const UserSearch = () => {
             </Button>
           </div>
           <DataTable columns={columns} data={users} title={t("us_title")} />
-          <BasePagination
-            currentPage={currentPage}
-            totalItems={totalItems}
-            initialLimit={pageSize}
-            onPageChange={handlePageChange}
-            onLimitChange={handleLimitChange}
-          />
+          <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
+            <BasePagination
+              currentPage={currentPage}
+              totalItems={totalItems}
+              initialLimit={pageSize}
+              onPageChange={handlePageChange}
+              onLimitChange={handleLimitChange}
+            />
+          </div>
           <ConfirmDialog
             open={errorDialogOpen}
             onClose={() => {

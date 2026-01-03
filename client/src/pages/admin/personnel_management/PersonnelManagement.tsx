@@ -139,7 +139,12 @@ const PersonnelManagement = () => {
       cell: ({ row }) => {
         return (
           <span>
-            [{row.original.level}]{row.original.role?.chinese_name}
+            [{row.original.level}]
+            {row.original.role?.chinese_name === "会员"
+              ? t("member")
+              : row.original.role?.chinese_name === "代理"
+              ? t("agent")
+              : ""}
           </span>
         );
       },

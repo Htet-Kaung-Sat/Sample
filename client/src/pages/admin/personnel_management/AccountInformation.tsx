@@ -98,12 +98,12 @@ const AccountInformation = () => {
                 label={t("ai_account_status")}
                 value={
                   user.state === "suspension"
-                    ? "停权"
+                    ? t("common_suspension")
                     : user.state === "freeze"
-                    ? "冻结"
+                    ? t("common_freeze")
                     : user.locking === "locking"
-                    ? "锁定"
-                    : "正常"
+                    ? t("common_locking")
+                    : t("common_normal")
                 }
               />
               <InfoRow label={t("ai_balance")} value={user.balance} />
@@ -118,7 +118,9 @@ const AccountInformation = () => {
               />
               <InfoRow
                 label={t("ai_share_type")}
-                value={user.share_type ? "比例上分" : "按实上分"}
+                value={
+                  user.share_type ? t("ai_share_true") : t("ai_share_false")
+                }
               />
               <InfoRow
                 label={t("ai_bonus_rate")}
@@ -127,7 +129,11 @@ const AccountInformation = () => {
               />
               <InfoRow
                 label={t("ai_bonus_type")}
-                value={user.bonus_type === "both" ? "双边洗码" : "单边洗码"}
+                value={
+                  user.bonus_type === "both"
+                    ? t("ai_bonus_two")
+                    : t("ai_bonus_one")
+                }
               />
             </>
           )}
@@ -161,7 +167,15 @@ const AccountInformation = () => {
 
                   return (
                     <div key={gameName}>
-                      <div className="text-lg">{gameBets[0].game_name}</div>
+                      <div className="text-lg">
+                        {gameBets[0].game_name === "牛牛"
+                          ? t("ai_niuniu")
+                          : gameBets[0].game_name === "百家乐"
+                          ? t("ai_baccarat")
+                          : gameBets[0].game_name === "龙虎斗"
+                          ? t("ai_longhu")
+                          : ""}
+                      </div>
 
                       {rangeGroups.map(([range, bets]) => (
                         <div key={range}>
@@ -176,7 +190,7 @@ const AccountInformation = () => {
                                       key={index}
                                       className="border m-0 px-1 font-normal"
                                     >
-                                      {bet.bet_name}
+                                      {t(bet.bet_key)}
                                     </th>
                                   ))}
                                 </tr>

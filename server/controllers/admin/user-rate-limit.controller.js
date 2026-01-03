@@ -13,6 +13,7 @@ const getBetRateLimits = async (req, res) => {
         g.id AS id,
         g.name AS game_name,
         rr.name AS bet_name,
+        rr.key AS bet_key,
         COALESCE(rl.min_bet, 0) AS game_min_bet,
         COALESCE(rl.max_bet, 0) AS game_max_bet,
         COALESCE(rrl.min_bet, rl.min_bet, 0) AS result_min_bet,

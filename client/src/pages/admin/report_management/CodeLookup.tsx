@@ -1,3 +1,4 @@
+import XLSX from "xlsx-js-style";
 import { getCodeLookUps } from "@/api/admin/bet-result";
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
@@ -16,6 +17,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User } from "@/types/User";
+import { formatLocalDateTime } from "@/utils/DateFormat";
 const CodeLookup = () => {
   const stored = localStorage.getItem("loginUser");
   const loginUser: User | null = stored ? JSON.parse(stored) : null;
@@ -133,6 +135,7 @@ const CodeLookup = () => {
   ) => {
     setStartDate(startDate);
     setEndDate(endDate);
+    setCurrentPage(commonPage ? commonPage : 1);
     setCodeLookUps([]);
     const filters = {
       startDate,
@@ -205,20 +208,77 @@ const CodeLookup = () => {
         setTotalItems(result.data.pagination.total);
       }
     } catch (error) {
-      if (error instanceof AxiosError) {
-        if (error.response?.data?.message === "查无资料") {
-          setErrorMessage(t("no_data"));
-        } else {
-          setErrorMessage(error.response?.data?.message || t("no_data"));
-        }
+      if (error === "prohibited") {
+        setProhibited(true);
+        setIsLoading(true);
+        return false;
       } else {
-        setErrorMessage("An unexpected error occurred");
+        if (error === "illegal") {
+          setIllegal(true);
+          setErrorMessage(t("dialog_illegal"));
+        } else if (error instanceof AxiosError) {
+          if (error.response?.data?.message === "查无资料") {
+            setErrorMessage(t("no_data"));
+          } else {
+            setErrorMessage(error.response?.data?.message || t("no_data"));
+          }
+        } else {
+          setErrorMessage(String(error));
+        }
+        setErrorDialogOpen(true);
+        setIsLoading(false);
       }
-      setIsLoading(false);
-      setErrorDialogOpen(true);
     }
   };
-  const handleExport = () => console.log("Image 2 Export");
+  const handleExport = () => {
+    if (codeLookups.length === 0 && summaryResults.length === 0) {
+      setErrorMessage(t("no_data"));
+      setErrorDialogOpen(true);
+      return;
+    }
+    const summaryData = summaryResults.map((item) => ({
+      [t("cl_total_bet")]: item.total_betting_amount,
+      [t("cl_total_valid_bet")]: item.total_valid_amount,
+      [t("cl_total_win_lose")]: item.total_win_loss_amount,
+      [t("cl_total_order_count")]: item.total_rows,
+      [t("cl_total_commission")]: parseFloat(
+        Number(item.total_commission).toFixed(3)
+      ),
+    }));
+    const detailedData = codeLookups.map((item) => ({
+      [t("cl_bet_id")]: item.order_number,
+      [t("cl_account_name")]: item.account_number,
+      [t("cl_real_name")]: item.real_name,
+      [t("cl_table_number")]: item.desk_name,
+      [t("cl_shoe_round")]: item.bureau,
+      [t("cl_type")]: item.bet_name,
+      [t("cl_bet_amount")]: item.betting_amount,
+      [t("cl_valid_bet")]: item.valid_amount || 0,
+      [t("cl_commission")]: parseFloat(Number(item.commission).toFixed(3)),
+      [t("cl_win_lose_amount")]: item.win_loss_amount || 0,
+      [t("cl_balance")]: item.remaining_amount,
+      [t("cl_result")]: item.actual_round_results,
+      [t("cl_win_lose")]: item.win_loss_result ? t("cl_win") : t("cl_lose"),
+      [t("cl_bet_time")]: formatLocalDateTime(String(item.betting_time)),
+      [t("cl_payout_time")]: formatLocalDateTime(String(item.payment_time)),
+      [t("cl_ip")]: item.ip_address,
+      [t("cl_settlement")]: item.cancel_flg
+        ? t("cl_cancelled")
+        : item.bet_state
+        ? t("cl_settled")
+        : t("cl_unsettled"),
+    }));
+
+    const wb = XLSX.utils.book_new();
+    const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+    const wsDetails = XLSX.utils.json_to_sheet(detailedData);
+    XLSX.utils.book_append_sheet(wb, wsSummary, t("cl_summary_sheet"));
+    XLSX.utils.book_append_sheet(wb, wsDetails, t("cl_detail_sheet"));
+    const fileName = `${t("code_lookup")}_${
+      new Date().toISOString().split("T")[0]
+    }.xlsx`;
+    XLSX.writeFile(wb, fileName);
+  };
 
   const columns: ColumnDef<CodeLookups>[] = [
     { accessorKey: "order_number", header: t("cl_bet_id") },
@@ -319,7 +379,11 @@ const CodeLookup = () => {
         const settle_flg = row.original.bet_state;
         return (
           <span className={!row.original.win_loss_result ? "font-red" : ""}>
-            {!settle_flg ? "" : row.original.win_loss_result ? "赢" : "输"}
+            {!settle_flg || row.original.win_loss_result === null
+              ? ""
+              : row.original.win_loss_result
+              ? t("cl_win")
+              : t("cl_lose")}
           </span>
         );
       },
@@ -329,7 +393,7 @@ const CodeLookup = () => {
       header: t("cl_bet_time"),
       cell: ({ getValue }) => {
         const rawString = String(getValue());
-        const parts = rawString.split("T");
+        const parts = formatLocalDateTime(rawString).split(" ");
         if (parts.length < 2) {
           return <span>{rawString}</span>;
         }
@@ -353,7 +417,7 @@ const CodeLookup = () => {
         const betting_time = row.original.betting_time;
         const rawString =
           payment_time == null ? String(betting_time) : String(payment_time);
-        const parts = rawString.split("T");
+        const parts = formatLocalDateTime(rawString).split(" ");
         if (parts.length < 2) {
           return <span>{rawString}</span>;
         }
@@ -377,10 +441,10 @@ const CodeLookup = () => {
         const cancel_flg = row.original.cancel_flg;
         const betState = row.original.bet_state;
         const stateText = cancel_flg
-          ? "已撤销"
+          ? t("cl_cancelled")
           : betState
-          ? "已結算"
-          : "未結算";
+          ? t("cl_settled")
+          : t("cl_unsettled");
 
         return <span>{stateText}</span>;
       },

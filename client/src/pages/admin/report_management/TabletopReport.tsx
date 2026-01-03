@@ -54,7 +54,14 @@ const TabletopReport = () => {
         );
       },
     },
-    { accessorKey: "wash_code_volume", header: t("tr_wash_code_volume") },
+    {
+      accessorKey: "wash_code_volume",
+      header: t("tr_wash_code_volume"),
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{parseFloat(Number(data).toFixed(3)).toString()}</span>;
+      },
+    },
     { accessorKey: "water_bill", header: t("tr_fee") },
   ];
   const totals = useMemo(() => {
