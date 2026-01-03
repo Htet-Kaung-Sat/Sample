@@ -27,7 +27,7 @@ const getAllHierarchyMembers = async (account) => {
         LEFT JOIN roles r
           ON u.role_id = r.id
       WHERE
-        r.name = 'member'
+        r.name = "member"
     `;
     const membersResult = await sequelize.query(sqlQuery, { replacements });
     if (membersResult && membersResult[0]) {
@@ -68,7 +68,7 @@ const getAllHierarchyAgents = async (account) => {
       FROM
         DescendantAgents da 
       WHERE
-        da.role_id = (SELECT id FROM roles WHERE name = 'agent') 
+        da.role_id = (SELECT id FROM roles WHERE name = "agent") 
       ORDER BY
         da.id`;
     const results = await sequelize.query(sqlQuery, { replacements });
@@ -113,7 +113,7 @@ const getAllHierarchyUsers = async (account, notRoot = false) => {
       FROM
         AllDescendants da 
       WHERE
-        da.role_name in ('agent', 'member')
+        da.role_name in ("agent", "member")
         ${rootFilter}
       ORDER BY
         da.id DESC`;
@@ -159,4 +159,300 @@ const getTotalBalance = async (account) => {
     }
 };
 
-module.exports = { getAllHierarchyMembers, getAllHierarchyAgents, getAllHierarchyUsers, getTotalBalance };
+const getDirectOwnCommission = async (user, startDate, endDate, userType, actualFlg) => {
+  const jsRound = (val) => {
+    const num = Number(val);
+    return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
+  };
+  const account = user.account
+  const totalbalance = await getTotalBalance(account)
+  const targetBonusType = user.bonus_type
+  const targetBonusRate = user.bonus_rate
+  const accountFor = user.share_rate
+  const parentAccFor = 100 - user.share_rate
+  let replacements = { 
+    account, 
+    totalbalance, 
+    targetBonusType, 
+    targetBonusRate,
+    accountFor, 
+    parentAccFor
+  };
+  let whereClauses = [];
+  if (startDate && endDate) {
+    whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
+    replacements.startDate = startDate;
+    replacements.endDate = endDate;
+  }
+  if (startDate && !endDate) {
+    whereClauses.push(`br.createdAt >= :startDate`);
+    replacements.startDate = startDate;
+  }
+  if (!startDate && endDate) {
+    whereClauses.push(`br.createdAt <= :endDate`);
+    replacements.endDate = endDate;
+  }
+  if(userType === "agent") {
+    const relatedMembers = await getAllHierarchyMembers(account)
+    if (relatedMembers && relatedMembers.length > 0) {
+      whereClauses.push(`b.user_id IN (:relatedMembers)`);
+      replacements.relatedMembers = relatedMembers;
+    } else {
+      return {}
+    }
+  } else {
+    const memberId = user.id
+    whereClauses.push(`b.user_id = :memberId`);
+    replacements.memberId = memberId;
+  }
+  const whereSQL = whereClauses.length
+    ? "WHERE " + whereClauses.join(" AND ")
+    : "";
+  const sqlQuery = `
+    WITH BaseCalculations AS (
+      SELECT
+        SUM(
+          CASE WHEN br.cancel_flg = TRUE OR (br.cancel_flg = FALSE AND br.settle_flg = TRUE)
+            THEN br.amount 
+            ELSE 0 
+          END
+        ) AS total_amount,
+        COALESCE(
+          SUM(
+            CASE WHEN br.cancel_flg = FALSE AND br.win_lose_flg IS NOT NULL
+              THEN br.amount 
+              ELSE 0 
+            END
+          ), 0
+        ) AS valid_total_amount,
+        COALESCE(
+          SUM(
+            CASE 
+              WHEN br.cancel_flg = TRUE OR br.settle_flg = FALSE THEN 0
+              WHEN d.name LIKE "%N%" OR d.name = "G20" THEN 0
+              WHEN r.key IN ("big", "small", "dragonSingle", "dragonDouble", "tigerDouble", "tigerSingle") THEN 0
+              WHEN br.win_lose_flg IS NULL THEN 0
+              WHEN r.key IN ("banker", "player") THEN
+                COALESCE(
+                  (SELECT 
+                    CASE 
+                      WHEN :targetBonusType = "single" THEN
+                        CASE 
+                          WHEN br.win_lose_flg = FALSE 
+                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                          THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                          ELSE 0
+                        END
+                      WHEN :targetBonusType = "both" THEN
+                        CASE 
+                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                          THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                          ELSE 0
+                        END
+                      ELSE 0
+                    END
+                  FROM betresults opp
+                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  WHERE opp.bet_id = br.bet_id 
+                    AND r_opp.key IN ("banker", "player") 
+                    AND r_opp.key != r.key
+                  LIMIT 1
+                  ),
+                  CASE 
+                    WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
+                        THEN br.actual_win_lose_amount
+                    WHEN :targetBonusType = "both" 
+                        THEN br.actual_win_lose_amount
+                    ELSE 0 
+                  END
+                )
+              WHEN r.key IN ("dragon", "tiger") THEN 
+                COALESCE(
+                  (SELECT 
+                    CASE 
+                      WHEN :targetBonusType = "single" THEN
+                        CASE 
+                          WHEN br.win_lose_flg = FALSE 
+                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                        THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                        ELSE 0
+                      END
+                    WHEN :targetBonusType = "both" THEN
+                      CASE 
+                        WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                        THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                        ELSE 0
+                      END
+                    ELSE 0
+                  END
+                  FROM betresults opp
+                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  WHERE opp.bet_id = br.bet_id 
+                    AND r_opp.key IN ("dragon", "tiger") 
+                    AND r_opp.key != r.key
+                  LIMIT 1
+                  ),
+                  CASE 
+                    WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
+                        THEN br.actual_win_lose_amount
+                    WHEN :targetBonusType = "both" 
+                        THEN br.actual_win_lose_amount
+                    ELSE 0 
+                  END
+                )
+              ELSE 
+                CASE 
+                  WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
+                    THEN br.actual_win_lose_amount
+                  WHEN :targetBonusType = "both"
+                    THEN br.actual_win_lose_amount
+                  ELSE 0 
+                END
+              END
+          ), 0
+        ) AS wash_code_amount,
+        COALESCE(
+          SUM(
+            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
+              THEN 
+                CASE WHEN br.win_lose_flg = TRUE 
+                  THEN br.actual_win_lose_amount
+                  ELSE -br.actual_win_lose_amount 
+                END
+              ELSE 0
+            END
+          )
+        ) AS win_lose_total_amount,
+        COALESCE(
+          SUM(
+            CASE 
+              WHEN br.cancel_flg = TRUE OR br.settle_flg = FALSE THEN 0
+              WHEN d.name LIKE "%N%" OR d.name = "G20" THEN 0
+              WHEN r.key IN ("big", "small", "dragonSingle", "dragonDouble", "tigerDouble", "tigerSingle") THEN 0
+              WHEN br.win_lose_flg IS NULL THEN 0
+              WHEN r.key IN ("banker", "player") THEN
+                COALESCE(
+                  (SELECT 
+                    CASE 
+                      WHEN :targetBonusType = "single" THEN
+                        CASE 
+                          WHEN br.win_lose_flg = FALSE 
+                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                          ELSE 0
+                        END
+                      WHEN :targetBonusType = "both" THEN
+                        CASE 
+                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                          ELSE 0
+                        END
+                      ELSE 0
+                    END
+                  FROM betresults opp
+                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  WHERE opp.bet_id = br.bet_id 
+                    AND r_opp.key IN ("banker", "player") 
+                    AND r_opp.key != r.key
+                  LIMIT 1
+                  ),
+                  CASE 
+                    WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
+                        THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
+                    WHEN :targetBonusType = "both" 
+                        THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
+                    ELSE 0 
+                  END
+                )
+              WHEN r.key IN ("dragon", "tiger") THEN 
+                COALESCE(
+                  (SELECT 
+                    CASE 
+                      WHEN :targetBonusType = "single" THEN
+                        CASE 
+                          WHEN br.win_lose_flg = FALSE 
+                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                        ELSE 0
+                      END
+                    WHEN :targetBonusType = "both" THEN
+                      CASE 
+                        WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                        ELSE 0
+                      END
+                    ELSE 0
+                  END
+                  FROM betresults opp
+                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  WHERE opp.bet_id = br.bet_id 
+                    AND r_opp.key IN ("dragon", "tiger") 
+                    AND r_opp.key != r.key
+                  LIMIT 1
+                  ),
+                  CASE 
+                    WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
+                        THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
+                    WHEN :targetBonusType = "both" 
+                        THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
+                    ELSE 0 
+                  END
+                )
+              ELSE 
+                CASE 
+                  WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
+                    THEN (br.actual_win_lose_amount * (:targetBonusRate / 100))
+                  WHEN :targetBonusType = "both"
+                    THEN (br.actual_win_lose_amount * (:targetBonusRate / 100))
+                  ELSE 0 
+                END
+              END
+          ), 0
+        ) AS wash_code_payment
+      FROM Users u
+        LEFT JOIN Bets b ON b.user_id = u.id
+        LEFT JOIN BetResults br ON br.bet_id = b.id
+        LEFT JOIN GameRounds gr ON b.round_id = gr.id
+        LEFT JOIN GameSessions gs ON gr.session_id = gs.id
+        LEFT JOIN Desks d ON gs.desk_id = d.id
+        LEFT JOIN Results r ON br.result_id = r.id
+      ${whereSQL}
+    )
+    SELECT 
+      COALESCE(total_amount, 0) AS total_amount,
+      COALESCE(valid_total_amount, 0) AS valid_total_amount,
+      COALESCE(wash_code_amount, 0) AS wash_code_amount,
+      COALESCE(win_lose_total_amount, 0) AS win_lose_total_amount,
+      COALESCE(wash_code_payment, 0) AS wash_code_payment,
+      (COALESCE(win_lose_total_amount, 0) + COALESCE(wash_code_payment, 0)) AS actual_win_lose,
+      (COALESCE(win_lose_total_amount, 0) + COALESCE(wash_code_payment, 0)) * (:accountFor / 100) AS divided_into,
+      (COALESCE(win_lose_total_amount, 0) + COALESCE(wash_code_payment, 0)) * (:parentAccFor / 100) AS superior_divide
+    FROM BaseCalculations
+  `;
+  const [results] = await sequelize.query(sqlQuery, { replacements });
+  if (results[0] || actualFlg) {
+    const res = results[0] || {};
+    return {
+      account,
+      name: user.name,
+      remaining_amount: user.balance,
+      total_balance: totalbalance,
+      total_amount: jsRound(res.total_amount),
+      bonus_type: user.bonus_type,
+      bonus_rate: user.bonus_rate,
+      valid_total_amount: jsRound(res.valid_total_amount),
+      wash_code_amount: jsRound(res.wash_code_amount),
+      win_lose_total_amount: jsRound(res.win_lose_total_amount),
+      wash_code_payment: jsRound(res.wash_code_payment),
+      actual_win_lose: jsRound(res.actual_win_lose),
+      account_for: actualFlg ? "0%": accountFor + "%",
+      divided_into: jsRound(res.divided_into),
+      share: actualFlg ? "0%": parentAccFor + "%",
+      superior_divide: jsRound(res.superior_divide),
+      action: !actualFlg
+    };
+  } else {
+    return {};
+  }
+};
+module.exports = { getAllHierarchyMembers, getAllHierarchyAgents, getAllHierarchyUsers, getTotalBalance, getDirectOwnCommission };

@@ -1,11 +1,12 @@
-const { sequelize, Game, RateLimit, User, OperationLog } = require("../../models/index.js");
+const { sequelize, Game, RateLimit, User, OperationLog, Role } = require("../../models/index.js");
+const { getAllHierarchyUsers } = require("../../utils/common.js");
 const { response } = require("../../utils/response.js");
 const { Op } = require("sequelize");
 
 const getOperationLog = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 25;
+    const limit = parseInt(req.query.limit) || 20;
     const offset = (page - 1) * limit;
     const {
       startDate,
@@ -16,9 +17,52 @@ const getOperationLog = async (req, res) => {
       selectedAction,
     } = req.query;
     const where = {};
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    const loginUserAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
+    let allUsers = await getAllHierarchyUsers(loginUserAccount);
+    if(operatorAccount) {
+      const user = await User.findOne({
+        where: {
+          account: operatorAccount,
+          id: { 
+            [Op.in]: allUsers 
+          } 
+        },
+        include: [{ model: Role, as: "role" }],
+      });
+      if (!user) {
+        return response(res, 403, false, "查无资料");
+      }
+    }
+    if(operatedAccount) {
+      const user = await User.findOne({
+        where: {
+          account: operatedAccount,
+          id: { 
+            [Op.in]: allUsers 
+          } 
+        },
+        include: [{ model: Role, as: "role" }],
+      });
+      if (!user) {
+        return response(res, 403, false, "查无资料");
+      }
+    }
     if (startDate && endDate) {
       where.createdAt = {
         [Op.between]: [new Date(startDate), new Date(endDate)],
+      };
+    }
+    if (startDate && !endDate) {
+      where.createdAt = {
+        [Op.gte]: new Date(startDate),
+      };
+    }
+    if (!startDate && endDate) {
+      where.createdAt = {
+        [Op.lte]: new Date(endDate),
       };
     }
     if (selectedAction) {
@@ -31,7 +75,9 @@ const getOperationLog = async (req, res) => {
       }
     }
     if (ipLocation) {
-      where.ip_location = ipLocation;
+      where.ip_location = {
+        [Op.like]: `%${ipLocation}%`
+      };
     }
     const operationsLogs = await OperationLog.findAndCountAll({
       where,
@@ -42,7 +88,7 @@ const getOperationLog = async (req, res) => {
           attributes: ["id", "account"],
           where: operatorAccount
             ? { account: operatorAccount }
-            : undefined,
+            : { id: allUsers },
         },
         {
           model: User,

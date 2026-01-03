@@ -1,4 +1,5 @@
 import { LoginInfo } from "./LoginInfo";
+import { OperationLogs } from "./OperationLog";
 import { Role } from "./Role";
 import { User } from "./User";
 
@@ -108,6 +109,7 @@ export type BetRateLimit = {
   id: number;
   game_name: string;
   bet_name: string;
+  bet_key: string;
   game_min_bet: number;
   game_max_bet: number;
   result_min_bet: number;
@@ -168,6 +170,8 @@ export type SummaryReports = {
   name: string;
   remaining_amount: number;
   total_balance: number;
+  bonus_type: string;
+  bonus_rate: string;
   total_amount: number;
   valid_total_amount: number;
   wash_code_amount: number;
@@ -188,6 +192,8 @@ export type DirectMembers = {
   name: string;
   remaining_amount: number;
   total_amount: number;
+  bonus_type: string;
+  bonus_rate: string;
   valid_total_amount: number;
   wash_code_amount: number;
   win_lose_total_amount: number;
@@ -321,20 +327,6 @@ export type Transaction = {
   after_amount: number;
   createdAt: Date;
   updatedAt: Date;
-};
-
-export type OperationLogs = {
-  id?: number;
-  operator_user_id: number;
-  action: string;
-  action_display?: string;
-  operated_user_id: number;
-  description?: string;
-  operation_id?: number;
-  ip_location: string;
-  remark?: string;
-  createdAt?: Date;
-  updatedAt?: Date;
 };
 
 /* export type FilterField = {

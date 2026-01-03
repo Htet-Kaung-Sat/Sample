@@ -159,7 +159,14 @@ const BootReport = () => {
         );
       },
     },
-    { accessorKey: "wash_code_volume", header: t("br_wash_code_volume") },
+    {
+      accessorKey: "wash_code_volume",
+      header: t("br_wash_code_volume"),
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{parseFloat(Number(data).toFixed(3)).toString()}</span>;
+      },
+    },
     {
       accessorKey: "commission_fee",
       header: t("br_commission"),

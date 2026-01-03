@@ -157,6 +157,14 @@ const getTabletopReports = async (req, res) => {
       replacements.startDate = startDate;
       replacements.endDate = endDate;
     }
+    if (startDate && !endDate) {
+      dateCondition = "AND gr.createdAt >= :startDate";
+      replacements.startDate = startDate;
+    }
+    if (!startDate && endDate) {
+      dateCondition = "AND gr.createdAt <= :endDate";
+      replacements.endDate = endDate;
+    }
     const [tabletopReports] = await sequelize.query(`
       SELECT 
         d.id,
@@ -172,7 +180,7 @@ const getTabletopReports = async (req, res) => {
         ) AS total_amount,
         COALESCE(
           SUM(
-            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE
+            CASE WHEN br.cancel_flg = FALSE AND br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
               THEN br.amount 
               ELSE 0 
             END
@@ -190,33 +198,92 @@ const getTabletopReports = async (req, res) => {
             END
           )
         ) AS win_lose_total_amount,
-        COALESCE(SUM(
-          CASE 
-            WHEN d.name LIKE '%N%' OR d.name = 'G20' THEN 0
-            WHEN r.key IN ('big', 'small') THEN 0
-            WHEN br.win_lose_flg IS NULL THEN 0
-            WHEN r.key IN ('banker', 'player') THEN
-              CASE 
-                WHEN EXISTS (
-                    SELECT 1 FROM betresults br2 
-                    JOIN results r2 ON br2.result_id = r2.id 
-                    WHERE br2.bet_id = br.bet_id AND r2.key IN ('banker', 'player') AND r2.key != r.key
-                ) THEN
+        COALESCE(
+          SUM(
+            CASE 
+              WHEN br.cancel_flg = TRUE OR br.settle_flg = FALSE THEN 0
+              WHEN d.name LIKE '%N%' OR d.name = 'G20' THEN 0
+              WHEN r.key IN ('big', 'small', 'dragonSingle', 'dragonDouble', 'tigerDouble', 'tigerSingle') THEN 0
+              WHEN br.win_lose_flg IS NULL THEN 0
+              WHEN r.key IN ('banker', 'player') THEN
+                COALESCE(
+                  (SELECT 
+                    CASE 
+                      WHEN u.bonus_type = 'single' THEN
+                        CASE 
+                          WHEN br.win_lose_flg = FALSE 
+                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                          THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                          ELSE 0
+                        END
+                      WHEN u.bonus_type = 'both' THEN
+                        CASE 
+                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                          THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                          ELSE 0
+                        END
+                      ELSE 0
+                    END
+                  FROM betresults opp
+                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  WHERE opp.bet_id = br.bet_id 
+                    AND r_opp.key IN ('banker', 'player') 
+                    AND r_opp.key != r.key
+                  LIMIT 1
+                  ),
                   CASE 
-                    WHEN r.key = 'banker' THEN 
-                      ABS(
-                        br.actual_win_lose_amount - 
-                        (SELECT br3.actual_win_lose_amount FROM betresults br3 
-                        JOIN results r3 ON br3.result_id = r3.id 
-                        WHERE br3.bet_id = br.bet_id AND r3.key = 'player' LIMIT 1)
-                      )
+                    WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
+                        THEN br.actual_win_lose_amount
+                    WHEN u.bonus_type = 'both' 
+                        THEN br.actual_win_lose_amount
+                    ELSE 0 
+                  END
+                )
+              WHEN r.key IN ('dragon', 'tiger') THEN 
+                COALESCE(
+                  (SELECT 
+                    CASE 
+                      WHEN u.bonus_type = 'single' THEN
+                        CASE 
+                          WHEN br.win_lose_flg = FALSE 
+                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                        ELSE 0
+                      END
+                    WHEN u.bonus_type = 'both' THEN
+                      CASE 
+                        WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                        ELSE 0
+                      END
                     ELSE 0
                   END
-                ELSE br.actual_win_lose_amount
+                  FROM betresults opp
+                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  WHERE opp.bet_id = br.bet_id 
+                    AND r_opp.key IN ('dragon', 'tiger') 
+                    AND r_opp.key != r.key
+                  LIMIT 1
+                  ),
+                  CASE 
+                    WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
+                        THEN br.actual_win_lose_amount
+                    WHEN u.bonus_type = 'both' 
+                        THEN br.actual_win_lose_amount
+                    ELSE 0 
+                  END
+                )
+              ELSE 
+                CASE 
+                  WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
+                    THEN br.actual_win_lose_amount
+                  WHEN u.bonus_type = 'both'
+                    THEN br.actual_win_lose_amount
+                  ELSE 0 
+                END
               END
-            ELSE br.actual_win_lose_amount 
-          END
-        ), 0) AS wash_code_volume,
+          ), 0
+        ) AS wash_code_volume,
         COALESCE(
           SUM(
             CASE 
@@ -239,6 +306,8 @@ const getTabletopReports = async (req, res) => {
         LEFT JOIN Bets b 
           ON b.round_id = gr.id
           ${userCondition}
+        LEFT JOIN 
+          Users u ON b.user_id = u.id 
         LEFT JOIN BetResults br 
           ON br.bet_id = b.id
         LEFT JOIN results r 
@@ -248,7 +317,6 @@ const getTabletopReports = async (req, res) => {
     `, { replacements });
     return response(res, 200, true, "Tabletop Reports fetched successfully", { tabletopReports });
   } catch (error) {
-    console.error(error);
     return res.status(500).json({ error: error.message });
   }
 };

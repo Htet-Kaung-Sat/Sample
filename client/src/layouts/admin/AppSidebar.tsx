@@ -20,7 +20,7 @@ import { TypographyH3 } from "@/components/ui/typographyH3";
 import { useLoading } from "@/contexts/LoadingContext";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/User";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router-dom";
 
@@ -107,7 +107,8 @@ const allMenus = [
   },
   {
     title: "customer_service",
-    url: "customer_service",
+    url: "https://vue.livelyhelp.chat/chatWindow.aspx?siteId=60001848&planId=5502914e-0660-491a-b46c-47c4f9c2c2ba#",
+    isExternal: true,
   },
   {
     title: "game_management",
@@ -134,7 +135,12 @@ export function AppSidebar() {
   );
   const { permission } = useLoading();
   const { t } = useTranslation();
-
+  const [openSection, setOpenSection] = useState<string | null>(() => {
+    const activeGroup = allMenus.find((group) =>
+      group.items?.some((sub) => location.pathname.includes(sub.url))
+    );
+    return activeGroup ? activeGroup.title : null;
+  });
   useEffect(() => {
     if (!location.pathname.includes("user_management")) {
       localStorage.removeItem("upperUserAccount");
@@ -167,7 +173,11 @@ export function AppSidebar() {
         );
     }
     return [
-      { title: "customer_service", url: "customer_service" },
+      {
+        title: "customer_service",
+        url: "https://vue.livelyhelp.chat/chatWindow.aspx?siteId=60001848&planId=5502914e-0660-491a-b46c-47c4f9c2c2ba#",
+        isExternal: true,
+      },
       {
         title: "game_management",
         url: "#",
@@ -184,7 +194,7 @@ export function AppSidebar() {
       <SidebarHeader className="text-white admin-sidebar">
         <div className="flex flex-col items-center">
           <div className="py-2">
-            <NavLink to="/admin">
+            <NavLink to="/admin" onClick={() => setOpenSection(null)}>
               <TypographyH3 className="text-[#D8B87A]">
                 {t("dashboard")}
               </TypographyH3>
@@ -196,16 +206,17 @@ export function AppSidebar() {
         <SidebarGroupContent>
           <SidebarMenu>
             {sidebarItems.map((item) => {
-              const isCollapsibleActive = item?.items?.some((subItem) =>
-                location.pathname.startsWith(subItem.url)
-              );
+              const isOpen = openSection === item?.title;
 
               return item?.items ? (
                 <Collapsible
                   key={item.title}
                   asChild
                   className="group/collapsible"
-                  defaultOpen={isCollapsibleActive}
+                  open={isOpen}
+                  onOpenChange={(open) => {
+                    setOpenSection(open ? item.title : null);
+                  }}
                 >
                   <SidebarMenuItem>
                     <CollapsibleTrigger
@@ -217,7 +228,7 @@ export function AppSidebar() {
                         <Icons.chevronRight
                           className={cn(
                             "ml-auto transition-transform duration-200",
-                            "group-data-[state=open]/collapsible:rotate-90"
+                            isOpen ? "rotate-90" : ""
                           )}
                         />
                       </SidebarMenuButton>
@@ -233,12 +244,8 @@ export function AppSidebar() {
                               <NavLink
                                 to={subItem.url}
                                 className={({ isActive }) =>
-                                  isActive ||
-                                  location.pathname.startsWith(subItem.url)
-                                    ? "active"
-                                    : ""
+                                  isActive ? "active" : ""
                                 }
-                                end={false}
                               >
                                 <span>{t(subItem.title)}</span>
                               </NavLink>
@@ -254,10 +261,21 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     className="text-[#FBEBC6] text-xl py-6"
+                    onClick={() => setOpenSection(null)}
                   >
-                    <NavLink to={item?.url ?? "#"} end>
-                      <span>{t(String(item?.title))}</span>
-                    </NavLink>
+                    {item?.isExternal ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>{t(String(item?.title))}</span>
+                      </a>
+                    ) : (
+                      <NavLink to={item?.url ?? "#"} end>
+                        <span>{t(String(item?.title))}</span>
+                      </NavLink>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               );
