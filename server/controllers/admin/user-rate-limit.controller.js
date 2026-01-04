@@ -18,14 +18,14 @@ const getBetRateLimits = async (req, res) => {
         COALESCE(rl.max_bet, 0) AS game_max_bet,
         COALESCE(rrl.min_bet, rl.min_bet, 0) AS result_min_bet,
         COALESCE(rrl.max_bet, rl.max_bet, 0) AS result_max_bet
-      FROM userratelimits AS url
-        JOIN ratelimits AS rl 
+      FROM UserRateLimits AS url
+        JOIN RateLimits AS rl 
           ON url.rate_limit_id = rl.id 
-        JOIN games AS g 
+        JOIN Games AS g 
           ON rl.game_id = g.id 
-        LEFT JOIN resultratelimits AS rrl 
+        LEFT JOIN ResultRateLimits AS rrl 
           ON rrl.rate_limit_id = rl.id 
-        LEFT JOIN results AS rr 
+        LEFT JOIN Results AS rr 
           ON rrl.result_id = rr.id 
       WHERE url.user_id = :userId
       ORDER BY g.id, rr.id
@@ -54,12 +54,12 @@ const getUpperUserRateLimits = async (req, res) => {
           g.name AS game_name,
           rl.id AS rate_limit_id,
           CONCAT(rl.min_bet, '-', rl.max_bet) AS bet_rate
-        FROM userratelimits AS url 
-          Inner JOIN users AS u 
+        FROM UserRateLimits AS url 
+          Inner JOIN Users AS u 
             ON u.id = url.user_id 
-          Inner JOIN ratelimits AS rl 
+          Inner JOIN RateLimits AS rl 
             ON rl.id = url.rate_limit_id 
-          Inner JOIN games AS g 
+          Inner JOIN Games AS g 
             ON g.id = rl.game_id 
         WHERE u.account = :account
         ORDER BY 

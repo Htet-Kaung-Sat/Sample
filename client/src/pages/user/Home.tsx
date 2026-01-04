@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import GamePlayer from "./GamePlayer";
 import VideoIframe from "./VideoIframe";
 import { useGameContext } from "@/contexts/GameContext";
-import { getUser } from "@/api/admin/user";
+import { getUser, updateUser } from "@/api/admin/user";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -124,7 +124,8 @@ const Home = () => {
     setSelectedDesk(desk);
   };
 
-  const handleLogout = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    await updateUser(playerID, { login_flg: false });
     e.preventDefault();
     localStorage.clear();
     navigate("/login");

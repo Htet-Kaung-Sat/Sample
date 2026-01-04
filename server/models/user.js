@@ -54,6 +54,7 @@ module.exports = (sequelize, DataTypes) => {
       share_rate: DataTypes.INTEGER,
       permission: DataTypes.STRING,
       day_limit:  DataTypes.INTEGER,
+      login_flg: DataTypes.BOOLEAN,
     },
     {
       sequelize,

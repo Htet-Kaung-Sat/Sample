@@ -231,11 +231,6 @@ const CodeLookup = () => {
     }
   };
   const handleExport = () => {
-    if (codeLookups.length === 0 && summaryResults.length === 0) {
-      setErrorMessage(t("no_data"));
-      setErrorDialogOpen(true);
-      return;
-    }
     const summaryData = summaryResults.map((item) => ({
       [t("cl_total_bet")]: item.total_betting_amount,
       [t("cl_total_valid_bet")]: item.total_valid_amount,
@@ -245,29 +240,57 @@ const CodeLookup = () => {
         Number(item.total_commission).toFixed(3)
       ),
     }));
-    const detailedData = codeLookups.map((item) => ({
-      [t("cl_bet_id")]: item.order_number,
-      [t("cl_account_name")]: item.account_number,
-      [t("cl_real_name")]: item.real_name,
-      [t("cl_table_number")]: item.desk_name,
-      [t("cl_shoe_round")]: item.bureau,
-      [t("cl_type")]: item.bet_name,
-      [t("cl_bet_amount")]: item.betting_amount,
-      [t("cl_valid_bet")]: item.valid_amount || 0,
-      [t("cl_commission")]: parseFloat(Number(item.commission).toFixed(3)),
-      [t("cl_win_lose_amount")]: item.win_loss_amount || 0,
-      [t("cl_balance")]: item.remaining_amount,
-      [t("cl_result")]: item.actual_round_results,
-      [t("cl_win_lose")]: item.win_loss_result ? t("cl_win") : t("cl_lose"),
-      [t("cl_bet_time")]: formatLocalDateTime(String(item.betting_time)),
-      [t("cl_payout_time")]: formatLocalDateTime(String(item.payment_time)),
-      [t("cl_ip")]: item.ip_address,
-      [t("cl_settlement")]: item.cancel_flg
-        ? t("cl_cancelled")
-        : item.bet_state
-        ? t("cl_settled")
-        : t("cl_unsettled"),
-    }));
+    const detailHeaders = [
+      t("cl_bet_id"),
+      t("cl_account_name"),
+      t("cl_real_name"),
+      t("cl_table_number"),
+      t("cl_shoe_round"),
+      t("cl_type"),
+      t("cl_bet_amount"),
+      t("cl_valid_bet"),
+      t("cl_commission"),
+      t("cl_win_lose_amount"),
+      t("cl_balance"),
+      t("cl_result"),
+      t("cl_win_lose"),
+      t("cl_bet_time"),
+      t("cl_payout_time"),
+      t("cl_ip"),
+      t("cl_settlement"),
+    ];
+    const detailedData =
+      codeLookups.length > 0
+        ? codeLookups.map((item) => ({
+            [t("cl_bet_id")]: item.order_number,
+            [t("cl_account_name")]: item.account_number,
+            [t("cl_real_name")]: item.real_name,
+            [t("cl_table_number")]: item.desk_name,
+            [t("cl_shoe_round")]: item.bureau,
+            [t("cl_type")]: item.bet_name,
+            [t("cl_bet_amount")]: item.betting_amount,
+            [t("cl_valid_bet")]: item.valid_amount || 0,
+            [t("cl_commission")]: parseFloat(
+              Number(item.commission).toFixed(3)
+            ),
+            [t("cl_win_lose_amount")]: item.win_loss_amount || 0,
+            [t("cl_balance")]: item.remaining_amount,
+            [t("cl_result")]: item.actual_round_results,
+            [t("cl_win_lose")]: item.win_loss_result
+              ? t("cl_win")
+              : t("cl_lose"),
+            [t("cl_bet_time")]: formatLocalDateTime(String(item.betting_time)),
+            [t("cl_payout_time")]: formatLocalDateTime(
+              String(item.payment_time)
+            ),
+            [t("cl_ip")]: item.ip_address,
+            [t("cl_settlement")]: item.cancel_flg
+              ? t("cl_cancelled")
+              : item.bet_state
+              ? t("cl_settled")
+              : t("cl_unsettled"),
+          }))
+        : [Object.fromEntries(detailHeaders.map((h) => [h, ""]))];
 
     const wb = XLSX.utils.book_new();
     const wsSummary = XLSX.utils.json_to_sheet(summaryData);

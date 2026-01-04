@@ -235,8 +235,8 @@ const getCodeLookUps = async (req, res) => {
                         END
                       ELSE 0
                     END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("banker", "player") 
                     AND r_opp.key != r.key
@@ -269,8 +269,8 @@ const getCodeLookUps = async (req, res) => {
                       END
                     ELSE 0
                   END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("dragon", "tiger") 
                     AND r_opp.key != r.key
@@ -305,7 +305,7 @@ const getCodeLookUps = async (req, res) => {
         LEFT JOIN Games g ON d.game_id = g.id
         LEFT JOIN Users u ON b.user_id = u.id
         LEFT JOIN Roles role ON u.role_id = role.id
-        LEFT JOIN results r ON br.result_id = r.id
+        LEFT JOIN Results r ON br.result_id = r.id
       ${whereSQL}`,
       { replacements }
     );
@@ -351,8 +351,8 @@ const getCodeLookUps = async (req, res) => {
                         END
                       ELSE 0
                     END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("banker", "player") 
                     AND r_opp.key != r.key
@@ -385,8 +385,8 @@ const getCodeLookUps = async (req, res) => {
                       END
                     ELSE 0
                   END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("dragon", "tiger") 
                     AND r_opp.key != r.key
@@ -743,8 +743,8 @@ const getDailyReports = async (req, res) => {
                             END
                           ELSE 0
                         END
-                      FROM betresults opp
-                      JOIN results r_opp ON opp.result_id = r_opp.id
+                      FROM BetResults opp
+                      JOIN Results r_opp ON opp.result_id = r_opp.id
                       WHERE opp.bet_id = br.bet_id 
                         AND r_opp.key IN ("banker", "player") 
                         AND r_opp.key != r.key
@@ -777,8 +777,8 @@ const getDailyReports = async (req, res) => {
                           END
                         ELSE 0
                       END
-                      FROM betresults opp
-                      JOIN results r_opp ON opp.result_id = r_opp.id
+                      FROM BetResults opp
+                      JOIN Results r_opp ON opp.result_id = r_opp.id
                       WHERE opp.bet_id = br.bet_id 
                         AND r_opp.key IN ("dragon", "tiger") 
                         AND r_opp.key != r.key
@@ -841,8 +841,8 @@ const getDailyReports = async (req, res) => {
                             END
                           ELSE 0
                         END
-                      FROM betresults opp
-                      JOIN results r_opp ON opp.result_id = r_opp.id
+                      FROM BetResults opp
+                      JOIN Results r_opp ON opp.result_id = r_opp.id
                       WHERE opp.bet_id = br.bet_id 
                         AND r_opp.key IN ("banker", "player") 
                         AND r_opp.key != r.key
@@ -875,8 +875,8 @@ const getDailyReports = async (req, res) => {
                           END
                         ELSE 0
                       END
-                      FROM betresults opp
-                      JOIN results r_opp ON opp.result_id = r_opp.id
+                      FROM BetResults opp
+                      JOIN Results r_opp ON opp.result_id = r_opp.id
                       WHERE opp.bet_id = br.bet_id 
                         AND r_opp.key IN ("dragon", "tiger") 
                         AND r_opp.key != r.key

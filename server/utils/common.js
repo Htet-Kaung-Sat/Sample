@@ -7,24 +7,24 @@ const getAllHierarchyMembers = async (account) => {
         SELECT
           actual_parent.account
         FROM
-          users actual_parent
+          Users actual_parent
         WHERE
           actual_parent.account = :account
         UNION ALL
         SELECT
           child.account
         FROM
-          users child
+          Users child
           INNER JOIN AgentHierarchy parent
             ON child.creator_account = parent.account
       )
       SELECT
         DISTINCT u.id
       FROM
-        users u
+        Users u
         INNER JOIN AgentHierarchy ah
           ON u.creator_account = ah.account
-        LEFT JOIN roles r
+        LEFT JOIN Roles r
           ON u.role_id = r.id
       WHERE
         r.name = "member"
@@ -48,7 +48,7 @@ const getAllHierarchyAgents = async (account) => {
           , u.role_id
           , 0 AS level_depth 
         FROM
-          users u 
+          Users u 
         WHERE
           u.account = :account 
         UNION ALL 
@@ -59,7 +59,7 @@ const getAllHierarchyAgents = async (account) => {
           , u.role_id
           , da.level_depth + 1 
         FROM
-          users u 
+          Users u 
           INNER JOIN DescendantAgents da 
             ON u.creator_account = da.account
       ) 
@@ -68,7 +68,7 @@ const getAllHierarchyAgents = async (account) => {
       FROM
         DescendantAgents da 
       WHERE
-        da.role_id = (SELECT id FROM roles WHERE name = "agent") 
+        da.role_id = (SELECT id FROM Roles WHERE name = "agent") 
       ORDER BY
         da.id`;
     const results = await sequelize.query(sqlQuery, { replacements });
@@ -89,10 +89,10 @@ const getAllHierarchyUsers = async (account, notRoot = false) => {
           , u.account
           , u.creator_account
           , u.role_id
-          , (SELECT name FROM roles WHERE id = u.role_id) AS role_name
+          , (SELECT name FROM Roles WHERE id = u.role_id) AS role_name
           , 0 AS level_depth 
         FROM
-          users u 
+          Users u 
         WHERE
           u.account = :account 
         UNION ALL 
@@ -101,10 +101,10 @@ const getAllHierarchyUsers = async (account, notRoot = false) => {
           , u.account
           , u.creator_account
           , u.role_id
-          , (SELECT name FROM roles WHERE id = u.role_id) AS role_name
+          , (SELECT name FROM Roles WHERE id = u.role_id) AS role_name
           , da.level_depth + 1 
         FROM
-          users u 
+          Users u 
           INNER JOIN AllDescendants da 
             ON u.creator_account = da.account
       ) 
@@ -134,7 +134,7 @@ const getTotalBalance = async (account) => {
           , u.balance
           , u.creator_account 
         FROM
-          users u 
+          Users u 
         WHERE
           u.account = :account 
         UNION ALL 
@@ -143,7 +143,7 @@ const getTotalBalance = async (account) => {
           , u_child.balance
           , u_child.creator_account 
         FROM
-          users u_child 
+          Users u_child 
           INNER JOIN AgentHierarchy ah 
             ON u_child.creator_account = ah.account
       ) 
@@ -251,8 +251,8 @@ const getDirectOwnCommission = async (user, startDate, endDate, userType, actual
                         END
                       ELSE 0
                     END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("banker", "player") 
                     AND r_opp.key != r.key
@@ -285,8 +285,8 @@ const getDirectOwnCommission = async (user, startDate, endDate, userType, actual
                       END
                     ELSE 0
                   END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("dragon", "tiger") 
                     AND r_opp.key != r.key
@@ -349,8 +349,8 @@ const getDirectOwnCommission = async (user, startDate, endDate, userType, actual
                         END
                       ELSE 0
                     END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("banker", "player") 
                     AND r_opp.key != r.key
@@ -383,8 +383,8 @@ const getDirectOwnCommission = async (user, startDate, endDate, userType, actual
                       END
                     ELSE 0
                   END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ("dragon", "tiger") 
                     AND r_opp.key != r.key

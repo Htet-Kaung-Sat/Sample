@@ -45,6 +45,7 @@ const updateUserSchema = Joi.object({
   ip_location: Joi.string().optional(),
   screen_name: Joi.string().optional(),
   locking: Joi.string().optional(),
+  login_flg: Joi.boolean().optional(),
 });
 
 const updateBasicInformationSchema = Joi.object({
