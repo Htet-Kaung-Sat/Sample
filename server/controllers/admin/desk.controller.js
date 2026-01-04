@@ -224,8 +224,8 @@ const getTabletopReports = async (req, res) => {
                         END
                       ELSE 0
                     END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ('banker', 'player') 
                     AND r_opp.key != r.key
@@ -258,8 +258,8 @@ const getTabletopReports = async (req, res) => {
                       END
                     ELSE 0
                   END
-                  FROM betresults opp
-                  JOIN results r_opp ON opp.result_id = r_opp.id
+                  FROM BetResults opp
+                  JOIN Results r_opp ON opp.result_id = r_opp.id
                   WHERE opp.bet_id = br.bet_id 
                     AND r_opp.key IN ('dragon', 'tiger') 
                     AND r_opp.key != r.key
@@ -288,8 +288,8 @@ const getTabletopReports = async (req, res) => {
           SUM(
             CASE 
               WHEN r.key = 'banker' AND EXISTS (
-                SELECT 1 FROM roundresults rr
-                JOIN results r_round ON rr.result_id = r_round.id
+                SELECT 1 FROM RoundResults rr
+                JOIN Results r_round ON rr.result_id = r_round.id
                 WHERE rr.round_id = gr.id AND r_round.key in ('supertwoSix', 'superthreeSix')
               ) THEN br.actual_win_lose_amount
               ELSE 0 
@@ -306,11 +306,11 @@ const getTabletopReports = async (req, res) => {
         LEFT JOIN Bets b 
           ON b.round_id = gr.id
           ${userCondition}
-        LEFT JOIN 
-          Users u ON b.user_id = u.id 
+        LEFT JOIN Users u 
+          ON b.user_id = u.id 
         LEFT JOIN BetResults br 
           ON br.bet_id = b.id
-        LEFT JOIN results r 
+        LEFT JOIN Results r 
           ON br.result_id = r.id
       GROUP BY d.id
       ORDER BY d.id;

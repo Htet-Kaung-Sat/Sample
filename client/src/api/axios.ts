@@ -1,7 +1,39 @@
 import axios from "axios";
 import i18n from "@/i18n";
 
-export const handleGlobalLogout = () => {
+const isProduction = window.location.protocol === "https:";
+let baseURL;
+if (isProduction) {
+  baseURL = "/api";
+} else {
+  baseURL = "http://localhost:3001/api";
+}
+
+const API = axios.create({
+  baseURL,
+});
+
+const CHECK_INSTANCE = axios.create({
+  baseURL,
+});
+
+export const handleGlobalLogout = async () => {
+  const stored = localStorage.getItem("loginUser");
+  const token = localStorage.getItem("token");
+  if (stored && token) {
+    try {
+      const loginUser = JSON.parse(stored);
+      const userId = loginUser.login_id;
+      const logoutURL = baseURL;
+      await axios.put(
+        `${logoutURL}/admin/users/${userId}`,
+        { login_flg: false },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (error) {
+      console.error("Failed to update login_flg during logout:", error);
+    }
+  }
   localStorage.clear();
   const path = window.location.pathname;
   if (path.includes("/admin")) {
@@ -14,21 +46,16 @@ export const handleGlobalLogout = () => {
   }
 };
 
-const API = axios.create({
-  baseURL: "http://localhost:3001/api",
-});
-
-const CHECK_INSTANCE = axios.create({
-  baseURL: "http://localhost:3001/api",
-});
-
 API.interceptors.request.use(
   async (config) => {
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    if (config.url?.includes("/login")) {
+    if (
+      config.url?.includes("/login") ||
+      config.url?.includes("/player_login")
+    ) {
       return config;
     }
     try {
@@ -42,7 +69,10 @@ API.interceptors.request.use(
             params: { account: loginUser.account, totalBalance: true },
             headers: { Authorization: `Bearer ${token}` },
           });
-          if (res.data.data.users[0]?.state !== "normal") {
+          if (
+            res.data.data.users[0]?.state !== "normal" ||
+            res.data.data.users[0]?.locking !== "normal"
+          ) {
             handleGlobalLogout();
             return Promise.reject("prohibited");
           } else {
@@ -84,14 +114,22 @@ API.interceptors.request.use(
               params: { account: loginUser.account, totalBalance: true },
               headers: { Authorization: `Bearer ${token}` },
             });
-            const event = new CustomEvent("balanceUpdate", {
-              detail: {
-                balance: res.data.data.users[0]?.balance,
-                total_balance: res.data.data.users[0]?.total_balance,
-                permission: res1.data.data.users[0]?.permission,
-              },
-            });
-            window.dispatchEvent(event);
+            if (
+              res.data.data.users[0]?.state !== "normal" ||
+              res.data.data.users[0]?.locking !== "normal"
+            ) {
+              handleGlobalLogout();
+              return Promise.reject("prohibited");
+            } else {
+              const event = new CustomEvent("balanceUpdate", {
+                detail: {
+                  balance: res.data.data.users[0]?.balance,
+                  total_balance: res.data.data.users[0]?.total_balance,
+                  permission: res1.data.data.users[0]?.permission,
+                },
+              });
+              window.dispatchEvent(event);
+            }
           }
         }
       }

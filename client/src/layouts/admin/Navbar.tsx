@@ -1,3 +1,4 @@
+import { updateUser } from "@/api/admin/user";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import SelectField from "@/components/shared/SelectField";
 import { Icons } from "@/components/ui/icons";
@@ -118,7 +119,10 @@ const Navbar = () => {
 
       <ConfirmDialog
         open={successDialogOpen}
-        onClose={() => {
+        onClose={async () => {
+          if (loginUser?.login_id) {
+            await updateUser(Number(loginUser?.login_id), { login_flg: false });
+          }
           localStorage.clear();
           i18n.changeLanguage("zh");
           setSuccessDialogOpen(false);

@@ -117,8 +117,8 @@ const getBootReports = async (req, res) => {
       const [bootReports] = await sequelize.query(
         `
         SELECT 
-          gs.id,
-          gs.session_no AS shoe_size,
+          gs.id AS shoe_size,
+          gs.session_no,
           COALESCE(
             SUM(
               CASE WHEN br.cancel_flg = TRUE OR (br.cancel_flg = FALSE AND br.settle_flg = TRUE)
@@ -173,8 +173,8 @@ const getBootReports = async (req, res) => {
                           END
                         ELSE 0
                       END
-                    FROM betresults opp
-                    JOIN results r_opp ON opp.result_id = r_opp.id
+                    FROM BetResults opp
+                    JOIN Results r_opp ON opp.result_id = r_opp.id
                     WHERE opp.bet_id = br.bet_id 
                       AND r_opp.key IN ('banker', 'player') 
                       AND r_opp.key != r.key
@@ -207,8 +207,8 @@ const getBootReports = async (req, res) => {
                         END
                       ELSE 0
                     END
-                    FROM betresults opp
-                    JOIN results r_opp ON opp.result_id = r_opp.id
+                    FROM BetResults opp
+                    JOIN Results r_opp ON opp.result_id = r_opp.id
                     WHERE opp.bet_id = br.bet_id 
                       AND r_opp.key IN ('dragon', 'tiger') 
                       AND r_opp.key != r.key
@@ -259,8 +259,8 @@ const getBootReports = async (req, res) => {
                           END
                         ELSE 0
                       END
-                    FROM betresults opp
-                    JOIN results r_opp ON opp.result_id = r_opp.id
+                    FROM BetResults opp
+                    JOIN Results r_opp ON opp.result_id = r_opp.id
                     WHERE opp.bet_id = br.bet_id 
                       AND r_opp.key IN ('banker', 'player') 
                       AND r_opp.key != r.key
@@ -293,8 +293,8 @@ const getBootReports = async (req, res) => {
                         END
                       ELSE 0
                     END
-                    FROM betresults opp
-                    JOIN results r_opp ON opp.result_id = r_opp.id
+                    FROM BetResults opp
+                    JOIN Results r_opp ON opp.result_id = r_opp.id
                     WHERE opp.bet_id = br.bet_id 
                       AND r_opp.key IN ('dragon', 'tiger') 
                       AND r_opp.key != r.key
@@ -326,7 +326,7 @@ const getBootReports = async (req, res) => {
             ON b.round_id = gr.id
           INNER JOIN BetResults br 
             ON br.bet_id = b.id
-          INNER JOIN results r 
+          INNER JOIN Results r 
             ON br.result_id = r.id
           INNER JOIN Desks d 
             ON gs.desk_id = d.id

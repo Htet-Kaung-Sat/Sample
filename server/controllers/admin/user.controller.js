@@ -325,7 +325,7 @@ const getAgentTrees = async (req, res) => {
           , creator_account
           , role_id 
         FROM
-          users 
+          Users 
         WHERE
           TRIM(account) = TRIM(:account) 
         UNION ALL 
@@ -335,7 +335,7 @@ const getAgentTrees = async (req, res) => {
           , p.creator_account
           , p.role_id 
         FROM
-          users p 
+          Users p 
           JOIN ancestors a 
             ON TRIM(a.creator_account) = TRIM(p.account) 
         WHERE
@@ -348,10 +348,10 @@ const getAgentTrees = async (req, res) => {
           , creator_account
           , role_id 
         FROM
-          users 
+          Users 
         WHERE
           TRIM(creator_account) = TRIM(:account) 
-          AND role_id = (SELECT id FROM roles WHERE name = 'agent') 
+          AND role_id = (SELECT id FROM Roles WHERE name = 'agent') 
       ) 
       SELECT DISTINCT
         id
@@ -399,7 +399,7 @@ const checkExistOrNotAgents = async (req, res) => {
           , creator_account
           , role_id 
         FROM
-          users 
+          Users 
         WHERE
           account = :account
           AND id in(:agents)`,
