@@ -7,7 +7,7 @@ interface Props {
   open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
-  result: Result | null;
+  result?: Result | null;
 }
 
 export function ChangeDialog({ open, onConfirm, onCancel }: Props) {
@@ -20,7 +20,7 @@ export function ChangeDialog({ open, onConfirm, onCancel }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onCancel}>
-      <DialogContent className="w-[350px] text-center p-6">
+      <DialogContent className="w-[350px] text-center p-6 [&>button]:hidden">
         <form onSubmit={onConfirm} className="space-y-6">
           <div className="grid grid-cols-1 gap-4">
             <label className="flex items-center justify-between">

@@ -5,6 +5,7 @@ import { NiuniuResult, Result, WinCount } from "@/types";
 import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CardContent, CardFooter } from "../ui/card";
+import { getSocket } from "@/lib/socket";
 
 export type BigRoadCell = {
   main: string;
@@ -29,7 +30,6 @@ export type NiuNiuTableProps = {
 };
 
 export interface DeskCardTablesProps {
-  niuniu?: boolean;
   desk_id: number;
   game_type: string;
   compact?: boolean;
@@ -820,7 +820,6 @@ const CardFooterStats: React.FC<{
 };
 
 export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
-  niuniu,
   game_type,
   desk_id,
   compact,
@@ -828,15 +827,51 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
   const [results, setResults] = useState<Result[]>([]);
   const [niuniuResults, setNiuniuResults] = useState<NiuniuResult[]>([]);
   const [winCount, setWinCount] = useState<WinCount>();
-  const { status } = useGameContext();
+  const { triggerRefresh } = useGameContext();
 
   useEffect(() => {
-    if (status !== "finished") return;
-    if (niuniu) {
-      fetchNiuniuResults();
-    }
-    fetchResults();
-  }, [status]);
+    if (!desk_id) return;
+
+    const socket = getSocket();
+
+    const handleFinishSession = () => {
+      triggerRefresh();
+
+      if (game_type === "NIUNIU") {
+        fetchNiuniuResults();
+      } else {
+        fetchResults();
+      }
+    };
+
+    socket.on(`desk:${desk_id}:finish-session`, handleFinishSession);
+
+    return () => {
+      socket.off(`desk:${desk_id}:finish-session`, handleFinishSession);
+    };
+  }, [desk_id, game_type]);
+
+  useEffect(() => {
+    if (!desk_id) return;
+
+    const socket = getSocket();
+
+    const handleUpdateStatus = (status: string) => {
+      if (status === "finished") {
+        if (game_type === "NIUNIU") {
+          fetchNiuniuResults();
+        } else {
+          fetchResults();
+        }
+      }
+    };
+
+    socket.on(`desk:${desk_id}:updateStatus`, handleUpdateStatus);
+
+    return () => {
+      socket.off(`desk:${desk_id}:updateStatus`, handleUpdateStatus);
+    };
+  }, [desk_id]);
 
   useEffect(() => {
     if (game_type === "NIUNIU") {

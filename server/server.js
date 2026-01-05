@@ -57,12 +57,12 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Rate limiting
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-});
+// const authLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000,
+//   max: 20,
+// });
 
-app.use("/api/auth", authLimiter);
+// app.use("/api/auth", authLimiter);
 
 // API routes
 app.use("/api/auth", adminAuthRoute);

@@ -10,9 +10,7 @@ type GamePlayerProps = {
   desk: Desk;
 };
 
-
 const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
-
   return (
     <div className="w-full">
       <BettingBoard desk={desk} />
@@ -38,13 +36,11 @@ const ResultTable: React.FC<GamePlayerProps> = ({ desk }) => {
           <div className="flex w-full">
             {desk.game && (
               <DeskCardTables
-                niuniu={true}
                 desk_id={desk.id}
                 game_type={desk.game.type}
                 compact={false}
               />
             )}
-            
           </div>
         </CardContent>
       </Card>

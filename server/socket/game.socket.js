@@ -23,9 +23,14 @@ module.exports = function gameSocket(io, socket) {
       io.emit(`desk:${deskId}:dealCard`, payload);
     }
 
-    if (event.startsWith("desk:") && event.endsWith(":firstCard")) {
+    if (event.startsWith("desk:") && event.endsWith(":deleteLastCard")) {
       const deskId = event.split(":")[1];
-      io.emit(`desk:${deskId}:firstCard`, payload);
+      io.emit(`desk:${deskId}:deleteLastCard`, payload);
+    }
+
+    if (event.startsWith("desk:") && event.endsWith(":finish-session")) {
+      const deskId = event.split(":")[1];
+      io.emit(`desk:${deskId}:finish-session`, payload);
     }
 
     if (

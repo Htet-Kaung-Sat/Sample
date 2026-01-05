@@ -1,4 +1,9 @@
-import { createResult, getGameInfos, updateGameRound } from "@/api/operator";
+import {
+  createResult,
+  finishGameSession,
+  getGameInfos,
+  updateGameRound,
+} from "@/api/operator";
 import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
@@ -10,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { SettingMenu } from "@/components/shared/SettingMenu";
+import { ChangeDialog } from "@/components/shared/ChangeDialog";
 
 type DealCardPayload = {
   target: "dragon" | "tiger";
@@ -53,6 +59,7 @@ const Index = () => {
   const [gameResults, setGameResults] = useState<Result[]>([]);
   const [sessionCount, setSessionCount] = useState<number>();
   const [progressTimer, setProgressTimer] = useState(0);
+  const [changeDialogOpen, setChangeDialogOpen] = useState(false);
 
   /* ---------------- CARD DISPLAY STATES ---------------- */
   const [dragonCard, setDragonCard] = useState<string | null>(null);
@@ -137,6 +144,33 @@ const Index = () => {
       socket.off(`desk:${desk.desk_no}:rawScan`);
     };
   }, [desk, status, dragonCard, tigerCard]);
+
+  const confirmChange = async () => {
+    if (!desk?.id) return;
+
+    setChangeDialogOpen(false);
+
+    try {
+      setIsLoading(true);
+
+      const res = await finishGameSession(desk.id);
+
+      if (res.success) {
+        socket.emit(`desk:${desk.id}:finish-session`);
+
+        socket.emit(`desk:${desk.id}:status`, "active");
+
+        fetchGameInfos();
+      } else {
+        toast.error(res.message || "换靴失败");
+      }
+    } catch (err) {
+      console.error("Finish session error:", err);
+      toast.error("换靴失败");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   /* ------------------------- START BETTING -------------------------- */
   const startBetting = () => {
@@ -492,6 +526,7 @@ const Index = () => {
               </Button>
 
               <Button
+                onClick={() => setChangeDialogOpen(true)}
                 disabled={!(status === "active" || status === "finished")}
                 className="w-full bg-black text-white text-5xl py-14"
               >
@@ -500,6 +535,12 @@ const Index = () => {
             </div>
           </div>
         </div>
+
+        <ChangeDialog
+          open={changeDialogOpen}
+          onConfirm={confirmChange}
+          onCancel={() => setChangeDialogOpen(false)}
+        />
       </div>
     </>
   );
