@@ -127,6 +127,10 @@ const SummaryReport = () => {
     {
       accessorKey: "wash_code_payment",
       header: t("sr_wash_code_payment"),
+      cell: ({ getValue }) => {
+        const data = getValue() as number;
+        return <span>{parseFloat(Number(data).toFixed(3)).toString()}</span>;
+      },
     },
     {
       accessorKey: "total_win_lose",
@@ -134,7 +138,9 @@ const SummaryReport = () => {
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
-          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+          <span className={data < 0 ? "font-red" : ""}>
+            {data ? parseFloat(Number(data).toFixed(3)).toString() : 0}
+          </span>
         );
       },
     },
@@ -153,7 +159,9 @@ const SummaryReport = () => {
       cell: ({ getValue }) => {
         const data = getValue() as number;
         return (
-          <span className={data < 0 ? "font-red" : ""}>{data ? data : 0}</span>
+          <span className={data < 0 ? "font-red" : ""}>
+            {data ? parseFloat(Number(data).toFixed(3)).toString() : 0}
+          </span>
         );
       },
     },
@@ -314,13 +322,24 @@ const SummaryReport = () => {
       valid_total_amount:
         directMembers.length === 0 ? 0 : sum("valid_total_amount"),
       wash_code_amount:
-        directMembers.length === 0 ? 0 : sum("wash_code_amount"),
+        directMembers.length === 0
+          ? 0
+          : parseFloat(Number(sum("wash_code_amount")).toFixed(3)).toString(),
       win_lose_total_amount:
-        directMembers.length === 0 ? 0 : sum("win_lose_total_amount"),
+        directMembers.length === 0
+          ? 0
+          : parseFloat(
+              Number(sum("win_lose_total_amount")).toFixed(3)
+            ).toString(),
       washing_ratio: "",
       wash_code_payment:
-        directMembers.length === 0 ? 0 : sum("wash_code_payment"),
-      actual_win_lose: directMembers.length === 0 ? 0 : sum("actual_win_lose"),
+        directMembers.length === 0
+          ? 0
+          : parseFloat(Number(sum("wash_code_payment")).toFixed(3)).toString(),
+      actual_win_lose:
+        directMembers.length === 0
+          ? 0
+          : parseFloat(Number(sum("actual_win_lose")).toFixed(3)).toString(),
     } as DirectMembers;
     return [totalRow];
   }, [directMembers]);
