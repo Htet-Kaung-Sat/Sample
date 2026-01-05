@@ -1,12 +1,13 @@
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
+import { getUser, updateUser } from "@/api/admin/user";
 import { DeskCardTables } from "@/components/shared/CommonCardTable";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useGameContext } from "@/contexts/GameContext";
 import { useLoading } from "@/contexts/LoadingContext";
 import { useScaleLayout } from "@/hooks/useScaleLayout";
-import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { Desk, Game } from "@/types";
 import { Icon } from "@iconify/react";
@@ -15,8 +16,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import GamePlayer from "./GamePlayer";
 import VideoIframe from "./VideoIframe";
-import { useGameContext } from "@/contexts/GameContext";
-import { getUser, updateUser } from "@/api/admin/user";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -25,7 +24,6 @@ const Home = () => {
   const [time, setTime] = useState(new Date());
   const dateStr = time.toLocaleDateString();
   const timeStr = time.toLocaleTimeString();
-  const [deskTimer, setDeskTimer] = useState(0);
   const [selectedGame, setSelectedGame] = useState<number>(0);
   const [selectedDesk, setSelectedDesk] = useState<Desk | null>(null);
   const [games, setGames] = useState<Game[]>([]);
@@ -100,18 +98,6 @@ const Home = () => {
       toast.error("Something went wrong.");
     }
   };
-
-  useEffect(() => {
-    const socket = getSocket();
-
-    socket.on("user:updateTimer", (t: number) => {
-      setDeskTimer(t);
-    });
-
-    return () => {
-      socket.off("user:updateTimer");
-    };
-  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -296,17 +282,10 @@ const Home = () => {
                           "hover:scale-[1.02] hover:border-yellow-500/50 hover:shadow-[0_0_20px_rgba(210,155,36,0.2)]"
                         )}
                       >
-                        <CardHeader className="flex flex-row justify-between items-center py-1 px-4">
-                          <CardTitle className="text-white text-3xl font-bold">
-                            {desk.name}
-                          </CardTitle>
-                          <div className="bg-black text-white text-3xl px-5 py-1 rounded border border-gray-700">
-                            {deskTimer > 0 ? deskTimer : "开牌"}
-                          </div>
-                        </CardHeader>
                         {desk.game && (
                           <DeskCardTables
                             desk_id={desk.id}
+                            desk_name={desk.name}
                             game_type={desk.game.type}
                             compact={true}
                           />

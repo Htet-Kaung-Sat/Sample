@@ -1,7 +1,7 @@
 import axios from "axios";
 import i18n from "@/i18n";
 
-const isProduction = window.location.protocol === "https:";
+const isProduction = import.meta.env.MODE === "production";
 let baseURL;
 if (isProduction) {
   baseURL = "/api";
