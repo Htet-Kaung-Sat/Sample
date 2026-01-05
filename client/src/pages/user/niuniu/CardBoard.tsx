@@ -49,6 +49,31 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   useEffect(() => {
     if (!desk) return;
 
+    const event = `desk:${desk.id}:deleteLastCard`;
+
+    socket.on(event, ({ seat }: { seat: Seat }) => {
+      setCards((prev) => {
+        const next = { ...prev };
+        if (next[seat]?.length) {
+          next[seat] = next[seat].slice(0, -1);
+        }
+        return next;
+      });
+
+      setResultMap((prev) => ({
+        ...prev,
+        [seat]: "",
+      }));
+    });
+
+    return () => {
+      socket.off(event);
+    };
+  }, [desk]);
+
+  useEffect(() => {
+    if (!desk) return;
+
     const event = `desk:${desk.id}:dealCard`;
 
     socket.on(event, (payload) => {

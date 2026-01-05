@@ -49,3 +49,8 @@ export const updateGameRound = async (
   const { data } = await API.put(`/user/game_rounds/${id}`, payload);
   return data;
 };
+
+export const finishGameSession = async (desk_id: number): Promise<Response> => {
+  const { data } = await API.post(`/operator/finish_game_session/${desk_id}`);
+  return data;
+};

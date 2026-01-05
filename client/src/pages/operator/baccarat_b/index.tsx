@@ -1,4 +1,9 @@
-import { createResult, getGameInfos, updateGameRound } from "@/api/operator";
+import {
+  createResult,
+  finishGameSession,
+  getGameInfos,
+  updateGameRound,
+} from "@/api/operator";
 import { ChangeDialog } from "@/components/shared/ChangeDialog";
 import { ConfirmResultDialog } from "@/components/shared/ConfirmResultDialog";
 import { SettingMenu } from "@/components/shared/SettingMenu";
@@ -161,7 +166,30 @@ const Index = () => {
   };
 
   const confirmChange = async () => {
+    if (!desk?.id) return;
+
     setChangeDialogOpen(false);
+
+    try {
+      setIsLoading(true);
+
+      const res = await finishGameSession(desk.id);
+
+      if (res.success) {
+        socket.emit(`desk:${desk.id}:finish-session`);
+
+        socket.emit(`desk:${desk.id}:status`, "active");
+
+        fetchGameInfos();
+      } else {
+        toast.error(res.message || "换靴失败");
+      }
+    } catch (err) {
+      console.error("Finish session error:", err);
+      toast.error("换靴失败");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const startBetting = () => {

@@ -440,11 +440,11 @@ const createNiuniuResult = async (req, res) => {
 
 const getNiuniuResultsByDesk = async (req, res) => {
   try {
-    const { deskId } = req.params;
+    const { desk_id } = req.params;
 
     const session = await GameSession.findOne({
       where: {
-        desk_id: deskId,
+        desk_id,
         status: "active",
       },
     });
@@ -548,9 +548,105 @@ const getNiuniuResultsByDesk = async (req, res) => {
   }
 };
 
+const finishGameSession = async (req, res) => {
+  const t = await sequelize.transaction();
+
+  try {
+    const { desk_id } = req.params;
+
+    const desk = await Desk.findByPk(desk_id, { transaction: t });
+    if (!desk) {
+      await t.rollback();
+      return response(res, 404, false, "Desk not found");
+    }
+
+    const activeSession = await GameSession.findOne({
+      where: {
+        desk_id,
+        status: "active",
+      },
+      transaction: t,
+    });
+
+    if (!activeSession) {
+      await t.rollback();
+      return response(res, 400, false, "No active session found");
+    }
+
+    await GameSession.update(
+      {
+        status: "finished",
+        end_time: new Date(),
+      },
+      {
+        where: { id: activeSession.id },
+        transaction: t,
+      }
+    );
+
+    const lastRound = await GameRound.findOne({
+      where: { session_id: activeSession.id },
+      order: [["round_no", "DESC"]],
+      transaction: t,
+    });
+
+    if (lastRound && lastRound.status !== "finished") {
+      await GameRound.update(
+        { status: "finished" },
+        { where: { id: lastRound.id }, transaction: t }
+      );
+    }
+
+    const lastSessionNo = await GameSession.max("session_no", {
+      where: { desk_id },
+      transaction: t,
+    });
+
+    const newSession = await GameSession.create(
+      {
+        desk_id,
+        user_id: req.user.id,
+        session_no: (lastSessionNo || 0) + 1,
+        status: "active",
+        start_time: new Date(),
+      },
+      { transaction: t }
+    );
+
+    const newRound = await GameRound.create(
+      {
+        session_id: newSession.id,
+        round_no: 1,
+        status: "active",
+      },
+      { transaction: t }
+    );
+
+    await t.commit();
+
+    return response(
+      res,
+      200,
+      true,
+      "Session finished and new session created",
+      {
+        oldSessionId: activeSession.id,
+        newSession,
+        newRound,
+      }
+    );
+  } catch (error) {
+    await t.rollback();
+    return response(res, 500, false, "Server error", {
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getGameInfos,
   createResult,
   createNiuniuResult,
   getNiuniuResultsByDesk,
+  finishGameSession,
 };

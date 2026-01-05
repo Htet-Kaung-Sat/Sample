@@ -1,9 +1,11 @@
 import {
   createNiuniuResult,
   createResult,
+  finishGameSession,
   getGameInfos,
   updateGameRound,
 } from "@/api/operator";
+import { ChangeDialog } from "@/components/shared/ChangeDialog";
 import { EditDialog } from "@/components/shared/EditDialog";
 import { SettingMenu } from "@/components/shared/SettingMenu";
 import { Button } from "@/components/ui/button";
@@ -95,6 +97,7 @@ const Index = () => {
   const [sessionCount, setSessionCount] = useState<number>();
   const [progressTimer, setProgressTimer] = useState(0);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [changeDialogOpen, setChangeDialogOpen] = useState(false);
   const [shoeMode, setShoeMode] = useState(false);
 
   /* ---------------- CARD DISPLAY STATES ---------------- */
@@ -179,6 +182,33 @@ const Index = () => {
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
+
+  const confirmChange = async () => {
+    if (!desk?.id) return;
+
+    setChangeDialogOpen(false);
+
+    try {
+      setIsLoading(true);
+
+      const res = await finishGameSession(desk.id);
+
+      if (res.success) {
+        socket.emit(`desk:${desk.id}:finish-session`);
+
+        socket.emit(`desk:${desk.id}:status`, "active");
+
+        fetchGameInfos();
+      } else {
+        toast.error(res.message || "换靴失败");
+      }
+    } catch (err) {
+      console.error("Finish session error:", err);
+      toast.error("换靴失败");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   /* ------------------------- START BETTING -------------------------- */
   const startBetting = () => {
@@ -330,10 +360,7 @@ const Index = () => {
 
     setDealPointer(prevPointer);
 
-    socket.emit(`desk:${desk?.id}:deleteLastCard`, {
-      seat,
-      index: Math.floor(prevPointer / 4),
-    });
+    socket.emit(`desk:${desk?.id}:deleteLastCard`, { seat });
   };
 
   const niuPoint = (rank: string) => {
@@ -719,6 +746,7 @@ const Index = () => {
 
               <div className="flex gap-2">
                 <Button
+                  onClick={() => setChangeDialogOpen(true)}
                   disabled={!(status === "active" || status === "finished")}
                   variant="default"
                   className="flex-1 text-white text-3xl py-12"
@@ -743,6 +771,12 @@ const Index = () => {
         open={editDialogOpen}
         onConfirm={confirmEdit}
         onCancel={() => setEditDialogOpen(false)}
+      />
+
+      <ChangeDialog
+        open={changeDialogOpen}
+        onConfirm={confirmChange}
+        onCancel={() => setChangeDialogOpen(false)}
       />
     </>
   );

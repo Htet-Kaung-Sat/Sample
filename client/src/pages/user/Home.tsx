@@ -306,7 +306,6 @@ const Home = () => {
                         </CardHeader>
                         {desk.game && (
                           <DeskCardTables
-                            niuniu={false}
                             desk_id={desk.id}
                             game_type={desk.game.type}
                             compact={true}
