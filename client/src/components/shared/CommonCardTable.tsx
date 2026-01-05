@@ -1,11 +1,11 @@
 import { getGameInfos, getNiuniuResultsByTable } from "@/api/operator";
 import { useGameContext } from "@/contexts/GameContext";
+import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { NiuniuResult, Result, WinCount } from "@/types";
 import { formatResultDisplay } from "@/utils/FormatResultDisplay";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CardContent, CardFooter } from "../ui/card";
-import { getSocket } from "@/lib/socket";
+import { CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
 
 export type BigRoadCell = {
   main: string;
@@ -30,6 +30,7 @@ export type NiuNiuTableProps = {
 };
 
 export interface DeskCardTablesProps {
+  desk_name?: string;
   desk_id: number;
   game_type: string;
   compact?: boolean;
@@ -820,6 +821,7 @@ const CardFooterStats: React.FC<{
 };
 
 export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
+  desk_name,
   game_type,
   desk_id,
   compact,
@@ -828,20 +830,18 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
   const [niuniuResults, setNiuniuResults] = useState<NiuniuResult[]>([]);
   const [winCount, setWinCount] = useState<WinCount>();
   const { triggerRefresh } = useGameContext();
+  const [deskTimer, setDeskTimer] = useState(0);
+  const [status, setStatus] = useState<string>("active");
+  const socket = getSocket();
 
   useEffect(() => {
     if (!desk_id) return;
 
-    const socket = getSocket();
-
     const handleFinishSession = () => {
       triggerRefresh();
 
-      if (game_type === "NIUNIU") {
-        fetchNiuniuResults();
-      } else {
-        fetchResults();
-      }
+      fetchResults();
+      if (game_type === "NIUNIU") fetchNiuniuResults();
     };
 
     socket.on(`desk:${desk_id}:finish-session`, handleFinishSession);
@@ -854,31 +854,37 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
   useEffect(() => {
     if (!desk_id) return;
 
-    const socket = getSocket();
+    const timerEvent = `desk:${desk_id}:updateTimer`;
+    const statusEvent = `desk:${desk_id}:updateStatus`;
 
-    const handleUpdateStatus = (status: string) => {
+    socket.on(timerEvent, (t: number) => {
+      setDeskTimer(t);
+    });
+
+    socket.on(statusEvent, (status: string) => {
+      setStatus(status);
       if (status === "finished") {
-        if (game_type === "NIUNIU") {
-          fetchNiuniuResults();
-        } else {
-          fetchResults();
-        }
+        fetchResults();
+        if (game_type === "NIUNIU") fetchNiuniuResults();
       }
-    };
-
-    socket.on(`desk:${desk_id}:updateStatus`, handleUpdateStatus);
+    });
 
     return () => {
-      socket.off(`desk:${desk_id}:updateStatus`, handleUpdateStatus);
+      socket.off(timerEvent);
+      socket.off(statusEvent);
     };
   }, [desk_id]);
 
+  const statusName = () => {
+    if (status === "betting") return deskTimer;
+    if (status === "dealing") return "开牌";
+    if (status === "finished") return "派彩";
+    if (status === "active") return "派彩";
+  };
+
   useEffect(() => {
-    if (game_type === "NIUNIU") {
-      fetchNiuniuResults();
-    } else {
-      fetchResults();
-    }
+    fetchResults();
+    if (game_type === "NIUNIU") fetchNiuniuResults();
   }, []);
 
   const fetchResults = async () => {
@@ -886,6 +892,7 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
     try {
       const result = await getGameInfos(desk_id);
       setResults(result.data.results);
+      setStatus(result.data.lastRound.status);
     } catch (err) {
       console.error("Failed to fetch results:", err);
     }
@@ -931,6 +938,14 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
     if (game_type === "NIUNIU") {
       return (
         <>
+          <CardHeader className="flex flex-row justify-between items-center py-1 px-4">
+            <CardTitle className="text-white text-3xl font-bold">
+              {desk_name}
+            </CardTitle>
+            <div className="bg-black text-white text-3xl px-5 py-1 rounded border border-gray-700">
+              {statusName()}
+            </div>
+          </CardHeader>
           <CardContent className="px-4 h-[220px] overflow-hidden">
             <div className="flex w-full h-full bg-white overflow-hidden">
               <NiuNiuTable
@@ -948,6 +963,14 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
     }
     return (
       <>
+        <CardHeader className="flex flex-row justify-between items-center py-1 px-4">
+          <CardTitle className="text-white text-3xl font-bold">
+            {desk_name}
+          </CardTitle>
+          <div className="bg-black text-white text-3xl px-5 py-1 rounded border border-gray-700">
+            {statusName()}
+          </div>
+        </CardHeader>
         <CardContent className=" h-[240px] overflow-hidden me-0">
           <div className="flex w-full h-full bg-white overflow-hidden">
             <div className="flex-none overflow-hidden min-w-[20px]">

@@ -1,16 +1,25 @@
 import { io, Socket } from "socket.io-client";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
 let socket: Socket | null = null;
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const MODE = import.meta.env.MODE;
 
 export const getSocket = () => {
   if (!socket) {
-    socket = io(API_BASE_URL, {
-      withCredentials: true,
-      transports: ["polling", "websocket"],
-    });
+    socket =
+      MODE === "development"
+        ? io(API_BASE_URL, {
+            withCredentials: true,
+            transports: ["polling", "websocket"],
+          })
+        : io({
+            path: "/socket.io",
+            withCredentials: true,
+            transports: ["websocket", "polling"],
+          });
   }
+
   return socket;
 };
 
