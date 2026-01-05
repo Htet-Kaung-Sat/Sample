@@ -17,8 +17,8 @@ const getUsers = async (req, res) => {
     const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
     const usePagination = Number.isInteger(page) && Number.isInteger(limit);
     const rawOrder = req.query.order;
-    const allowedSortFields = ["id", "role_id", "account", "creator_account", "name", "nick_name","password", "state",
-      "status", "baccarat_flg", "dragon_tiger_flg", "niu_niu_flg","balance", "code_type", "upper_lower_type","share",
+    const allowedSortFields = ["id", "role_id", "account", "creator_account", "name", "password", "level", "state",
+      "locking", "balance", "bonus_type", "bonus_rate", "display_bonus", "share_type", "share_rate", "day_limit",
       "createdAt", "updatedAt"];
     const allowedDirections = ["ASC", "DESC"];
     let order;
