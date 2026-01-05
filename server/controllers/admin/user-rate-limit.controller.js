@@ -108,8 +108,18 @@ async function saveUserRateLimits(req, res) {
       const operateUser = await User.findByPk(userId, {
         include: [{ model: Role, as: "role" }],
       });
+      let operatorUserId = req.user.id
+      const userRole = await Role.findOne({
+        where: { id: req.user.role_id }
+      });
+      if(userRole.name === "sub_account") {
+        const userData = await User.findOne({
+          where: { account: req.user.creator_account }
+        });
+        operatorUserId = userData.id
+      }
       const logData = {
-        operator_user_id: req.user.id,
+        operator_user_id: operatorUserId,
         operated_user_id: operateUser.id,
         action: "new_user",
         newData: {
@@ -188,8 +198,18 @@ async function mergeUserRateLimits(req, res) {
     const operateUser = await User.findByPk(userId, {
       include: [{ model: Role, as: "role" }],
     });
+    let operatorUserId = req.user.id
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    if(userRole.name === "sub_account") {
+      const userData = await User.findOne({
+        where: { account: req.user.creator_account }
+      });
+      operatorUserId = userData.id
+    }
     const logData = {
-      operator_user_id: req.user.id,
+      operator_user_id: operatorUserId,
       operated_user_id: operateUser.id,
       action: "modify",
       oldData: {

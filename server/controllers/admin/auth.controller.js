@@ -49,16 +49,18 @@ const login = async (req, res) => {
     const t = await sequelize.transaction();
     try {
       await user.update({ login_flg: true }, { transaction: t });
-      const logData = {
-        operator_user_id: user.id,
-        operated_user_id: user.id,
-        action: "login",
-        ip_location: ip_address,
-        operation_id: null,
-        amount: null,
-        remark: null
-      };
-      await createOperationLog(t, logData);
+      if(roleName === "agent") {
+        const logData = {
+          operator_user_id: user.id,
+          operated_user_id: user.id,
+          action: "login",
+          ip_location: ip_address,
+          operation_id: null,
+          amount: null,
+          remark: null
+        };
+        await createOperationLog(t, logData);
+      }
     } catch (transactionError) {
       await t.rollback();
       throw transactionError; 
