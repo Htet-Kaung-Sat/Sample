@@ -52,7 +52,7 @@ module.exports = {
       },
       settle_flg: {
         type: Sequelize.BOOLEAN,
-        allowNull: false,
+        defaultValue: false,
       },
       createdAt: {
         allowNull: false,

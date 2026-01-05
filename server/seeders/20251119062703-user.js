@@ -128,6 +128,10 @@ module.exports = {
         creator_account: "admin",
         state: "normal",
         balance: "500000",
+        bonus_type: "both",
+        bonus_rate: 0.9,
+        share_type: true,
+        share_rate: 100,
         level: 3
       },
       {
@@ -138,6 +142,10 @@ module.exports = {
         creator_account: "agent1",
         state: "normal",
         balance: "0",
+        bonus_type: "both",
+        bonus_rate: 0.9,
+        share_type: true,
+        share_rate: 90,
         level: 4
       },
       {
@@ -148,6 +156,9 @@ module.exports = {
         creator_account: "agent1",
         state: "normal",
         balance: "0",
+        bonus_type: "both",
+        bonus_rate: 0.9,
+        display_bonus: true,
         level: 4
       },
       {
@@ -158,6 +169,10 @@ module.exports = {
         creator_account: "agent2",
         state: "normal",
         balance: "0",
+        bonus_type: "both",
+        bonus_rate: 0.9,
+        share_type: false,
+        share_rate: 0,
         level: 5
       },
       {
@@ -168,6 +183,9 @@ module.exports = {
         creator_account: "agent2",
         state: "normal",
         balance: "0",
+        bonus_type: "both",
+        bonus_rate: 0.9,
+        display_bonus: true,
         level: 5
       },
     ];
@@ -194,6 +212,11 @@ module.exports = {
         state: "normal",
         locking: "normal",
         balance: u.balance ?? 0,
+        bonus_type: u.bonus_type,
+        bonus_rate: u.bonus_rate,
+        display_bonus: u.display_bonus ?? null,
+        share_type: u.share_type ?? null,
+        share_rate: u.share_rate ?? null,
         createdAt: timestamp,
         updatedAt: timestamp,
       });
