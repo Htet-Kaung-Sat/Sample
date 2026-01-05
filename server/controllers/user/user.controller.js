@@ -70,6 +70,7 @@ const createBetResult = async (req, res) => {
           result_id: b.result_id,
           amount: b.amount,
           cancel_flg: false,
+          settle_flg: false,
         },
         { transaction: t }
       );
