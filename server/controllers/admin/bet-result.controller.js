@@ -122,7 +122,26 @@ const getCodeLookUps = async (req, res) => {
     const creatorAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
     replacements.creatorAccount = creatorAccount;
     let allUsers = await getAllHierarchyMembers(creatorAccount);
-    whereClauses.push(`u.id IN (:allUsers)`);
+    if (allUsers.length > 0) {
+      whereClauses.push(`u.id IN (:allUsers)`);
+    } else {
+      return response(res, 200, true, "Code Lookup Reports fetched successfully", { 
+        codeLookups: [],
+        pagination: {
+          total: 0,
+          page: parseInt(page) || 1,
+          limit: limit,
+          totalPages: 1,
+        },
+        summaryResult: [{ 
+          total_betting_amount: 0, 
+          total_valid_amount: 0, 
+          total_win_loss_amount: 0, 
+          total_rows: 0,
+          total_commission: 0
+        }]
+      });
+    }
     replacements.allUsers = allUsers;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
