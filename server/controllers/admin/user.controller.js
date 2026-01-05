@@ -271,8 +271,18 @@ const updateUser = async (req, res) => {
     }
     await user.update(value, { transaction: t });
     if (value.screen_name) {
+      let operatorUserId = req.user.id
+      const userRole = await Role.findOne({
+        where: { id: req.user.role_id }
+      });
+      if(userRole.name === "sub_account") {
+        const userData = await User.findOne({
+          where: { account: req.user.creator_account }
+        });
+        operatorUserId = userData.id
+      }
       const logData = {
-        operator_user_id: req.user.id,
+        operator_user_id: operatorUserId,
         operated_user_id: user.id,
         action: 'modify',
         ip_location: value.ip_location,
@@ -454,8 +464,18 @@ const userLockUnlock = async (req, res) => {
         transaction: t
       }
     );
+    let operatorUserId = req.user.id
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    if(userRole.name === "sub_account") {
+      const userData = await User.findOne({
+        where: { account: req.user.creator_account }
+      });
+      operatorUserId = userData.id
+    }
     const logData = {
-      operator_user_id: req.user.id,
+      operator_user_id: operatorUserId,
       operated_user_id: userOperate.id,
       action: event,
       newData: {screen_name: screen_name, state: state, locking: locking},
@@ -529,8 +549,18 @@ const updateUserBalance = async (req, res) => {
     }
     await lowerUser.save({ transaction: t });
     await upperUser.save({ transaction: t });
+    let operatorUserId = req.user.id
+    const userRole = await Role.findOne({
+      where: { id: req.user.role_id }
+    });
+    if(userRole.name === "sub_account") {
+      const userData = await User.findOne({
+        where: { account: req.user.creator_account }
+      });
+      operatorUserId = userData.id
+    }
     const logData = {
-      operator_user_id: req.user.id,
+      operator_user_id: operatorUserId,
       action,
       operated_user_id,
       ip_location, 
