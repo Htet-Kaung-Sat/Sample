@@ -11,7 +11,7 @@ const login = async (req, res) => {
       include: [{ model: Role, as: "role" }],
     });
     const lastSerial = await LoginInfo.findOne({
-      order: [["serial_number", "DESC"]]
+      order: [["serial_number", "DESC"]],
     });
     let nextSerial = lastSerial ? parseInt(lastSerial.serial_number) + 1 : 1;
     const serial_number = String(nextSerial).padStart(8, "0");
@@ -50,11 +50,7 @@ const login = async (req, res) => {
         message: "帐号禁止登入",
       });
     }
-    if (user.login_flg === true) {
-      return res.status(403).json({ 
-        message: "该帐号已在其他地方登录，请先退出或联系管理员" 
-      });
-    }
+
     await LoginInfo.create({
       user_id: user.id,
       serial_number,
@@ -64,14 +60,17 @@ const login = async (req, res) => {
       ip_address,
       site: "user",
     });
-    await user.update({ login_flg: true });
+
+    await user.update({
+      token_version: user.token_version + 1,
+    });
 
     return res.json({
       id: user.id,
       account: user.account,
       name: user.name,
       role: roleName,
-      token: generateToken(user.id),
+      token: generateToken(user),
     });
   } catch (error) {
     console.error(error);

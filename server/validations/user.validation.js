@@ -9,11 +9,9 @@ const createUserSchema = Joi.object({
   password: Joi.string().min(6).max(255).required(),
   level: Joi.number().optional(),
   login_password: Joi.string().allow("").optional(),
-  state: Joi.string().valid("normal", 
-         "suspension", 
-         "freeze", 
-         "online", 
-         "offline").optional(),
+  state: Joi.string()
+    .valid("normal", "suspension", "freeze", "online", "offline")
+    .optional(),
   bonus_type: Joi.string().optional(),
   bonus_rate: Joi.number().optional(),
   display_bonus: Joi.boolean().optional(),
@@ -45,21 +43,18 @@ const updateUserSchema = Joi.object({
   ip_location: Joi.string().optional(),
   screen_name: Joi.string().optional(),
   locking: Joi.string().optional(),
-  login_flg: Joi.boolean().optional(),
 });
 
 const updateBasicInformationSchema = Joi.object({
   account: Joi.string().min(4).max(255).optional(),
   screen_name: Joi.string().optional(),
   ip_location: Joi.string().optional(),
-  state: Joi.string().valid("normal", 
-         "suspension", 
-         "freeze", 
-         "online", 
-         "offline").optional(),
+  state: Joi.string()
+    .valid("normal", "suspension", "freeze", "online", "offline")
+    .optional(),
   event: Joi.string().optional(),
   locking: Joi.string().valid("normal", "locking").optional(),
-})
+});
 
 const updateUserBalanceSchema = Joi.object({
   actual_amount: Joi.number().required(),
@@ -68,13 +63,17 @@ const updateUserBalanceSchema = Joi.object({
   status: Joi.string().required(),
   operator_user_id: Joi.number().integer().required(),
   operated_user_id: Joi.number().integer().required(),
-  action: Joi.string().valid("points_boost",
-          "deposit",
-          "modify",
-          "login",
-          "wash_code",
-          "recalculate",
-          "cancel").required(),
+  action: Joi.string()
+    .valid(
+      "points_boost",
+      "deposit",
+      "modify",
+      "login",
+      "wash_code",
+      "recalculate",
+      "cancel"
+    )
+    .required(),
   ip_location: Joi.string().max(255).required(),
 });
 
@@ -82,5 +81,5 @@ module.exports = {
   createUserSchema,
   updateUserSchema,
   updateBasicInformationSchema,
-  updateUserBalanceSchema
+  updateUserBalanceSchema,
 };
