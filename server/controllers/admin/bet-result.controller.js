@@ -108,7 +108,7 @@ const getCodeLookUps = async (req, res) => {
   try{
     const {
       startDate, endDate, customerAccount, shoeSize, numberOfMouths, gameType, 
-      deskNo, stateFlg, cancelFlg, recalculationFlg, settlementFlg, page, pageSize
+      deskNo, cancelFlg, recalculationFlg, settlementFlg, page, pageSize
     } = req.query;
     const limit = parseInt(pageSize) || 20;
     const offset = ((parseInt(page) || 1) - 1) * limit;
@@ -121,6 +121,9 @@ const getCodeLookUps = async (req, res) => {
     });
     const creatorAccount = userRole.name === "sub_account" ? req.user.creator_account : req.user.account;
     replacements.creatorAccount = creatorAccount;
+    let allUsers = await getAllHierarchyMembers(creatorAccount);
+    whereClauses.push(`u.id IN (:allUsers)`);
+    replacements.allUsers = allUsers;
     if (startDate && endDate) {
       whereClauses.push(`br.createdAt BETWEEN :startDate AND :endDate`);
       replacements.startDate = startDate;
@@ -178,13 +181,48 @@ const getCodeLookUps = async (req, res) => {
       whereClauses.push(`br.settle_flg = :settlementFlg`);
       replacements.settlementFlg = settlementFlg;
     }
-    let allUsers = await getAllHierarchyMembers(creatorAccount);
-    whereClauses.id = {
-      [Op.in]: allUsers
-    }
     const whereSQL = whereClauses.length
       ? "WHERE " + whereClauses.join(" AND ")
       : "";
+    const commissionLogic = `
+      CASE 
+        WHEN br.cancel_flg = TRUE OR br.settle_flg = FALSE THEN 0
+        WHEN d.name LIKE "%N%" OR d.name = "G20" THEN 0
+        WHEN r.key IN ("big", "small", "dragonSingle", "dragonDouble", "tigerDouble", "tigerSingle") THEN 0
+        WHEN br.win_lose_flg IS NULL THEN 0
+        WHEN r.key IN ("banker", "player", "dragon", "tiger") THEN
+          COALESCE(
+            (SELECT 
+               CASE 
+                 WHEN u.bonus_type = "single" THEN
+                   CASE WHEN br.win_lose_flg = FALSE AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                   THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100) ELSE 0 END
+                 WHEN u.bonus_type = "both" THEN
+                   CASE WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
+                   THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100) ELSE 0 END
+                 ELSE 0
+               END
+             FROM BetResults opp
+             JOIN Results r_opp ON opp.result_id = r_opp.id
+             WHERE opp.bet_id = br.bet_id 
+               AND r_opp.key IN ("banker", "player", "dragon", "tiger") 
+               AND r_opp.key != r.key
+             LIMIT 1
+            ),
+            CASE 
+              WHEN (u.bonus_type = "single" AND br.win_lose_flg = FALSE) OR u.bonus_type = "both"
+              THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
+              ELSE 0 
+            END
+          )
+        ELSE 
+          CASE 
+            WHEN (u.bonus_type = "single" AND br.win_lose_flg = FALSE) OR u.bonus_type = "both"
+            THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+            ELSE 0 
+          END
+      END`;
+
     const [summaryResult] = await sequelize.query(
       `SELECT 
         COALESCE(SUM(br.amount), 0) AS total_betting_amount,
@@ -209,92 +247,7 @@ const getCodeLookUps = async (req, res) => {
           ), 0
         ) AS total_win_loss_amount,
         COALESCE(COUNT(DISTINCT br.id), 0) AS total_rows,
-        COALESCE(
-          SUM(
-            CASE 
-              WHEN br.cancel_flg = TRUE OR br.settle_flg = FALSE THEN 0
-              WHEN d.name LIKE "%N%" OR d.name = "G20" THEN 0
-              WHEN r.key IN ("big", "small", "dragonSingle", "dragonDouble", "tigerDouble", "tigerSingle") THEN 0
-              WHEN br.win_lose_flg IS NULL THEN 0
-              WHEN r.key IN ("banker", "player") THEN
-                COALESCE(
-                  (SELECT 
-                    CASE 
-                      WHEN u.bonus_type = "single" THEN
-                        CASE 
-                          WHEN br.win_lose_flg = FALSE 
-                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                          ELSE 0
-                        END
-                      WHEN u.bonus_type = "both" THEN
-                        CASE 
-                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                          ELSE 0
-                        END
-                      ELSE 0
-                    END
-                  FROM BetResults opp
-                  JOIN Results r_opp ON opp.result_id = r_opp.id
-                  WHERE opp.bet_id = br.bet_id 
-                    AND r_opp.key IN ("banker", "player") 
-                    AND r_opp.key != r.key
-                  LIMIT 1
-                  ),
-                  CASE 
-                    WHEN u.bonus_type = "single" AND br.win_lose_flg = FALSE 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    WHEN u.bonus_type = "both" 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    ELSE 0 
-                  END
-                )
-              WHEN r.key IN ("dragon", "tiger") THEN 
-                COALESCE(
-                  (SELECT 
-                    CASE 
-                      WHEN u.bonus_type = "single" THEN
-                        CASE 
-                          WHEN br.win_lose_flg = FALSE 
-                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                        ELSE 0
-                      END
-                    WHEN u.bonus_type = "both" THEN
-                      CASE 
-                        WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                        ELSE 0
-                      END
-                    ELSE 0
-                  END
-                  FROM BetResults opp
-                  JOIN Results r_opp ON opp.result_id = r_opp.id
-                  WHERE opp.bet_id = br.bet_id 
-                    AND r_opp.key IN ("dragon", "tiger") 
-                    AND r_opp.key != r.key
-                  LIMIT 1
-                  ),
-                  CASE 
-                    WHEN u.bonus_type = "single" AND br.win_lose_flg = FALSE 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    WHEN u.bonus_type = "both" 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    ELSE 0 
-                  END
-                )
-              ELSE 
-                CASE 
-                  WHEN u.bonus_type = "single" AND br.win_lose_flg = FALSE 
-                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
-                  WHEN u.bonus_type = "both"
-                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
-                  ELSE 0 
-                END
-              END
-          ), 0
-        ) AS total_commission
+        SUM(${commissionLogic}) AS total_commission
       FROM 
         BetResults br
         LEFT JOIN Transactions t ON t.bet_result_id = br.id
@@ -326,90 +279,7 @@ const getCodeLookUps = async (req, res) => {
               ELSE 0 
             END
           ) AS valid_amount,
-          COALESCE(
-            CASE 
-              WHEN br.cancel_flg = TRUE OR br.settle_flg = FALSE THEN 0
-              WHEN d.name LIKE "%N%" OR d.name = "G20" THEN 0
-              WHEN r.key IN ("big", "small", "dragonSingle", "dragonDouble", "tigerDouble", "tigerSingle") THEN 0
-              WHEN br.win_lose_flg IS NULL THEN 0
-              WHEN r.key IN ("banker", "player") THEN
-                COALESCE(
-                  (SELECT 
-                    CASE 
-                      WHEN u.bonus_type = "single" THEN
-                        CASE 
-                          WHEN br.win_lose_flg = FALSE 
-                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                          ELSE 0
-                        END
-                      WHEN u.bonus_type = "both" THEN
-                        CASE 
-                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                          ELSE 0
-                        END
-                      ELSE 0
-                    END
-                  FROM BetResults opp
-                  JOIN Results r_opp ON opp.result_id = r_opp.id
-                  WHERE opp.bet_id = br.bet_id 
-                    AND r_opp.key IN ("banker", "player") 
-                    AND r_opp.key != r.key
-                  LIMIT 1
-                  ),
-                  CASE 
-                    WHEN u.bonus_type = "single" AND br.win_lose_flg = FALSE 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    WHEN u.bonus_type = "both" 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    ELSE 0 
-                  END
-                )
-              WHEN r.key IN ("dragon", "tiger") THEN 
-                COALESCE(
-                  (SELECT 
-                    CASE 
-                      WHEN u.bonus_type = "single" THEN
-                        CASE 
-                          WHEN br.win_lose_flg = FALSE 
-                            AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                        ELSE 0
-                      END
-                    WHEN u.bonus_type = "both" THEN
-                      CASE 
-                        WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                        THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
-                        ELSE 0
-                      END
-                    ELSE 0
-                  END
-                  FROM BetResults opp
-                  JOIN Results r_opp ON opp.result_id = r_opp.id
-                  WHERE opp.bet_id = br.bet_id 
-                    AND r_opp.key IN ("dragon", "tiger") 
-                    AND r_opp.key != r.key
-                  LIMIT 1
-                  ),
-                  CASE 
-                    WHEN u.bonus_type = "single" AND br.win_lose_flg = FALSE 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    WHEN u.bonus_type = "both" 
-                        THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                    ELSE 0 
-                  END
-                )
-              ELSE 
-                CASE 
-                  WHEN u.bonus_type = "single" AND br.win_lose_flg = FALSE 
-                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
-                  WHEN u.bonus_type = "both"
-                    THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
-                  ELSE 0 
-                END
-              END
-          ) AS commission,
+          (${commissionLogic}) AS commission,
           COALESCE(
             (
               CASE WHEN br.cancel_flg = FALSE && br.settle_flg = TRUE AND br.win_lose_flg IS NOT NULL
