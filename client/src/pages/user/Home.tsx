@@ -1,6 +1,6 @@
 import { getDesks } from "@/api/admin/desk";
 import { getGames } from "@/api/admin/game";
-import { getUser, updateUser } from "@/api/admin/user";
+import { getUser } from "@/api/admin/user";
 import { DeskCardTables } from "@/components/shared/CommonCardTable";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -110,8 +110,7 @@ const Home = () => {
     setSelectedDesk(desk);
   };
 
-  const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    await updateUser(playerID, { login_flg: false });
+  const handleLogout = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     localStorage.clear();
     navigate("/login");

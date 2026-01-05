@@ -2,12 +2,16 @@ const jwt = require("jsonwebtoken");
 const { User } = require("../models");
 
 const protect = async (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1];
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : null;
 
   if (!token) {
-    return res
-      .status(401)
-      .json({ error: "TOKEN_INVALID", message: "No token, not authorized" });
+    return res.status(401).json({
+      error: "TOKEN_INVALID",
+      message: "No token, not authorized",
+    });
   }
 
   try {
@@ -25,10 +29,16 @@ const protect = async (req, res, next) => {
       });
     }
 
+    if (decoded.token_version !== user.token_version) {
+      return res.status(401).json({
+        error: "TOKEN_INVALID",
+        message: "账号已在其他设备登录，请重新登录",
+      });
+    }
     req.user = user;
     next();
   } catch (error) {
-    res.status(401).json({
+    return res.status(401).json({
       error: "TOKEN_INVALID",
       message: "Not authorized, token failed",
     });

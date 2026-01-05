@@ -18,22 +18,6 @@ const CHECK_INSTANCE = axios.create({
 });
 
 export const handleGlobalLogout = async () => {
-  const stored = localStorage.getItem("loginUser");
-  const token = localStorage.getItem("token");
-  if (stored && token) {
-    try {
-      const loginUser = JSON.parse(stored);
-      const userId = loginUser.login_id;
-      const logoutURL = baseURL;
-      await axios.put(
-        `${logoutURL}/admin/users/${userId}`,
-        { login_flg: false },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-    } catch (error) {
-      console.error("Failed to update login_flg during logout:", error);
-    }
-  }
   localStorage.clear();
   const path = window.location.pathname;
   if (path.includes("/admin")) {

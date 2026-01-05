@@ -26,9 +26,9 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "user_id",
         as: "bet",
       });
-      User.hasMany(models.UserRateLimit, { 
-        foreignKey: 'user_id', 
-        as: 'userRateLimits'
+      User.hasMany(models.UserRateLimit, {
+        foreignKey: "user_id",
+        as: "userRateLimits",
       });
     }
 
@@ -53,8 +53,8 @@ module.exports = (sequelize, DataTypes) => {
       share_type: DataTypes.BOOLEAN,
       share_rate: DataTypes.INTEGER,
       permission: DataTypes.STRING,
-      day_limit:  DataTypes.INTEGER,
-      login_flg: DataTypes.BOOLEAN,
+      day_limit: DataTypes.INTEGER,
+      token_version: DataTypes.INTEGER,
     },
     {
       sequelize,

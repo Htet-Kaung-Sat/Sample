@@ -49,7 +49,7 @@ const login = async (req, res) => {
       name: user.name,
       role: roleName,
       desk_id: desk.id,
-      token: generateToken(user.id),
+      token: generateToken(user),
     });
   } catch (error) {
     console.error(error);

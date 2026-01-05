@@ -77,9 +77,9 @@ module.exports = {
         type: Sequelize.INTEGER,
         defaultValue: null,
       },
-      login_flg: {
-        type: Sequelize.BOOLEAN,
-        defaultValue: false,
+      token_version: {
+        type: Sequelize.INTEGER,
+        defaultValue: 1,
       },
       createdAt: {
         allowNull: false,
