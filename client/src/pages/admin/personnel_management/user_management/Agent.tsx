@@ -256,15 +256,13 @@ const Agent = () => {
           <div className="overflow-x-auto max-h-[500px] mt-1">
             <DataTable columns={columns} data={agentUsers} />
           </div>
-          <div className="sticky bottom-0 bg-white border-t p-4 flex justify-between items-center">
-            <BasePagination
-              currentPage={currentPage}
-              totalItems={totalItems}
-              initialLimit={pageSize}
-              onPageChange={handlePageChange}
-              onLimitChange={handleLimitChange}
-            />
-          </div>
+          <BasePagination
+            currentPage={currentPage}
+            totalItems={totalItems}
+            initialLimit={pageSize}
+            onPageChange={handlePageChange}
+            onLimitChange={handleLimitChange}
+          />
           <AgentTree
             onSearch={handleAgentSearch}
             commonPage={currentPage}
