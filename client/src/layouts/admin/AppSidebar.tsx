@@ -150,7 +150,7 @@ export function AppSidebar() {
     if (permission && permission.trim() !== "") {
       const allowedPaths = [
         ...permission.split("|"),
-        "customer_service",
+        "https://vue.livelyhelp.chat/chatWindow.aspx?siteId=60001848&planId=5502914e-0660-491a-b46c-47c4f9c2c2ba#",
         "desks",
       ];
 

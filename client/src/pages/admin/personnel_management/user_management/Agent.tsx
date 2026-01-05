@@ -253,7 +253,7 @@ const Agent = () => {
       {!illegal && !prohibited ? (
         <div className="relative min-h-[400px]">
           <Button variant="info"> {t("common_export")} </Button>
-          <div className="overflow-x-auto max-h-[500px] mt-1">
+          <div className="overflow-x-auto mt-1">
             <DataTable columns={columns} data={agentUsers} />
           </div>
           <BasePagination

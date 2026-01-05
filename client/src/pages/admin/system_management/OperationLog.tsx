@@ -44,7 +44,7 @@ const OperationLog = () => {
   const options = [
     { value: "", label: t("op_all") },
     { value: "topup", label: t("op_topup") },
-    { value: "modify_status", label: t("op_modify_status") },
+    { value: "modify", label: t("op_modify_status") },
     { value: "login", label: t("op_login") },
     { value: "wash_code", label: t("op_modify_wash_code") },
     { value: "recalculation", label: t("op_recalculate") },
