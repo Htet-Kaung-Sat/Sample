@@ -14,7 +14,7 @@ module.exports = {
         name: "Developer User",
         roleName: "developer",
         password: "dev12345",
-        level: 2
+        level: 1
       },
       {
         account: "admin",
@@ -28,13 +28,97 @@ module.exports = {
         name: "Manager User",
         roleName: "manager",
         password: "manager123",
-        level: 6
+        level: 2
       },
       {
-        account: "staff",
-        name: "Staff User",
+        account: "000020",
+        name: "G20",
         roleName: "staff",
-        password: "staff123",
+        password: "123456",
+      },
+      {
+        account: "000036",
+        name: "N6",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000038",
+        name: "N8",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000001",
+        name: "G01",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000002",
+        name: "G02",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000003",
+        name: "G03",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000005",
+        name: "G05",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000101",
+        name: "B1",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000102",
+        name: "B2",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000103",
+        name: "B3",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000105",
+        name: "B5",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000011",
+        name: "G11",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000012",
+        name: "G12",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000013",
+        name: "G13",
+        roleName: "staff",
+        password: "123456",
+      },
+      {
+        account: "000015",
+        name: "G15",
+        roleName: "staff",
+        password: "123456",
       },
       {
         account: "agent1",
@@ -43,8 +127,8 @@ module.exports = {
         password: "agent123",
         creator_account: "admin",
         state: "normal",
-        balance: "10000",
-        level: 7
+        balance: "500000",
+        level: 3
       },
       {
         account: "agent2",
@@ -53,8 +137,8 @@ module.exports = {
         password: "agent123",
         creator_account: "agent1",
         state: "normal",
-        balance: "10000",
-        level: 8
+        balance: "0",
+        level: 4
       },
       {
         account: "member1",
@@ -63,8 +147,8 @@ module.exports = {
         password: "member123",
         creator_account: "agent1",
         state: "normal",
-        balance: "3000",
-        level: 8
+        balance: "0",
+        level: 4
       },
       {
         account: "agent3",
@@ -73,8 +157,8 @@ module.exports = {
         password: "agent123",
         creator_account: "agent2",
         state: "normal",
-        balance: "5000",
-        level: 9
+        balance: "0",
+        level: 5
       },
       {
         account: "member2",
@@ -83,8 +167,8 @@ module.exports = {
         password: "member123",
         creator_account: "agent2",
         state: "normal",
-        balance: "4000",
-        level: 9
+        balance: "0",
+        level: 5
       },
     ];
 

@@ -839,8 +839,11 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
   }, [status]);
 
   useEffect(() => {
-    fetchNiuniuResults();
-    fetchResults();
+    if (game_type === "NIUNIU") {
+      fetchNiuniuResults();
+    } else {
+      fetchResults();
+    }
   }, []);
 
   const fetchResults = async () => {
@@ -849,7 +852,7 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
       const result = await getGameInfos(desk_id);
       setResults(result.data.results);
     } catch (err) {
-      console.error("Failed to fetch Baccarat results:", err);
+      console.error("Failed to fetch results:", err);
     }
   };
 
@@ -860,7 +863,7 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
       setNiuniuResults(result.data.niuniuResults || []);
       setWinCount(result.data.winCount || null);
     } catch (err) {
-      console.error("Failed to fetch Baccarat results:", err);
+      console.error("Failed to fetch niuniu results:", err);
     }
   };
 
