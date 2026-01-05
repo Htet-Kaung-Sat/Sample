@@ -422,12 +422,12 @@ const getCodeLookUps = async (req, res) => {
               END
             ), 0
           ) AS win_loss_amount,
-          t.after_amount AS remaining_amount,
+          ANY_VALUE(t.after_amount) AS remaining_amount,
           br.win_lose_flg AS win_loss_result,
           r_agg.round_results AS actual_round_results,
           br.createdAt AS betting_time,
-          t.updatedAt AS payment_time,
-          b.ip_address AS ip_address,
+          ANY_VALUE(t.updatedAt) AS payment_time,
+          ANY_VALUE(b.ip_address) AS ip_address,
           br.settle_flg AS bet_state,
           br.cancel_flg AS cancel_flg
         FROM 

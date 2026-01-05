@@ -15,11 +15,6 @@ const login = async (req, res) => {
         message: "帐号密码错误",
       });
     }
-    if (user.login_flg === true) {
-      return res.status(403).json({ 
-        message: "该帐号已在其他地方登录，请先退出或联系管理员" 
-      });
-    }
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({
@@ -30,6 +25,11 @@ const login = async (req, res) => {
     if (roleName !== "agent" && roleName !== "sub_account") {
       return res.status(403).json({
         message: "帐号密码错误",
+      });
+    }
+    if (user.login_flg === true) {
+      return res.status(403).json({ 
+        message: "该帐号已在其他地方登录，请先退出或联系管理员" 
       });
     }
 

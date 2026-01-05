@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { LoginInfo, User, Role } = require("../../models/index.js");
+const { LoginInfo, User, Role, sequelize } = require("../../models/index.js");
 const { response } = require("../../utils/response.js");
 const { loginSchema } = require("../../validations/login-info.validation.js");
 const { getAllHierarchyUsers } = require("../../utils/common.js");
@@ -60,28 +60,20 @@ const getLoginInfos = async (req, res) => {
       };
     }
     if (req.query.startDate && req.query.endDate) {
-      const dateRange = {};
-      dateRange[Op.gte] = req.query.startDate;
-      dateRange[Op.lte] = req.query.endDate;
-      if (Reflect.ownKeys(dateRange).length > 0) {
-        whereClause.createdAt = dateRange;
-      }
+      whereClause.createdAt = {
+        [Op.gte]: sequelize.literal(`'${req.query.startDate}'`),
+        [Op.lte]: sequelize.literal(`'${req.query.endDate}'`)
+      };
     }
     if (req.query.startDate && !req.query.endDate) {
-      const dateRange = {};
-      dateRange[Op.gte] = req.query.startDate;
-      
-      if (Reflect.ownKeys(dateRange).length > 0) {
-        whereClause.createdAt = dateRange;
-      }
+      whereClause.createdAt = {
+        [Op.gte]: sequelize.literal(`'${req.query.startDate}'`),
+      };
     }
     if (!req.query.startDate && req.query.endDate) {
-      const dateRange = {};
-      dateRange[Op.lte] = req.query.endDate;
-      
-      if (Reflect.ownKeys(dateRange).length > 0) {
-        whereClause.createdAt = dateRange;
-      }
+      whereClause.createdAt = {
+        [Op.lte]: sequelize.literal(`'${req.query.endDate}'`)
+      };
     }
     const userRole = await Role.findOne({
       where: { id: req.user.role_id }

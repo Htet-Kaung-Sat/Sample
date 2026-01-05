@@ -127,7 +127,7 @@ module.exports = {
         password: "agent123",
         creator_account: "admin",
         state: "normal",
-        balance: "500000",
+        balance: "2000000",
         bonus_type: "both",
         bonus_rate: 0.9,
         share_type: true,
