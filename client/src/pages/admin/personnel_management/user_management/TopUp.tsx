@@ -94,6 +94,7 @@ const TopUp = () => {
       const data = await getUser(Number(id));
       const payload = {
         accounts: `${String(data.creator_account)}, ${String(data.account)}`,
+        order: "id:ASC",
       };
       const result = await getUsers(payload);
       setUpperLowerUsers(result.data.users ?? []);

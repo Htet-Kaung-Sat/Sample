@@ -224,15 +224,11 @@ const createOperationLog = async(t, logData)=>{
       }
     } else if (action === "locking") {
       if (newData.state === "locking") {
-        if (oldData.locking !== newData.locking) {
-          changes += `，<br />`;
-          changes += `锁定操作`
-        }
+        changes += `，<br />`;
+        changes += `锁定操作`
       } else {
-        if (oldData.locking !== newData.locking) {
-          changes += `，<br />`;
-          changes += `解锁操作`
-        }
+        changes += `，<br />`;
+        changes += `解锁操作`
       }
     } else if (action === "state"){
       const oldState = oldData.state === "freeze" ? "冻结" : oldData.state === "suspension" ? "停权" : "正常";
