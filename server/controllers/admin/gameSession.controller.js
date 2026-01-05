@@ -117,8 +117,8 @@ const getBootReports = async (req, res) => {
       const [bootReports] = await sequelize.query(
         `
         SELECT 
-          gs.id AS shoe_size,
-          gs.session_no,
+          gs.id,
+          gs.session_no AS shoe_size,
           COALESCE(
             SUM(
               CASE WHEN br.cancel_flg = TRUE OR (br.cancel_flg = FALSE AND br.settle_flg = TRUE)

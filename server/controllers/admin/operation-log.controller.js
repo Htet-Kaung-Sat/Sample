@@ -223,7 +223,7 @@ const createOperationLog = async(t, logData)=>{
         }
       }
     } else if (action === "locking") {
-      if (newData.state === "locking") {
+      if (newData.locking === "locking") {
         changes += `，<br />`;
         changes += `锁定操作`
       } else {
