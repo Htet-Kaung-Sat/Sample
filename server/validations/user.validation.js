@@ -19,7 +19,7 @@ const createUserSchema = Joi.object({
   display_bonus: Joi.boolean().optional(),
   share_type: Joi.boolean().optional(),
   share_rate: Joi.number().optional(),
-  permission: Joi.string().optional(),
+  permission: Joi.string().allow("").optional(),
   day_limit: Joi.number().integer().optional(),
   is_subaccount: Joi.boolean().optional(),
 });
