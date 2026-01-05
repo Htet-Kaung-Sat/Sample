@@ -20,11 +20,6 @@ const login = async (req, res) => {
         message: "请确认帐号密码正确再试一次",
       });
     }
-    if (user.login_flg === true) {
-      return res.status(403).json({ 
-        message: "该帐号已在其他地方登录，请先退出或联系管理员" 
-      });
-    }
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       await LoginInfo.create({
@@ -53,6 +48,11 @@ const login = async (req, res) => {
       });
       return res.status(403).json({
         message: "帐号禁止登入",
+      });
+    }
+    if (user.login_flg === true) {
+      return res.status(403).json({ 
+        message: "该帐号已在其他地方登录，请先退出或联系管理员" 
       });
     }
     await LoginInfo.create({

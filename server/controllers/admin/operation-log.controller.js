@@ -1,4 +1,4 @@
-const { sequelize, Game, RateLimit, User, OperationLog, Role } = require("../../models/index.js");
+const { sequelize, Game, RateLimit, User, OperationLog, Role} = require("../../models/index.js");
 const { getAllHierarchyUsers } = require("../../utils/common.js");
 const { response } = require("../../utils/response.js");
 const { Op } = require("sequelize");
@@ -52,17 +52,18 @@ const getOperationLog = async (req, res) => {
     }
     if (startDate && endDate) {
       where.createdAt = {
-        [Op.between]: [new Date(startDate), new Date(endDate)],
+        [Op.gte]: sequelize.literal(`'${startDate}'`),
+        [Op.lte]: sequelize.literal(`'${endDate}'`)
       };
     }
     if (startDate && !endDate) {
       where.createdAt = {
-        [Op.gte]: new Date(startDate),
+        [Op.gte]: sequelize.literal(`'${startDate}'`),
       };
     }
     if (!startDate && endDate) {
       where.createdAt = {
-        [Op.lte]: new Date(endDate),
+        [Op.lte]: sequelize.literal(`'${endDate}'`),
       };
     }
     if (selectedAction) {
