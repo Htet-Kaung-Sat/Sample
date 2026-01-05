@@ -8,7 +8,6 @@ const morgan = require("morgan");
 const http = require("http");
 const { Server } = require("socket.io");
 const colors = require("colors");
-const initScannerService = require("./services/scanner.service.js");
 
 const db = require("./models/index.js");
 
@@ -41,9 +40,6 @@ global.io = io;
 
 // Start socket handlers
 mainSocket(io);
-
-// Initialize Scanner Service
-initScannerService(io);
 
 // Security middlewares
 app.use(helmet());

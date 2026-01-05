@@ -79,6 +79,7 @@ module.exports = {
       },
       login_flg: {
         type: Sequelize.BOOLEAN,
+        defaultValue: false,
       },
       createdAt: {
         allowNull: false,
