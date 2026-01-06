@@ -284,7 +284,7 @@ const cancelBetResult = async (req, res) => {
     }
 
     const betResults = await BetResult.findAll({
-      where: { bet_id: bet.id },
+      where: { bet_id: bet.id, cancel_flg: false },
       transaction: t,
       lock: t.LOCK.UPDATE,
     });
