@@ -34,7 +34,7 @@ module.exports = {
         type: Sequelize.STRING,
       },
       ratio: {
-        type: Sequelize.DECIMAL,
+        type: Sequelize.DECIMAL(10, 2),
       },
       created_at: {
         allowNull: false,
