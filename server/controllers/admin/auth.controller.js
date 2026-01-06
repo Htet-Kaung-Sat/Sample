@@ -55,18 +55,16 @@ const login = async (req, res) => {
         { token_version: user.token_version + 1 },
         { transaction: t }
       );
-      if (roleName === "agent") {
-        const logData = {
-          operator_user_id: user.id,
-          operated_user_id: user.id,
-          action: "login",
-          ip_location: ip_address,
-          operation_id: null,
-          amount: null,
-          remark: null,
-        };
-        await createOperationLog(t, logData);
-      }
+      const logData = {
+        operator_user_id: roleName === "sub_account" ? parent.id : user.id,
+        operated_user_id: roleName === "sub_account" ? parent.id : user.id,
+        action: "login",
+        ip_location: ip_address,
+        operation_id: null,
+        amount: null,
+        remark: null,
+      };
+      await createOperationLog(t, logData);
     } catch (transactionError) {
       await t.rollback();
       throw transactionError;
