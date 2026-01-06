@@ -1,5 +1,4 @@
-import { cancelBetResult, createBetResult } from "@/api/user";
-import { getResultsByDesk } from "@/api/user";
+import { cancelBetResult, createBetResult, getResultsByDesk } from "@/api/user";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { useGameContext } from "@/contexts/GameContext";
@@ -300,7 +299,9 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
                 winners.includes(result.key) && "flash-win"
               )}
             >
-              <span className="text-3xl text-white">1:{result.ratio}</span>
+              <span className="text-3xl text-white">
+                1:{parseFloat(Number(result.ratio).toFixed(2))}
+              </span>
               <span
                 className={`text-6xl font-bold ${
                   result.key === "tiger"

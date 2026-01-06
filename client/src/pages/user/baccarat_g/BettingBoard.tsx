@@ -1,5 +1,4 @@
-import { cancelBetResult, createBetResult } from "@/api/user";
-import { getResultsByDesk } from "@/api/user";
+import { cancelBetResult, createBetResult, getResultsByDesk } from "@/api/user";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { useGameContext } from "@/contexts/GameContext";
@@ -611,7 +610,9 @@ const BetCell: React.FC<BetCellProps> = ({
         {result.name}
       </span>
 
-      <span className="text-white text-3xl">1:{result.ratio}</span>
+      <span className="text-white text-3xl">
+        1:{parseFloat(Number(result.ratio).toFixed(2))}
+      </span>
 
       {totalAmount > 0 && image && (
         <div className="absolute top-1 right-1">
