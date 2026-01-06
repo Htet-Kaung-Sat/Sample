@@ -91,14 +91,12 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
           <div className="flex items-center gap-5">
             {/* DRAGON */}
             <div className="flex gap-2">
-              <img
-                src={
-                  dragonCard
-                    ? `/images/cards/${dragonCard}.jpg`
-                    : "/images/cards/back.jpg"
-                }
-                className="w-40 h-56 rounded-lg shadow-md z-20"
-              />
+              {dragonCard && (
+                <img
+                  src={`/images/cards/${dragonCard}.jpg`}
+                  className="w-40 h-56 rounded-lg shadow-md z-20"
+                />
+              )}
             </div>
 
             <div className="flex flex-col items-center text-white font-bold text-5xl ml-12">
@@ -124,14 +122,12 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
             {/* TIGER */}
             <div className="flex gap-2">
-              <img
-                src={
-                  tigerCard
-                    ? `/images/cards/${tigerCard}.jpg`
-                    : "/images/cards/back.jpg"
-                }
-                className="w-40 h-56 rounded-lg shadow-md z-20"
-              />
+              {tigerCard && (
+                <img
+                  src={`/images/cards/${tigerCard}.jpg`}
+                  className="w-40 h-56 rounded-lg shadow-md z-20"
+                />
+              )}
             </div>
           </div>
         </div>
