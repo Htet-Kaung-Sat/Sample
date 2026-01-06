@@ -214,11 +214,11 @@ const getCodeLookUps = async (req, res) => {
             (SELECT 
                CASE 
                  WHEN u.bonus_type = "single" THEN
-                   CASE WHEN br.win_lose_flg = FALSE AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                   THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100) ELSE 0 END
+                   CASE WHEN br.win_lose_flg = FALSE AND br.amount > COALESCE(opp.amount, 0)
+                   THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100) ELSE 0 END
                  WHEN u.bonus_type = "both" THEN
-                   CASE WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                   THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100) ELSE 0 END
+                   CASE WHEN br.amount > COALESCE(opp.amount, 0)
+                   THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100) ELSE 0 END
                  ELSE 0
                END
              FROM BetResults opp
@@ -230,14 +230,14 @@ const getCodeLookUps = async (req, res) => {
             ),
             CASE 
               WHEN (u.bonus_type = "single" AND br.win_lose_flg = FALSE) OR u.bonus_type = "both"
-              THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
+              THEN br.amount * (u.bonus_rate / 100)
               ELSE 0 
             END
           )
         ELSE 
           CASE 
             WHEN (u.bonus_type = "single" AND br.win_lose_flg = FALSE) OR u.bonus_type = "both"
-            THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+            THEN (br.amount * (u.bonus_rate / 100))
             ELSE 0 
           END
       END`;
@@ -620,14 +620,14 @@ const getDailyReports = async (req, res) => {
                           WHEN :targetBonusType = "single" THEN
                             CASE 
                               WHEN br.win_lose_flg = FALSE 
-                                AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                              THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                                AND br.amount > COALESCE(opp.amount, 0)
+                              THEN br.amount - COALESCE(opp.amount, 0)
                               ELSE 0
                             END
                           WHEN :targetBonusType = "both" THEN
                             CASE 
-                              WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                              THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                              WHEN br.amount > COALESCE(opp.amount, 0)
+                              THEN br.amount - COALESCE(opp.amount, 0)
                               ELSE 0
                             END
                           ELSE 0
@@ -640,10 +640,8 @@ const getDailyReports = async (req, res) => {
                       LIMIT 1
                       ),
                       CASE 
-                        WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
-                            THEN br.actual_win_lose_amount
-                        WHEN :targetBonusType = "both" 
-                            THEN br.actual_win_lose_amount
+                        WHEN (:targetBonusType = "single" AND br.win_lose_flg = FALSE) OR :targetBonusType = "both"
+                          THEN br.amount
                         ELSE 0 
                       END
                     )
@@ -654,14 +652,14 @@ const getDailyReports = async (req, res) => {
                           WHEN :targetBonusType = "single" THEN
                             CASE 
                               WHEN br.win_lose_flg = FALSE 
-                                AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                                AND br.amount > COALESCE(opp.amount, 0)
+                            THEN br.amount - COALESCE(opp.amount, 0)
                             ELSE 0
                           END
                         WHEN :targetBonusType = "both" THEN
                           CASE 
-                            WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                            WHEN br.amount > COALESCE(opp.amount, 0)
+                            THEN br.amount - COALESCE(opp.amount, 0)
                             ELSE 0
                           END
                         ELSE 0
@@ -674,21 +672,17 @@ const getDailyReports = async (req, res) => {
                       LIMIT 1
                       ),
                       CASE 
-                        WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
-                            THEN br.actual_win_lose_amount
-                        WHEN :targetBonusType = "both" 
-                            THEN br.actual_win_lose_amount
+                        WHEN (:targetBonusType = "single" AND br.win_lose_flg = FALSE) OR :targetBonusType = "both"
+                          THEN br.amount
                         ELSE 0 
                       END
                     )
                   ELSE 
-                    CASE 
-                      WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
-                        THEN br.actual_win_lose_amount
-                      WHEN :targetBonusType = "both"
-                        THEN br.actual_win_lose_amount
-                      ELSE 0 
-                    END
+                      CASE 
+                        WHEN (:targetBonusType = "single" AND br.win_lose_flg = FALSE) OR :targetBonusType = "both"
+                          THEN br.amount
+                        ELSE 0 
+                      END
                   END
               ), 0
             ) AS wash_code_amount,
@@ -718,14 +712,14 @@ const getDailyReports = async (req, res) => {
                           WHEN :targetBonusType = "single" THEN
                             CASE 
                               WHEN br.win_lose_flg = FALSE 
-                                AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                              THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                                AND br.amount > COALESCE(opp.amount, 0)
+                              THEN (br.amount - COALESCE(opp.amount, 0)) * (:targetBonusRate / 100)
                               ELSE 0
                             END
                           WHEN :targetBonusType = "both" THEN
                             CASE 
-                              WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                              THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                              WHEN br.amount > COALESCE(opp.amount, 0)
+                              THEN (br.amount - COALESCE(opp.amount, 0)) * (:targetBonusRate / 100)
                               ELSE 0
                             END
                           ELSE 0
@@ -738,10 +732,8 @@ const getDailyReports = async (req, res) => {
                       LIMIT 1
                       ),
                       CASE 
-                        WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
-                            THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
-                        WHEN :targetBonusType = "both" 
-                            THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
+                        WHEN (:targetBonusType = "single" AND br.win_lose_flg = FALSE) OR :targetBonusType = "both"
+                          THEN br.amount * (:targetBonusRate / 100)
                         ELSE 0 
                       END
                     )
@@ -752,14 +744,14 @@ const getDailyReports = async (req, res) => {
                           WHEN :targetBonusType = "single" THEN
                             CASE 
                               WHEN br.win_lose_flg = FALSE 
-                                AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                                AND br.amount > COALESCE(opp.amount, 0)
+                            THEN (br.amount - COALESCE(opp.amount, 0)) * (:targetBonusRate / 100)
                             ELSE 0
                           END
                         WHEN :targetBonusType = "both" THEN
                           CASE 
-                            WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (:targetBonusRate / 100)
+                            WHEN br.amount > COALESCE(opp.amount, 0)
+                            THEN (br.amount - COALESCE(opp.amount, 0)) * (:targetBonusRate / 100)
                             ELSE 0
                           END
                         ELSE 0
@@ -772,19 +764,15 @@ const getDailyReports = async (req, res) => {
                       LIMIT 1
                       ),
                       CASE 
-                        WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
-                            THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
-                        WHEN :targetBonusType = "both" 
-                            THEN br.actual_win_lose_amount * (:targetBonusRate / 100)
+                        WHEN (:targetBonusType = "single" AND br.win_lose_flg = FALSE) OR :targetBonusType = "both"
+                          THEN br.amount * (:targetBonusRate / 100)
                         ELSE 0 
                       END
                     )
                   ELSE 
                     CASE 
-                      WHEN :targetBonusType = "single" AND br.win_lose_flg = FALSE 
-                        THEN (br.actual_win_lose_amount * (:targetBonusRate / 100))
-                      WHEN :targetBonusType = "both"
-                        THEN (br.actual_win_lose_amount * (:targetBonusRate / 100))
+                      WHEN (:targetBonusType = "single" AND br.win_lose_flg = FALSE) OR :targetBonusType = "both"
+                        THEN br.amount * (:targetBonusRate / 100)
                       ELSE 0 
                     END
                   END

@@ -161,14 +161,14 @@ const getBootReports = async (req, res) => {
                         WHEN u.bonus_type = 'single' THEN
                           CASE 
                             WHEN br.win_lose_flg = FALSE 
-                              AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                              AND br.amount > COALESCE(opp.amount, 0)
+                            THEN br.amount - COALESCE(opp.amount, 0)
                             ELSE 0
                           END
                         WHEN u.bonus_type = 'both' THEN
                           CASE 
-                            WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)
+                            WHEN br.amount > COALESCE(opp.amount, 0)
+                            THEN br.amount - COALESCE(opp.amount, 0)
                             ELSE 0
                           END
                         ELSE 0
@@ -181,10 +181,8 @@ const getBootReports = async (req, res) => {
                     LIMIT 1
                     ),
                     CASE 
-                      WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
-                          THEN br.actual_win_lose_amount
-                      WHEN u.bonus_type = 'both' 
-                          THEN br.actual_win_lose_amount
+                      WHEN (u.bonus_type = 'single' AND br.win_lose_flg = FALSE) OR u.bonus_type = 'both' 
+                        THEN br.amount
                       ELSE 0 
                     END
                   )
@@ -195,14 +193,14 @@ const getBootReports = async (req, res) => {
                         WHEN u.bonus_type = 'single' THEN
                           CASE 
                             WHEN br.win_lose_flg = FALSE 
-                              AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                              AND br.amount > COALESCE(opp.amount, 0)
+                          THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100)
                           ELSE 0
                         END
                       WHEN u.bonus_type = 'both' THEN
                         CASE 
-                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                          WHEN br.amount > COALESCE(opp.amount, 0)
+                          THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100)
                           ELSE 0
                         END
                       ELSE 0
@@ -215,19 +213,15 @@ const getBootReports = async (req, res) => {
                     LIMIT 1
                     ),
                     CASE 
-                      WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
-                          THEN br.actual_win_lose_amount
-                      WHEN u.bonus_type = 'both' 
-                          THEN br.actual_win_lose_amount
+                      WHEN (u.bonus_type = 'single' AND br.win_lose_flg = FALSE) OR u.bonus_type = 'both' 
+                        THEN br.amount
                       ELSE 0 
                     END
                   )
                 ELSE 
                   CASE 
-                    WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
-                      THEN br.actual_win_lose_amount
-                    WHEN u.bonus_type = 'both'
-                      THEN br.actual_win_lose_amount
+                    WHEN (u.bonus_type = 'single' AND br.win_lose_flg = FALSE) OR u.bonus_type = 'both' 
+                      THEN br.amount
                     ELSE 0 
                   END
                 END
@@ -247,14 +241,14 @@ const getBootReports = async (req, res) => {
                         WHEN u.bonus_type = 'single' THEN
                           CASE 
                             WHEN br.win_lose_flg = FALSE 
-                              AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                              AND br.amount > COALESCE(opp.amount, 0)
+                            THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100)
                             ELSE 0
                           END
                         WHEN u.bonus_type = 'both' THEN
                           CASE 
-                            WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                            THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                            WHEN br.amount > COALESCE(opp.amount, 0)
+                            THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100)
                             ELSE 0
                           END
                         ELSE 0
@@ -267,10 +261,8 @@ const getBootReports = async (req, res) => {
                     LIMIT 1
                     ),
                     CASE 
-                      WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
-                          THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                      WHEN u.bonus_type = 'both' 
-                          THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
+                      WHEN (u.bonus_type = 'single' AND br.win_lose_flg = FALSE) OR u.bonus_type = 'both' 
+                        THEN br.amount * (u.bonus_rate / 100)
                       ELSE 0 
                     END
                   )
@@ -281,14 +273,14 @@ const getBootReports = async (req, res) => {
                         WHEN u.bonus_type = 'single' THEN
                           CASE 
                             WHEN br.win_lose_flg = FALSE 
-                              AND br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                              AND br.amount > COALESCE(opp.amount, 0)
+                          THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100)
                           ELSE 0
                         END
                       WHEN u.bonus_type = 'both' THEN
                         CASE 
-                          WHEN br.actual_win_lose_amount > COALESCE(opp.actual_win_lose_amount, 0)
-                          THEN (br.actual_win_lose_amount - COALESCE(opp.actual_win_lose_amount, 0)) * (u.bonus_rate / 100)
+                          WHEN br.amount > COALESCE(opp.amount, 0)
+                          THEN (br.amount - COALESCE(opp.amount, 0)) * (u.bonus_rate / 100)
                           ELSE 0
                         END
                       ELSE 0
@@ -301,19 +293,15 @@ const getBootReports = async (req, res) => {
                     LIMIT 1
                     ),
                     CASE 
-                      WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
-                          THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
-                      WHEN u.bonus_type = 'both' 
-                          THEN br.actual_win_lose_amount * (u.bonus_rate / 100)
+                      WHEN (u.bonus_type = 'single' AND br.win_lose_flg = FALSE) OR u.bonus_type = 'both' 
+                        THEN br.amount * (u.bonus_rate / 100)
                       ELSE 0 
                     END
                   )
                 ELSE 
                   CASE 
-                    WHEN u.bonus_type = 'single' AND br.win_lose_flg = FALSE 
-                      THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
-                    WHEN u.bonus_type = 'both'
-                      THEN (br.actual_win_lose_amount * (u.bonus_rate / 100))
+                    WHEN (u.bonus_type = 'single' AND br.win_lose_flg = FALSE) OR u.bonus_type = 'both' 
+                      THEN br.amount * (u.bonus_rate / 100)
                     ELSE 0 
                   END
                 END
