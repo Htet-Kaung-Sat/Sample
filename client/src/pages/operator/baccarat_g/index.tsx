@@ -17,6 +17,18 @@ import { toast } from "sonner";
 import { SettingMenu } from "@/components/shared/SettingMenu";
 import { ChangeDialog } from "@/components/shared/ChangeDialog";
 
+type PlayerCardPayload = {
+  p1?: string | null;
+  p2?: string | null;
+  p3?: string | null;
+};
+
+type BankerCardPayload = {
+  b1?: string | null;
+  b2?: string | null;
+  b3?: string | null;
+};
+
 /* ----------------------------- CARD UTILITIES ------------------------------ */
 const suits = ["S", "H", "C", "D"];
 const ranks = [
@@ -209,21 +221,29 @@ const Index = () => {
   };
 
   const sendCardToUsers = (
-    nextPlayerCards: string[],
-    nextBankerCards: string[]
+    player: PlayerCardPayload,
+    banker: BankerCardPayload
   ) => {
     socket.emit(`desk:${desk?.id}:dealCard`, {
       cards: {
-        player: nextPlayerCards,
-        banker: nextBankerCards,
+        player: {
+          p1: player.p1 ?? null,
+          p2: player.p2 ?? null,
+          p3: player.p3 ?? null,
+        },
+        banker: {
+          b1: banker.b1 ?? null,
+          b2: banker.b2 ?? null,
+          b3: banker.b3 ?? null,
+        },
       },
     });
   };
 
   const dealCardsProcess = async () => {
     const deck: string[] = [];
-    let nextPlayerCards: string[] = [];
-    let nextBankerCards: string[] = [];
+    const playerCardState: PlayerCardPayload = {};
+    const bankerCardState: BankerCardPayload = {};
     suits.forEach((s) => ranks.forEach((r) => deck.push(`${s}${r}`)));
 
     /* ---- 1st card → PLAYER ---- */
@@ -231,32 +251,32 @@ const Index = () => {
     await delay(3000);
     setPlayerCards(["back", p1]);
 
-    nextPlayerCards = [p1];
-    sendCardToUsers(nextPlayerCards, []);
+    playerCardState.p1 = p1;
+    sendCardToUsers(playerCardState, bankerCardState);
 
     /* ---- 2nd card → PLAYER ---- */
     const p2 = drawRandomCard(deck);
     await delay(3000);
     setPlayerCards([p2, p1]);
 
-    nextPlayerCards = [p2, p1];
-    sendCardToUsers(nextPlayerCards, []);
+    playerCardState.p2 = p2;
+    sendCardToUsers(playerCardState, bankerCardState);
 
     /* ---- 3rd card → BANKER ---- */
     const b1 = drawRandomCard(deck);
     await delay(3000);
     setBankerCards(["back", b1]);
 
-    nextBankerCards = [b1];
-    sendCardToUsers(nextPlayerCards, nextBankerCards);
+    bankerCardState.b1 = b1;
+    sendCardToUsers(playerCardState, bankerCardState);
 
     /* ---- 4th card → BANKER ---- */
     const b2 = drawRandomCard(deck);
     await delay(3000);
     setBankerCards([b2, b1]);
 
-    nextBankerCards = [b2, b1];
-    sendCardToUsers(nextPlayerCards, nextBankerCards);
+    bankerCardState.b2 = b2;
+    sendCardToUsers(playerCardState, bankerCardState);
 
     /* ---------------- CALCULATE TOTALS ---------------- */
     let pTotal = (baccaratPoint(getRank(p1)) + baccaratPoint(getRank(p2))) % 10;
@@ -279,8 +299,8 @@ const Index = () => {
       await delay(3000);
       setPlayerDraw(p3);
 
-      nextPlayerCards = [...nextPlayerCards, p3];
-      sendCardToUsers(nextPlayerCards, nextBankerCards);
+      playerCardState.p3 = p3;
+      sendCardToUsers(playerCardState, bankerCardState);
 
       pTotal = (pTotal + baccaratPoint(getRank(p3))) % 10;
     }
@@ -293,8 +313,8 @@ const Index = () => {
         await delay(3000);
         setBankerDraw(b3);
 
-        nextBankerCards = [...nextBankerCards, b3];
-        sendCardToUsers(nextPlayerCards, nextBankerCards);
+        bankerCardState.b3 = b3;
+        sendCardToUsers(playerCardState, bankerCardState);
 
         bTotal = (bTotal + baccaratPoint(getRank(b3))) % 10;
       }
@@ -313,8 +333,8 @@ const Index = () => {
         await delay(3000);
         setBankerDraw(b3);
 
-        nextBankerCards = [...nextBankerCards, b3];
-        sendCardToUsers(nextPlayerCards, nextBankerCards);
+        bankerCardState.b3 = b3;
+        sendCardToUsers(playerCardState, bankerCardState);
 
         bTotal = (bTotal + baccaratPoint(getRank(b3))) % 10;
       }
