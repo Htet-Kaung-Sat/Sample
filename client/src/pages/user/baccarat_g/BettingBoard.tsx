@@ -231,8 +231,8 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     setConfirmMessage("pending");
 
     try {
-      if (user && user.balance) {
-        user.balance = user.balance + betBalance;
+      if (user) {
+        user.balance = (user.balance ?? 0) + betBalance;
       }
 
       await cancelBetResult({
@@ -403,7 +403,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
         {hasConfirmedBets && status === "betting" && (
           <Button
             variant="danger"
-            className="w-30 p-6 text-3xl"
+            className="w-30 p-7 text-3xl"
             onClick={handleRemove}
           >
             撤销
@@ -414,7 +414,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
           <>
             <Button
               variant="success"
-              className="w-30 p-6"
+              className="w-30 p-7"
               onClick={handleConfirm}
             >
               <Icon icon="mingcute:check-fill" className="!w-16 !h-16" />
@@ -422,7 +422,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
             <Button
               variant="secondary"
-              className="w-30 p-6"
+              className="w-30 p-7"
               onClick={handleCancel}
             >
               <Icon icon="maki:cross" className="!w-16 !h-16" />
@@ -431,7 +431,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-8 absolute right-0">
+      <div className="flex items-center justify-center gap-5 absolute right-0">
         <div
           className="relative cursor-pointer"
           onClick={() => setShowKeypad(true)}
@@ -450,7 +450,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
             {amount}
           </span>
         </div>
-        <div className="flex w-130 items-center justify-center bg-black right-0 rounded-sm">
+        <div className="flex items-center justify-center bg-black right-0 rounded-sm">
           <Icon
             icon="ep:arrow-left-bold"
             width="48"
@@ -460,7 +460,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
           <div
             ref={scrollRef}
-            className="flex items-center justify-start gap-3 overflow-x-auto overflow-y-hidden p-2 scrollbar-hide scroll-smooth w-110"
+            className="flex items-center justify-start gap-3 overflow-x-auto overflow-y-hidden p-2 scrollbar-hide scroll-smooth w-140"
           >
             {coins.map((coin) => (
               <div
