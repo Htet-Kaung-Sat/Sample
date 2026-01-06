@@ -357,7 +357,7 @@ const CodeLookup = () => {
       header: t("cl_balance"),
       cell: ({ getValue }) => {
         const data = getValue() as number;
-        return <span>{data ? data : ""}</span>;
+        return <span>{data ? data : 0}</span>;
       },
     },
     {
