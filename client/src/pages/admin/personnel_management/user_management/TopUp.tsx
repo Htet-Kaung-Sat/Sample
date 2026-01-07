@@ -87,6 +87,16 @@ const TopUp = () => {
     },
   });
   const amount = watch("amount");
+  const displayCalculateAmount = (() => {
+    const numAmount = Number(amount) || 0;
+    const shareRate = Number(lowerUser?.share_rate) || 0;
+
+    if (shareRate !== 0 && shareRate !== 100) {
+      const result = numAmount / ((100 - shareRate) / 100);
+      return Number(result.toFixed(3));
+    }
+    return Number(numAmount.toFixed(3));
+  })();
 
   const fetchUpperLowerUsers = async () => {
     try {
@@ -140,15 +150,7 @@ const TopUp = () => {
     try {
       const payload: FormValues = {
         actual_amount: Number(formDataCache?.amount),
-        amount:
-          lowerUser?.share_rate && lowerUser.share_rate !== 0
-            ? Number(formDataCache?.amount)
-              ? Number(formDataCache?.amount) /
-                ((100 - lowerUser?.share_rate) / 100)
-              : 0
-            : Number(formDataCache?.amount)
-            ? Number(formDataCache?.amount)
-            : 0,
+        amount: displayCalculateAmount,
         status: formDataCache?.status?.trim() || "",
         remark: formDataCache?.remark?.trim() || "",
         operator_user_id: upperUser?.id,
@@ -263,18 +265,7 @@ const TopUp = () => {
                       </TableCell>
                       <TableCell className="!text-center w-80">
                         <span className="text-lg">
-                          {lowerUser?.share_rate && lowerUser.share_rate !== 0
-                            ? parseFloat(Number(amount).toFixed(3)).toString()
-                              ? parseFloat(
-                                  (
-                                    Number(amount) /
-                                    ((100 - lowerUser?.share_rate) / 100)
-                                  ).toFixed(3)
-                                ).toString()
-                              : 0
-                            : parseFloat(Number(amount).toFixed(3)).toString()
-                            ? parseFloat(Number(amount).toFixed(3)).toString()
-                            : 0}
+                          {displayCalculateAmount}
                         </span>
                       </TableCell>
                       <TableCell className="!text-center w-80">
