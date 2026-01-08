@@ -81,10 +81,10 @@ const Navbar = () => {
             selectClassName="text-black bg-white h-8 text-xs"
           />
 
-          <div className={cn(`relative group ${popUpWidth}`)}>
+          <div className={cn(`relative group`)}>
             <button
               className={cn(
-                `flex items-center gap-2 text-white hover:text-[#388a95] p-1 rounded-sm bg-[#29666e] ${popUpWidth}`
+                `flex items-center gap-2 text-white hover:text-[#388a95] p-1 rounded-sm bg-[#29666e]`
               )}
             >
               <Icons.user size={20} />

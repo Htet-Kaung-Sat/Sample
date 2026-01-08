@@ -46,48 +46,50 @@ export function DateTimePicker({
   const [month, setMonth] = React.useState<Date | undefined>(
     value || new Date()
   );
+
   React.useEffect(() => {
-    setSelectedDate(value);
-    if (value) {
+    if (value && !isNaN(value.getTime())) {
+      setSelectedDate(value);
       setMonth(value);
+    } else {
+      setSelectedDate(undefined);
     }
   }, [value]);
 
-  React.useEffect(() => {
-    setSelectedDate(value);
-  }, [value]);
-
-  const handleDateSelect = (newDate: Date | undefined) => {
+  const handleDateSelect = (newDate?: Date) => {
     if (!newDate) {
-      if (onChange) onChange(null);
+      setSelectedDate(undefined);
+      onChange?.(null);
       return;
     }
-    const dateWithPreservedTime = value ? new Date(value) : new Date();
-    if (!value) {
-      dateWithPreservedTime.setHours(7, 0, 0, 0);
-    }
+    const dateWithPreservedTime =
+      value && !isNaN(value.getTime()) ? new Date(value) : new Date();
     dateWithPreservedTime.setFullYear(
       newDate.getFullYear(),
       newDate.getMonth(),
       newDate.getDate()
     );
+    if (!value) {
+      dateWithPreservedTime.setHours(7, 0, 0, 0);
+    }
     setSelectedDate(dateWithPreservedTime);
-    if (onChange) onChange(dateWithPreservedTime);
+    onChange?.(dateWithPreservedTime);
     setOpen(false);
   };
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!selectedDate) return;
-    const parts = e.target.value.split(":");
-    const hours = Number(parts[0]);
-    const minutes = Number(parts[1]);
-    const seconds = parts.length > 2 ? Number(parts[2]) : 0;
-
+    if (!selectedDate || isNaN(selectedDate.getTime())) return;
+    const [h = "0", m = "0", s = "0"] = e.target.value.split(":");
+    const hours = Number(h);
+    const minutes = Number(m);
+    const seconds = Number(s);
+    if (Number.isNaN(hours) || Number.isNaN(minutes) || Number.isNaN(seconds)) {
+      return;
+    }
     const newDate = new Date(selectedDate);
-    newDate.setHours(hours, minutes, seconds);
-
+    newDate.setHours(hours, minutes, seconds, 0);
     setSelectedDate(newDate);
-    if (onChange) onChange(newDate);
+    onChange?.(newDate);
   };
 
   const handleCurrent = () => {
@@ -123,7 +125,7 @@ export function DateTimePicker({
                 className="w-40 justify-between font-normal flex items-center"
               >
                 <span className="truncate">
-                  {selectedDate
+                  {selectedDate && !isNaN(selectedDate.getTime())
                     ? format(selectedDate, t("dt_format"), {
                         locale: isEn ? enUS : zhCN,
                       })
@@ -187,7 +189,11 @@ export function DateTimePicker({
               type="time"
               id="time-picker"
               step="1"
-              value={selectedDate ? format(selectedDate, "HH:mm:ss") : ""}
+              value={
+                selectedDate && !isNaN(selectedDate.getTime())
+                  ? format(selectedDate, "HH:mm:ss")
+                  : ""
+              }
               onChange={handleTimeChange}
               className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />
