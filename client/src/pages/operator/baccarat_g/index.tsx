@@ -16,36 +16,13 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { SettingMenu } from "@/components/shared/SettingMenu";
 import { ChangeDialog } from "@/components/shared/ChangeDialog";
+import { EditDialog } from "@/components/shared/EditDialog";
+import CardInputPanel from "@/components/shared/CardInputPanel";
 
-type PlayerCardPayload = {
-  p1?: string | null;
-  p2?: string | null;
-  p3?: string | null;
+type ScannerPayload = {
+  cardCode: string;
+  position: 1 | 2 | 3 | 4 | 5 | 6;
 };
-
-type BankerCardPayload = {
-  b1?: string | null;
-  b2?: string | null;
-  b3?: string | null;
-};
-
-/* ----------------------------- CARD UTILITIES ------------------------------ */
-const suits = ["S", "H", "C", "D"];
-const ranks = [
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "J",
-  "Q",
-  "K",
-];
 
 const Index = () => {
   const navigate = useNavigate();
@@ -81,6 +58,11 @@ const Index = () => {
   const [time, setTime] = useState(new Date());
   const dateStr = time.toISOString().split("T")[0];
   const timeStr = time.toLocaleTimeString("en-GB");
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [isManualCardInput, setIsManualCardInput] = useState(false);
+  const [selectedSuit, setSelectedSuit] = useState<string | null>(null);
+  const [manualCards, setManualCards] = useState<string[]>([]);
+  const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -197,19 +179,239 @@ const Index = () => {
     updateGameRoundStatus("dealing");
     socket.emit(`desk:${desk?.id}:status`, "dealing");
     setTimer(0);
-
-    dealCardsProcess();
   };
 
   /* ======================= DEAL + DRAW PROCESS ======================= */
+  const handleSelectCard = (
+    rankLabel?: string,
+    scannerCard?: ScannerPayload
+  ) => {
+    if (isFinishedRef.current || isFinished || (!selectedSuit && !scannerCard))
+      return;
 
-  const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
+    let card: string;
 
-  const drawRandomCard = (deck: string[]) => {
-    const index = Math.floor(Math.random() * deck.length);
-    const card = deck[index];
-    deck.splice(index, 1);
-    return card;
+    if (scannerCard) {
+      card = scannerCard.cardCode;
+    } else {
+      if (!selectedSuit || !rankLabel) return;
+      const rankMap: Record<string, string> = { A: "1" };
+      const rank = rankMap[rankLabel] ?? rankLabel;
+      card = `${selectedSuit}${rank}`;
+    }
+
+    setManualCards((prev) => {
+      const next = [...prev];
+
+      if (scannerCard) {
+        const posIndex = scannerCard.position - 1;
+        next[posIndex] = card;
+      } else {
+        const targetIndex = getNextManualIndex(next);
+
+        if (targetIndex === -1) {
+          toast.warning("当前无需补牌");
+          return prev;
+        }
+
+        next[targetIndex] = card;
+      }
+
+      setPlayerCards([next[1] ?? "back", next[0] ?? "back"]);
+
+      setBankerCards([next[3] ?? "back", next[2] ?? "back"]);
+
+      setPlayerDraw(next[4] ?? null);
+      setBankerDraw(next[5] ?? null);
+
+      socket.emit(`desk:${desk?.id}:dealCard`, {
+        cards: {
+          player: {
+            p1: next[0] ?? null,
+            p2: next[1] ?? null,
+            p3: next[4] ?? null,
+          },
+          banker: {
+            b1: next[2] ?? null,
+            b2: next[3] ?? null,
+            b3: next[5] ?? null,
+          },
+        },
+      });
+
+      const pCards = [next[0], next[1]].filter(Boolean) as string[];
+      const bCards = [next[2], next[3]].filter(Boolean) as string[];
+
+      const pTotal =
+        pCards.reduce((s, c) => s + baccaratPoint(getRank(c)), 0) % 10;
+      const bTotal =
+        bCards.reduce((s, c) => s + baccaratPoint(getRank(c)), 0) % 10;
+
+      const hasP1 = !!next[0];
+      const hasP2 = !!next[1];
+      const hasB1 = !!next[2];
+      const hasB2 = !!next[3];
+      const hasP3 = !!next[4];
+      const hasB3 = !!next[5];
+
+      if (hasP1 && hasP2 && hasB1 && hasB2) {
+        if (pTotal >= 8 || bTotal >= 8) {
+          setIsFinished(true);
+          return next;
+        }
+
+        /* -------- PLAYER DRAW DECISION -------- */
+        const playerShouldDraw = shouldPlayerDraw(pTotal);
+
+        if (!playerShouldDraw) {
+          const bankerShouldDraw = shouldBankerDraw(bTotal, null);
+
+          if (!bankerShouldDraw) {
+            setIsFinished(true);
+            return next;
+          }
+        }
+      }
+
+      /* -------- PLAYER 3RD CARD EXISTS -------- */
+      if (hasP3 && !hasB3) {
+        const p3Val = baccaratPoint(getRank(next[4]));
+        const bankerShouldDraw = shouldBankerDraw(bTotal, p3Val);
+
+        if (!bankerShouldDraw) {
+          setIsFinished(true);
+          return next;
+        }
+      }
+
+      if (hasB3) {
+        setIsFinished(true);
+      }
+
+      return next;
+    });
+  };
+
+  const getNextManualIndex = (cards: string[]) => {
+    const [p1, p2, b1, b2, p3, b3] = cards;
+
+    if (!p1) return 0;
+    if (!p2) return 1;
+    if (!b1) return 2;
+    if (!b2) return 3;
+
+    const pTotal =
+      (baccaratPoint(getRank(p1)) + baccaratPoint(getRank(p2))) % 10;
+
+    const bTotal =
+      (baccaratPoint(getRank(b1)) + baccaratPoint(getRank(b2))) % 10;
+
+    if (pTotal >= 8 || bTotal >= 8) return -1;
+
+    /* ---------- PLAYER DRAW ---------- */
+    if (!p3) {
+      if (shouldPlayerDraw(pTotal)) {
+        return 4;
+      }
+      if (shouldBankerDraw(bTotal, null)) {
+        return 5;
+      }
+      return -1;
+    }
+
+    /* ---------- BANKER DRAW ---------- */
+    if (!b3) {
+      const p3Val = baccaratPoint(getRank(p3));
+      if (shouldBankerDraw(bTotal, p3Val)) {
+        return 5;
+      }
+      return -1;
+    }
+
+    return -1;
+  };
+
+  const shouldPlayerDraw = (pTotal: number) => pTotal <= 5;
+
+  const shouldBankerDraw = (bTotal: number, p3: number | null) => {
+    if (p3 === null) return bTotal <= 5;
+
+    if (bTotal <= 2) return true;
+    if (bTotal === 3 && p3 !== 8) return true;
+    if (bTotal === 4 && p3 >= 2 && p3 <= 7) return true;
+    if (bTotal === 5 && p3 >= 4 && p3 <= 7) return true;
+    if (bTotal === 6 && p3 >= 6 && p3 <= 7) return true;
+
+    return false;
+  };
+
+  const handleDeleteLastCard = () => {
+    setIsFinished(false);
+
+    setManualCards((prev) => {
+      if (!prev.length) return prev;
+
+      const next = [...prev];
+
+      const lastIndex = [...next]
+        .map((c, i) => (c ? i : -1))
+        .filter((i) => i !== -1)
+        .pop();
+
+      if (lastIndex === undefined) return prev;
+
+      let deletedPosition: "p1" | "p2" | "b1" | "b2" | "p3" | "b3";
+
+      switch (lastIndex) {
+        case 0:
+          deletedPosition = "p1";
+          break;
+        case 1:
+          deletedPosition = "p2";
+          break;
+        case 2:
+          deletedPosition = "b1";
+          break;
+        case 3:
+          deletedPosition = "b2";
+          break;
+        case 4:
+          deletedPosition = "p3";
+          break;
+        case 5:
+          deletedPosition = "b3";
+          break;
+        default:
+          return prev;
+      }
+
+      next.splice(lastIndex, 1);
+
+      setPlayerCards(["back", "back"]);
+      setBankerCards(["back", "back"]);
+      setPlayerDraw(null);
+      setBankerDraw(null);
+
+      next.forEach((card, index) => {
+        if (!card) return;
+
+        if (index === 0 || index === 1) {
+          setPlayerCards((p) => (index === 0 ? ["back", card] : [card, p[1]]));
+        } else if (index === 2 || index === 3) {
+          setBankerCards((b) => (index === 2 ? ["back", card] : [card, b[1]]));
+        } else if (index === 4) {
+          setPlayerDraw(card);
+        } else if (index === 5) {
+          setBankerDraw(card);
+        }
+      });
+
+      socket.emit(`desk:${desk?.id}:deleteLastCard`, {
+        position: deletedPosition,
+      });
+
+      return next;
+    });
   };
 
   const baccaratPoint = (rank: string) => {
@@ -220,147 +422,19 @@ const Index = () => {
     return card.slice(1);
   };
 
-  const sendCardToUsers = (
-    player: PlayerCardPayload,
-    banker: BankerCardPayload
-  ) => {
-    socket.emit(`desk:${desk?.id}:dealCard`, {
-      cards: {
-        player: {
-          p1: player.p1 ?? null,
-          p2: player.p2 ?? null,
-          p3: player.p3 ?? null,
-        },
-        banker: {
-          b1: banker.b1 ?? null,
-          b2: banker.b2 ?? null,
-          b3: banker.b3 ?? null,
-        },
-      },
-    });
-  };
-
-  const dealCardsProcess = async () => {
-    const deck: string[] = [];
-    const playerCardState: PlayerCardPayload = {};
-    const bankerCardState: BankerCardPayload = {};
-    suits.forEach((s) => ranks.forEach((r) => deck.push(`${s}${r}`)));
-
-    /* ---- 1st card → PLAYER ---- */
-    const p1 = drawRandomCard(deck);
-    await delay(3000);
-    setPlayerCards(["back", p1]);
-
-    playerCardState.p1 = p1;
-    sendCardToUsers(playerCardState, bankerCardState);
-
-    /* ---- 2nd card → PLAYER ---- */
-    const p2 = drawRandomCard(deck);
-    await delay(3000);
-    setPlayerCards([p2, p1]);
-
-    playerCardState.p2 = p2;
-    sendCardToUsers(playerCardState, bankerCardState);
-
-    /* ---- 3rd card → BANKER ---- */
-    const b1 = drawRandomCard(deck);
-    await delay(3000);
-    setBankerCards(["back", b1]);
-
-    bankerCardState.b1 = b1;
-    sendCardToUsers(playerCardState, bankerCardState);
-
-    /* ---- 4th card → BANKER ---- */
-    const b2 = drawRandomCard(deck);
-    await delay(3000);
-    setBankerCards([b2, b1]);
-
-    bankerCardState.b2 = b2;
-    sendCardToUsers(playerCardState, bankerCardState);
-
-    /* ---------------- CALCULATE TOTALS ---------------- */
-    let pTotal = (baccaratPoint(getRank(p1)) + baccaratPoint(getRank(p2))) % 10;
-    let bTotal = (baccaratPoint(getRank(b1)) + baccaratPoint(getRank(b2))) % 10;
-
-    /* ------------ NATURAL RULE: If 8 or 9 → STOP ------------ */
-    if (pTotal >= 8 || bTotal >= 8) {
-      // No drawing for anyone
-      finishRound([p1, p2], [b1, b2], pTotal, bTotal);
-      return;
-    }
-
-    /* ---------------- DRAW LOGIC ---------------- */
-    let p3: string | null = null;
-    let b3: string | null = null;
-
-    /* -------- PLAYER DRAW RULE -------- */
-    if (pTotal <= 5) {
-      p3 = drawRandomCard(deck);
-      await delay(3000);
-      setPlayerDraw(p3);
-
-      playerCardState.p3 = p3;
-      sendCardToUsers(playerCardState, bankerCardState);
-
-      pTotal = (pTotal + baccaratPoint(getRank(p3))) % 10;
-    }
-
-    /* -------- BANKER DRAW RULE -------- */
-    /* If player does NOT draw */
-    if (!p3) {
-      if (bTotal <= 5) {
-        b3 = drawRandomCard(deck);
-        await delay(3000);
-        setBankerDraw(b3);
-
-        bankerCardState.b3 = b3;
-        sendCardToUsers(playerCardState, bankerCardState);
-
-        bTotal = (bTotal + baccaratPoint(getRank(b3))) % 10;
-      }
-    } else {
-      /* BANKER draws depending on PLAYER 3rd card */
-      const p3Val = baccaratPoint(getRank(p3));
-
-      if (
-        bTotal <= 2 ||
-        (bTotal === 3 && p3Val !== 8) ||
-        (bTotal === 4 && p3Val >= 2 && p3Val <= 7) ||
-        (bTotal === 5 && p3Val >= 4 && p3Val <= 7) ||
-        (bTotal === 6 && p3Val >= 6 && p3Val <= 7)
-      ) {
-        b3 = drawRandomCard(deck);
-        await delay(3000);
-        setBankerDraw(b3);
-
-        bankerCardState.b3 = b3;
-        sendCardToUsers(playerCardState, bankerCardState);
-
-        bTotal = (bTotal + baccaratPoint(getRank(b3))) % 10;
-      }
-    }
-
-    /* ---------------- END ROUND ---------------- */
-    finishRound(
-      [p1, p2, p3].filter(Boolean) as string[],
-      [b1, b2, b3].filter(Boolean) as string[],
-      pTotal,
-      bTotal
-    );
-  };
-
   /* -------------------------- CALCULATE RESULT -------------------------- */
-
-  const finishRound = async (
-    pCards: string[],
-    bCards: string[],
-    pTotal: number,
-    bTotal: number
-  ) => {
+  const finishBaccaratRound = async () => {
     if (isFinishedRef.current) return;
     isFinishedRef.current = true;
 
-    /* ------------ FINAL RESULT (P / B / T) ------------ */
+    const pCards = manualCards.filter((_, i) => i === 0 || i === 1 || i === 4);
+    const bCards = manualCards.filter((_, i) => i === 2 || i === 3 || i === 5);
+
+    const pTotal =
+      pCards.reduce((s, c) => s + baccaratPoint(getRank(c)), 0) % 10;
+    const bTotal =
+      bCards.reduce((s, c) => s + baccaratPoint(getRank(c)), 0) % 10;
+
     let finalResult = "";
     if (pTotal > bTotal) finalResult = "player";
     else if (bTotal > pTotal) finalResult = "banker";
@@ -398,6 +472,10 @@ const Index = () => {
     setRoundResult({ key: resultString });
     setStatus("finished");
     setProgressTimer(5);
+    setIsManualCardInput(false);
+    setManualCards([]);
+    setSelectedSuit(null);
+    setIsFinished(false);
 
     const interval = setInterval(() => {
       setProgressTimer((prev) => {
@@ -446,6 +524,11 @@ const Index = () => {
       console.error("Create result error:", err);
       toast.error("Result save failed");
     }
+  };
+
+  const confirmEdit = async () => {
+    setEditDialogOpen(false);
+    setIsManualCardInput(true);
   };
 
   useEffect(() => {
@@ -505,7 +588,7 @@ const Index = () => {
 
           {/* CARD TABLE */}
           <div className="relative bg-[#0b3d0b] h-[900px] flex flex-col justify-start pt-16">
-            <div className="flex items-center justify-center gap-20">
+            <div className="flex items-center justify-center gap-20 mb-10">
               {/* BANKER */}
               <div className="flex gap-6">
                 <div className="w-32 h-32 border-[8px] border-red-600 text-red-600 rounded-full flex justify-center items-center text-[80px] font-bold">
@@ -606,6 +689,45 @@ const Index = () => {
                   );
                 })()}
             </div>
+
+            {isManualCardInput ? (
+              <CardInputPanel
+                selectedSuit={selectedSuit}
+                status={status}
+                onSuit={setSelectedSuit}
+                onRank={handleSelectCard}
+                onDelete={handleDeleteLastCard}
+                canFinish={isFinished}
+                onFinish={finishBaccaratRound}
+              />
+            ) : status === "dealing" ? (
+              <div className="flex items-center justify-end w-full gap-2">
+                <Button
+                  variant="info"
+                  className="text-3xl py-6"
+                  onClick={handleDeleteLastCard}
+                >
+                  清除一张
+                </Button>
+
+                <Button
+                  variant="info"
+                  onClick={() => setEditDialogOpen(true)}
+                  className="text-3xl py-6"
+                >
+                  修改
+                </Button>
+
+                <Button
+                  variant="info"
+                  hidden={!isFinished}
+                  onClick={() => finishBaccaratRound()}
+                  className="text-2xl px-6 py-7"
+                >
+                  派彩
+                </Button>
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -710,6 +832,12 @@ const Index = () => {
             </div>
           </div>
         </div>
+
+        <EditDialog
+          open={editDialogOpen}
+          onConfirm={confirmEdit}
+          onCancel={() => setEditDialogOpen(false)}
+        />
 
         <ChangeDialog
           open={changeDialogOpen}

@@ -46,7 +46,7 @@ module.exports = {
         game: "BACCARAT",
         name: "G05",
         baccarat_type: "G",
-        desk_no: 4,
+        desk_no: 5,
         position: 7,
       },
       {
@@ -80,7 +80,7 @@ module.exports = {
       { game: "LONGHU", name: "G11", desk_no: 11, position: 12 },
       { game: "LONGHU", name: "G12", desk_no: 12, position: 13 },
       { game: "LONGHU", name: "G13", desk_no: 13, position: 14 },
-      { game: "LONGHU", name: "G15", desk_no: 14, position: 15 },
+      { game: "LONGHU", name: "G15", desk_no: 15, position: 15 },
     ];
 
     const desksToInsert = [];
