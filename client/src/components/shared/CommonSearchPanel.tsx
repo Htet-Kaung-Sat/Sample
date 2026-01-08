@@ -4,6 +4,7 @@ import { Label } from "@radix-ui/react-dropdown-menu";
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getBusinessStartDate, getBusinessEndDate } from "@/utils/BusinessDate";
 
 type QuickDateRange =
   | "yesterday"
@@ -57,31 +58,20 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
   const [activeRangeButton, setActiveRangeButton] =
     useState<QuickDateRange>(initialRange);
 
-  const setStartOfCustomDay = useCallback((d: Date): Date => {
-    const newDate = new Date(d);
-    newDate.setHours(7, 0, 0, 0);
-    return newDate;
+  const setStartOfCustomDay = useCallback((d: Date, event: string) => {
+    return getBusinessStartDate(d, event);
   }, []);
 
-  const setEndOfCustomDay = useCallback((d: Date): Date => {
-    const newDate = new Date(d);
-    newDate.setDate(newDate.getDate() + 1);
-    newDate.setHours(6, 59, 59, 999);
-    return newDate;
+  const setEndOfCustomDay = useCallback((d: Date, event: string) => {
+    return getBusinessEndDate(d, event);
   }, []);
 
   const getInitialDates = useCallback(() => {
     const now = new Date();
     let initialStart = new Date(now);
     let initialEnd = new Date(now);
-
-    if (includeTime) {
-      initialStart = setStartOfCustomDay(initialStart);
-      initialEnd = setEndOfCustomDay(initialEnd);
-    } else {
-      initialStart.setHours(0, 0, 0, 0);
-      initialEnd.setHours(0, 0, 0, 0);
-    }
+    initialStart = setStartOfCustomDay(initialStart, "today");
+    initialEnd = setEndOfCustomDay(initialEnd, "today");
     return { initialStart, initialEnd };
   }, [includeTime, setStartOfCustomDay, setEndOfCustomDay]);
 
@@ -98,112 +88,40 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
       let start = new Date(now);
       let end = new Date(now);
 
-      if (!includeTime) {
-        start.setHours(0, 0, 0, 0);
-        end.setHours(0, 0, 0, 0);
-      }
-
       switch (rangeType) {
         case "yesterday": {
-          start.setDate(now.getDate() - 1);
-          end.setDate(now.getDate() - 1);
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            end = setEndOfCustomDay(end);
-          } else {
-            end.setDate(end.getDate() + 1);
-          }
+          start = setStartOfCustomDay(start, "yesterday");
+          end = setEndOfCustomDay(end, "yesterday");
           break;
         }
         case "today": {
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            end = setEndOfCustomDay(end);
-          } else {
-            start.setHours(0, 0, 0, 0);
-            end.setDate(now.getDate() + 1);
-            end.setHours(0, 0, 0, 0);
-          }
+          start = setStartOfCustomDay(start, "today");
+          end = setEndOfCustomDay(start, "today");
           break;
         }
         case "thisWeek": {
-          const dayOfWeek = now.getDay();
-          const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-          start.setDate(now.getDate() - diffToMonday);
-
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            const endOfWeek = new Date(start);
-            endOfWeek.setDate(start.getDate() + 6);
-            end = setEndOfCustomDay(endOfWeek);
-          } else {
-            start.setHours(0, 0, 0, 0);
-            end.setDate(start.getDate() + 7);
-            end.setHours(0, 0, 0, 0);
-          }
+          start = setStartOfCustomDay(start, "thisWeek");
+          end = setEndOfCustomDay(end, "thisWeek");
           break;
         }
         case "lastWeek": {
-          const dayOfWeek = now.getDay();
-          const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-          start.setDate(now.getDate() - diffToMonday - 7);
-
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            const endOfLastWeek = new Date(start);
-            endOfLastWeek.setDate(start.getDate() + 6);
-            end = setEndOfCustomDay(endOfLastWeek);
-          } else {
-            start.setHours(0, 0, 0, 0);
-            end.setDate(start.getDate() + 7);
-            end.setHours(0, 0, 0, 0);
-          }
+          start = setStartOfCustomDay(start, "lastWeek");
+          end = setEndOfCustomDay(end, "lastWeek");
           break;
         }
         case "thisMonth": {
-          start.setDate(1);
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            const endOfMonth = new Date(
-              now.getFullYear(),
-              now.getMonth() + 1,
-              0
-            );
-            end = setEndOfCustomDay(endOfMonth);
-          } else {
-            start.setHours(0, 0, 0, 0);
-            end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-            end.setHours(0, 0, 0, 0);
-          }
+          start = setStartOfCustomDay(start, "thisMonth");
+          end = setEndOfCustomDay(end, "thisMonth");
           break;
         }
         case "lastMonth": {
-          start.setMonth(now.getMonth() - 1);
-          start.setDate(1);
-
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            const endOfLastMonth = new Date(
-              now.getFullYear(),
-              now.getMonth(),
-              0
-            );
-            end = setEndOfCustomDay(endOfLastMonth);
-          } else {
-            start.setHours(0, 0, 0, 0);
-            end = new Date(now.getFullYear(), now.getMonth(), 1);
-            end.setHours(0, 0, 0, 0);
-          }
+          start = setStartOfCustomDay(start, "lastMonth");
+          end = setEndOfCustomDay(end, "lastMonth");
           break;
         }
         default: {
-          if (includeTime) {
-            start = setStartOfCustomDay(start);
-            end = setEndOfCustomDay(end);
-          } else {
-            start.setHours(0, 0, 0, 0);
-            end.setHours(0, 0, 0, 0);
-          }
+          start = setStartOfCustomDay(start, "today");
+          end = setEndOfCustomDay(start, "today");
           break;
         }
       }

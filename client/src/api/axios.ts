@@ -18,7 +18,11 @@ const CHECK_INSTANCE = axios.create({
 });
 
 export const handleGlobalLogout = async () => {
-  localStorage.clear();
+  Object.keys(localStorage).forEach((key) => {
+    if (key !== "rememberedAccount") {
+      localStorage.removeItem(key);
+    }
+  });
   const path = window.location.pathname;
   if (path.includes("/admin")) {
     i18n.changeLanguage("zh");
