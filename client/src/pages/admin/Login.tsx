@@ -7,18 +7,26 @@ import { TypographyH1 } from "@/components/ui/typographyH1";
 import { getDeviceInfo } from "@/utils/DeviceInfo";
 import { getPublicIp } from "@/utils/PublicIp";
 import { AxiosError } from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const navigate = useNavigate();
-  const [remember, setRemember] = useState(false);
+
+  useEffect(() => {
+    const savedAccount = localStorage.getItem("rememberedAccount");
+    if (savedAccount) {
+      setAccount(savedAccount);
+      setRemember(true);
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,6 +54,11 @@ const Login = () => {
         setErrorMessage("帐号密码错误");
         setErrorDialogOpen(true);
       }
+    }
+    if (remember) {
+      localStorage.setItem("rememberedAccount", account);
+    } else {
+      localStorage.removeItem("rememberedAccount");
     }
   };
 
@@ -105,7 +118,7 @@ const Login = () => {
                 <input
                   type="checkbox"
                   checked={remember}
-                  onChange={() => setRemember(!remember)}
+                  onChange={(e) => setRemember(e.target.checked)}
                   className="w-6 h-6"
                 />
                 <span>记住我</span>

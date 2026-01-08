@@ -119,7 +119,11 @@ const Navbar = () => {
       <ConfirmDialog
         open={successDialogOpen}
         onClose={async () => {
-          localStorage.clear();
+          Object.keys(localStorage).forEach((key) => {
+            if (key !== "rememberedAccount") {
+              localStorage.removeItem(key);
+            }
+          });
           i18n.changeLanguage("zh");
           setSuccessDialogOpen(false);
           navigate("/admin/login");

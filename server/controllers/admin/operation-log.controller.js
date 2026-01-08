@@ -183,6 +183,9 @@ const createOperationLog = async(t, logData)=>{
           }
           if (removedIds.length > 0) {
             const removedStr = await formatLimits(removedIds);
+            if(addedIds.length === 0) {
+              changes += `，<br />`;
+            }
             changes += `削除投注区间:<br />${removedStr}<br />`;
           }
         } else if (newData.role_name === "member") {
