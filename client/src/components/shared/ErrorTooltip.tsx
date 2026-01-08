@@ -29,7 +29,7 @@ export default function ErrorTooltip({ error, children }: ErrorTooltipProps) {
       {error && (
         <TooltipContent
           side="top"
-          sideOffset={-5}
+          sideOffset={2}
           align="end"
           className="
             backdrop-blur-md

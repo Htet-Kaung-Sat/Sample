@@ -4,6 +4,7 @@ import { Label } from "@radix-ui/react-dropdown-menu";
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getBusinessStartDate, getBusinessEndDate } from "@/utils/BusinessDate";
 
 type QuickDateRange =
   | "yesterday"
@@ -57,17 +58,13 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
   const [activeRangeButton, setActiveRangeButton] =
     useState<QuickDateRange>(initialRange);
 
-  const setStartOfCustomDay = useCallback((d: Date): Date => {
-    const newDate = new Date(d);
-    newDate.setHours(7, 0, 0, 0);
-    return newDate;
+  const setStartOfCustomDay = useCallback((d: Date) => {
+    return getBusinessStartDate(d);
   }, []);
 
-  const setEndOfCustomDay = useCallback((d: Date): Date => {
-    const newDate = new Date(d);
-    newDate.setDate(newDate.getDate() + 1);
-    newDate.setHours(6, 59, 59, 999);
-    return newDate;
+  const setEndOfCustomDay = useCallback((d: Date) => {
+    const businessStart = getBusinessStartDate(d);
+    return getBusinessEndDate(businessStart);
   }, []);
 
   const getInitialDates = useCallback(() => {
@@ -106,10 +103,9 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
       switch (rangeType) {
         case "yesterday": {
           start.setDate(now.getDate() - 1);
-          end.setDate(now.getDate() - 1);
           if (includeTime) {
             start = setStartOfCustomDay(start);
-            end = setEndOfCustomDay(end);
+            end = setEndOfCustomDay(start);
           } else {
             end.setDate(end.getDate() + 1);
           }
@@ -118,7 +114,7 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
         case "today": {
           if (includeTime) {
             start = setStartOfCustomDay(start);
-            end = setEndOfCustomDay(end);
+            end = setEndOfCustomDay(start);
           } else {
             start.setHours(0, 0, 0, 0);
             end.setDate(now.getDate() + 1);
