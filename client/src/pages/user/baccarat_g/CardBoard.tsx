@@ -67,6 +67,34 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   useEffect(() => {
     if (!desk) return;
 
+    const event = `desk:${desk.id}:deleteLastCard`;
+
+    socket.on(event, ({ position }) => {
+      if (!position) return;
+
+      if (position.startsWith("p")) {
+        setPlayerCards((prev) => ({
+          ...prev,
+          [position]: null,
+        }));
+      }
+
+      if (position.startsWith("b")) {
+        setBankerCards((prev) => ({
+          ...prev,
+          [position]: null,
+        }));
+      }
+    });
+
+    return () => {
+      socket.off(event);
+    };
+  }, [desk]);
+
+  useEffect(() => {
+    if (!desk) return;
+
     const resultEvent = `desk:${desk.id}:updateResult`;
 
     socket.on(resultEvent, (result: string) => {
