@@ -5,6 +5,7 @@ import {
   getGameInfos,
   updateGameRound,
 } from "@/api/operator";
+import CardInputPanel from "@/components/shared/CardInputPanel";
 import { ChangeDialog } from "@/components/shared/ChangeDialog";
 import { EditDialog } from "@/components/shared/EditDialog";
 import { SettingMenu } from "@/components/shared/SettingMenu";
@@ -12,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { TypographyH4 } from "@/components/ui/typographyH4";
 import { useLoading } from "@/contexts/LoadingContext";
 import { disconnectSocket, getSocket } from "@/lib/socket";
-import { cn } from "@/lib/utils";
 import { Desk, GameRound, UserNetAmount } from "@/types";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -98,7 +98,7 @@ const Index = () => {
   const [progressTimer, setProgressTimer] = useState(0);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [changeDialogOpen, setChangeDialogOpen] = useState(false);
-  const [shoeMode, setShoeMode] = useState(false);
+  const [isManualCardInput, setIsManualCardInput] = useState(false);
 
   /* ---------------- CARD DISPLAY STATES ---------------- */
   const [cards, setCards] = useState<Record<Seat, string[]>>({
@@ -457,7 +457,7 @@ const Index = () => {
       })),
     });
 
-    setShoeMode(false);
+    setIsManualCardInput(false);
     setDealOrder([]);
     setDealPointer(0);
     setSelectedSuit(null);
@@ -542,7 +542,7 @@ const Index = () => {
 
   const confirmEdit = async () => {
     setEditDialogOpen(false);
-    setShoeMode(true);
+    setIsManualCardInput(true);
   };
 
   useEffect(() => {
@@ -662,8 +662,8 @@ const Index = () => {
               </div>
             </div>
 
-            {shoeMode ? (
-              <ShoePanel
+            {isManualCardInput ? (
+              <CardInputPanel
                 selectedSuit={selectedSuit}
                 status={status}
                 onSuit={setSelectedSuit}
@@ -783,101 +783,3 @@ const Index = () => {
 };
 
 export default Index;
-
-const ShoePanel = ({
-  selectedSuit,
-  status,
-  onSuit,
-  onRank,
-  onDelete,
-  canFinish,
-  onFinish,
-}: {
-  selectedSuit: string | null;
-  status: "active" | "betting" | "dealing" | "finished";
-  onSuit: (s: string) => void;
-  onRank: (r: string) => void;
-  onDelete: () => void;
-  canFinish: boolean;
-  onFinish: () => void;
-}) => {
-  const suits = [
-    { key: "S", label: "♠", color: "text-black" },
-    { key: "H", label: "♥", color: "text-red-600" },
-    { key: "C", label: "♣", color: "text-black" },
-    { key: "D", label: "♦", color: "text-red-600" },
-  ];
-  const ranks = [
-    "A",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "7",
-    "8",
-    "9",
-    "10",
-    "J",
-    "Q",
-    "K",
-  ];
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center">
-        <div className="flex gap-4 justify-center flex-1">
-          {suits.map((s) => {
-            const isSelected = selectedSuit === s.key;
-
-            return (
-              <Button
-                key={s.key}
-                variant={isSelected ? "ghost" : "success"}
-                className={cn(
-                  "text-5xl px-6 py-7",
-                  s.color,
-                  isSelected && "ring-4 ring-white"
-                )}
-                onClick={() => onSuit(s.key)}
-              >
-                {s.label}
-              </Button>
-            );
-          })}
-        </div>
-
-        <Button
-          variant="info"
-          className="text-2xl px-6 py-7 ml-auto"
-          disabled={status !== "dealing"}
-          onClick={onDelete}
-        >
-          清除一张
-        </Button>
-      </div>
-
-      {/* Ranks */}
-      <div className="grid grid-cols-14 gap-2">
-        {ranks.map((r) => (
-          <Button
-            variant="success"
-            key={r}
-            className="text-4xl py-7 text-black"
-            onClick={() => onRank(r)}
-          >
-            {r}
-          </Button>
-        ))}
-        <Button
-          variant="info"
-          disabled={!canFinish}
-          onClick={onFinish}
-          className="text-2xl px-6 py-7"
-        >
-          派彩
-        </Button>
-      </div>
-    </div>
-  );
-};
