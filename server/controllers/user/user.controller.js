@@ -8,8 +8,6 @@ const {
   Transaction,
   sequelize,
 } = require("../../models");
-const { Sequelize } = require("sequelize");
-const { v4: uuidv4 } = require("uuid");
 const { response } = require("../../utils/response.js");
 const {
   updateGameRoundSchema,
@@ -33,71 +31,29 @@ const getResultsByDesk = async (req, res) => {
 };
 
 const createBetResult = async (req, res) => {
-  const t = await sequelize.transaction({
-    isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.READ_COMMITTED,
-  });
-
+  const t = await sequelize.transaction();
   try {
     const { last_round, ip_address, bets } = req.body;
     const user_id = req.user.id;
 
-    if (!bets?.length) {
-      throw new Error("Empty bet payload");
-    }
+    const user = await User.findByPk(user_id, { transaction: t });
 
-    const user = await User.findByPk(user_id, {
-      transaction: t,
-      lock: t.LOCK.UPDATE,
-    });
-
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    const existingBet = await Bet.findOne({
+    let bet = await Bet.findOne({
       where: { round_id: last_round, user_id },
       transaction: t,
       lock: t.LOCK.UPDATE,
     });
 
-    if (existingBet) {
-      const existingResults = await BetResult.count({
-        where: { bet_id: existingBet.id },
-        transaction: t,
-      });
-
-      if (existingResults > 0) {
-        throw new Error("Bet already submitted for this round");
-      }
-    }
-
-    const totalBetAmount = bets.reduce((sum, b) => sum + Number(b.amount), 0);
-
-    if (user.balance < totalBetAmount) {
-      throw new Error("Insufficient balance");
-    }
-
-    const bet =
-      existingBet ||
-      (await Bet.create(
-        {
-          round_id: last_round,
-          user_id,
-          ip_address,
-        },
+    if (!bet) {
+      bet = await Bet.create(
+        { round_id: last_round, user_id, ip_address },
         { transaction: t }
-      ));
-
-    let runningBalance = Number(user.balance);
-
+      );
+    }
     for (const b of bets) {
-      if (!b.result_id || !b.amount || b.amount <= 0) {
-        throw new Error("Invalid bet payload");
-      }
 
       const betResult = await BetResult.create(
         {
-          order_number: uuidv4(),
           bet_id: bet.id,
           result_id: b.result_id,
           amount: b.amount,
@@ -107,35 +63,26 @@ const createBetResult = async (req, res) => {
         { transaction: t }
       );
 
-      if (!betResult?.id) {
-        throw new Error("Failed to create BetResult");
-      }
-
-      const afterAmount = runningBalance - b.amount;
+      const after_amount = user.balance - b.amount;
 
       await Transaction.create(
         {
           bet_result_id: betResult.id,
           transaction_type: "betting",
-          before_amount: runningBalance,
-          after_amount: afterAmount,
+          before_amount: user.balance,
+          after_amount,
         },
         { transaction: t }
       );
 
-      runningBalance = afterAmount;
+      await user.update({ balance: after_amount }, { transaction: t });
     }
 
-    await user.update({ balance: runningBalance }, { transaction: t });
-
     await t.commit();
-
-    return response(res, 200, true, "Bet placed successfully", {
-      balance: runningBalance,
-    });
+    return response(res, 200, true, "Bet results saved successfully");
   } catch (error) {
     await t.rollback();
-    return response(res, 400, false, error.message);
+    response(res, 500, false, "Server error", { error: error.message });
   }
 };
 

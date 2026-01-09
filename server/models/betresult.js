@@ -24,11 +24,6 @@ module.exports = (sequelize, DataTypes) => {
     {
       result_id: DataTypes.INTEGER,
       bet_id: DataTypes.INTEGER,
-      order_number: {
-        type: DataTypes.STRING(8),
-        allowNull: false,
-        unique: true,
-      },
       amount: DataTypes.INTEGER,
       actual_win_lose_amount: DataTypes.INTEGER,
       win_lose_flg: DataTypes.BOOLEAN,
