@@ -44,5 +44,10 @@ module.exports = function gameSocket(io, socket) {
 
       io.emit(`desk:${deskId}:user:${userId}:net-amount`, payload);
     }
+
+    if (event.startsWith("desk:") && event.endsWith(":invalid-game")) {
+      const deskId = event.split(":")[1];
+      io.emit(`desk:${deskId}:invalid-game`);
+    }
   });
 };
