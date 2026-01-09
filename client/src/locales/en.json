@@ -1,5 +1,5 @@
 {
-  "dashboard": "New Kinpo",
+  "dashboard": "Sample",
   "permission_management": "Permission Management",
   "personnel_management1": "Personnel Management",
   "report_management": "Report Management",
@@ -104,6 +104,7 @@
   "dialog_confirm": "Confirm",
   "dialog_cancel": "Cancel",
   "dialog_confirm_message": "Confirm Delivery",
+  "dialog_prohibited": "Account Prohibited",
   "dialog_illegal": "Illegal Intrusion",
 
   "balance": "Balance",

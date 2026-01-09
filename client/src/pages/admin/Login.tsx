@@ -65,13 +65,13 @@ const Login = () => {
   return (
     <div
       className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-        errorDialogOpen || successDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+        errorDialogOpen || successDialogOpen ? "bg-gray-200" : "bg-[#01012e]"
       }`}
     >
       {!errorDialogOpen && !successDialogOpen && (
         <div className="w-full max-w-lg">
           <TypographyH1 className="mb-6 text-center text-white mb-18">
-            新金宝
+            赌场
           </TypographyH1>
           <form onSubmit={handleLogin} className="space-y-4 text-left px-6">
             <div className="flex text-white items-center gap-3">
@@ -127,7 +127,8 @@ const Login = () => {
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold mt-6"
+              className="w-full font-bold mt-6"
+              variant="info"
             >
               送出
             </Button>

@@ -139,25 +139,25 @@ const Home = () => {
           />
         ) : (
           <>
-            <div className="bg-gradient-to-r from-[#3b2a1f] to-[#2c1f16] flex px-4 text-white shrink-0">
+            <div className="bg-gradient-to-r from-[#2840b5] to-[#01012e] flex px-4 text-white shrink-0">
               <div className="flex items-center w-full gap-1 ms-4 mb-15 mt-2">
-                <Icon icon="el:speaker" width="35" className="text-[#d29b24]" />
+                <Icon icon="el:speaker" width="35" className="text-[#0befef]" />
                 <div className="flex-1 bg-gray-900 rounded-tl-lg rounded-l-lg ms-2 px-4 overflow-hidden">
                   <span className="text-3xl whitespace-nowrap overflow-hidden text-ellipsis block animate-marquee py-1">
-                    办理；详情请您咨询客服，感谢您的支持！请以准公司官方网址：m.870213011.com、pc.870213011.com
+                    办理；详情请您咨询客服，感谢您的支持！
                   </span>
                 </div>
 
                 <div className="ml-2 flex items-center gap-1">
-                  <button className="text-[#d29b24] transform transition-transform duration-200 hover:scale-150">
+                  <button className="text-[#0befef] transform transition-transform duration-200 hover:scale-150">
                     <Icon icon="uim:calender" width="45" />
                   </button>
-                  <button className="text-[#d29b24] transform transition-transform duration-200 hover:scale-150">
+                  <button className="text-[#0befef] transform transition-transform duration-200 hover:scale-150">
                     <Icon icon="solar:question-circle-bold" width="45" />
                   </button>
                   <button
                     onClick={toggleFullScreen}
-                    className="text-[#d29b24] hover:scale-150 transition-transform"
+                    className="text-[#0befef] hover:scale-150 transition-transform"
                   >
                     <Icon
                       icon={
@@ -166,15 +166,15 @@ const Home = () => {
                       width="45"
                     />
                   </button>
-                  <button className="text-[#d29b24] transform transition-transform duration-200 hover:scale-150">
+                  <button className="text-[#0befef] transform transition-transform duration-200 hover:scale-150">
                     <Icon icon="solar:settings-bold" width="45" />
                   </button>
-                  <button className="text-[#d29b24] transform transition-transform duration-200 hover:scale-150">
+                  <button className="text-[#0befef] transform transition-transform duration-200 hover:scale-150">
                     <Icon icon="mdi:notebook-edit" width="45" />
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="text-[#d29b24] transform transition-transform duration-200 hover:scale-150"
+                    className="text-[#0befef] transform transition-transform duration-200 hover:scale-150"
                   >
                     <Icon
                       icon="material-symbols:exit-to-app-rounded"
@@ -186,7 +186,7 @@ const Home = () => {
             </div>
 
             <div className="flex flex-1 overflow-hidden">
-              <div className="bg-[#2c1f16] flex flex-col gap-3 w-[180px] shrink-0">
+              <div className="bg-[#01012e] flex flex-col gap-3 w-[180px] shrink-0">
                 <div className="flex items-center justify-center">
                   <img
                     src="/images/logo.png"
@@ -196,16 +196,16 @@ const Home = () => {
                 </div>
 
                 <div className="flex flex-col items-center gap-1">
-                  <div className="flex items-center text-sm text-yellow-200 bg-gray-900 rounded-xl w-full py-1 px-5 gap-1">
+                  <div className="flex items-center text-sm text-blue-200 bg-gray-900 rounded-xl w-full py-1 px-5 gap-1">
                     <Icon icon="ph:user-circle-fill" width="30" />
                     <span className="text-2xl">{user?.account}</span>
                   </div>
-                  <div className="flex items-center text-sm text-yellow-200 bg-gray-900 rounded-xl w-full py-1 px-5 gap-1">
+                  <div className="flex items-center text-sm text-blue-200 bg-gray-900 rounded-xl w-full py-1 px-5 gap-1">
                     <Icon icon="pepicons-pop:yen-circle-filled" width="26" />
                     <span className="text-2xl">{user?.balance}</span>
                   </div>
                 </div>
-                <div className="flex flex-col items-end me-3 gap-1 text-lg text-yellow-200">
+                <div className="flex flex-col items-end me-3 gap-1 text-lg text-blue-200">
                   <Icon
                     icon="lineicons:refresh-dollar-1"
                     width="45"
@@ -221,8 +221,8 @@ const Home = () => {
                   variant={selectedGame === null ? "default" : "secondary"}
                   className={`text-3xl p-9 text-white rounded-none rounded-tl-2xl border-none ${
                     selectedGame === 0
-                      ? "bg-yellow-600 hover:bg-yellow-700"
-                      : "bg-[#8b5e34] hover:bg-[#9a6d40]"
+                      ? "bg-blue-600 hover:bg-blue-700"
+                      : "bg-[#2840b5] hover:bg-[#2840b9]"
                   }`}
                 >
                   全部
@@ -235,8 +235,8 @@ const Home = () => {
                     variant={selectedGame === g.id ? "default" : "secondary"}
                     className={`text-3xl p-9 text-white rounded-none rounded-tl-2xl border-none ${
                       selectedGame === g.id
-                        ? "bg-yellow-600 hover:bg-yellow-700"
-                        : "bg-[#8b5e34] hover:bg-[#9a6d40]"
+                        ? "bg-blue-600 hover:bg-blue-700"
+                        : "bg-[#2840b5] hover:bg-[#2840b5]"
                     }`}
                   >
                     {g.name}
@@ -245,7 +245,7 @@ const Home = () => {
 
                 <Button
                   variant="secondary"
-                  className="text-3xl p-9 text-white rounded-none rounded-tl-2xl bg-[#8b5e34] hover:bg-[#9a6d40] border-none"
+                  className="text-3xl p-9 text-white rounded-none rounded-tl-2xl bg-[#2840b5] hover:bg-[#2840b5] border-none"
                 >
                   多台下注
                 </Button>
@@ -258,7 +258,7 @@ const Home = () => {
                 <Button
                   variant="secondary"
                   className={cn(
-                    "bg-[#8b5e34] hover:bg-[#9a6d40] text-3xl p-9 text-yellow-400 border-none",
+                    "bg-[#2840b5] hover:bg-[#2840b5] text-3xl p-9 text-blue-400 border-none",
                     "rounded-none mt-auto flex items-center justify-center gap-1"
                   )}
                 >
@@ -268,7 +268,7 @@ const Home = () => {
               </div>
 
               {/* Game Tables */}
-              <div className="flex-1 bg-[#1e1611] overflow-hidden">
+              <div className="flex-1 bg-[#000000] overflow-hidden">
                 <ScrollArea className="h-full scrollbar-hide">
                   <div className="px-4 py-2 grid grid-cols-2 gap-x-4 gap-y-4">
                     {filteredDesks.map((desk) => (
@@ -276,9 +276,9 @@ const Home = () => {
                         key={desk.id}
                         onClick={() => handleSelectDesk(desk)}
                         className={cn(
-                          "bg-[#4a362a] rounded-sm border border-gray-600 text-white py-0 gap-0 cursor-pointer overflow-hidden",
+                          "bg-[#01012e] rounded-sm border border-gray-600 text-white py-0 gap-0 cursor-pointer overflow-hidden",
                           "transition-all duration-300 ease-out group",
-                          "hover:scale-[1.02] hover:border-yellow-500/50 hover:shadow-[0_0_20px_rgba(210,155,36,0.2)]"
+                          "hover:scale-[1.02] hover:border-blue-500/50 hover:shadow-[0_0_20px_rgba(210,155,36,0.2)]"
                         )}
                       >
                         {desk.game && (
@@ -296,7 +296,7 @@ const Home = () => {
               </div>
 
               {/* CCTV Streaming */}
-              <div className="w-[330px] bg-[#2c1f16] p-4 border-l border-white/5 shrink-0 overflow-hidden">
+              <div className="w-[330px] bg-[#01012e] p-4 border-l border-white/5 shrink-0 overflow-hidden">
                 <div className="flex flex-col gap-4">
                   <div className="rounded-lg overflow-hidden border border-white/10 shadow-lg">
                     <VideoIframe src="https://cctv.yarchang.net/5efd5130-e4ef-499f-9c88-a153dfc9cf76.html" />

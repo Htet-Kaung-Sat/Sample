@@ -60,7 +60,7 @@ export const CardInputPanel = ({
             return (
               <Button
                 key={s.key}
-                variant={isSelected ? "ghost" : "success"}
+                variant={isSelected ? "success" : "info"}
                 className={cn(
                   "text-5xl px-6 py-7",
                   s.color,
@@ -89,7 +89,7 @@ export const CardInputPanel = ({
         {RANKS.map((r) => (
           <Button
             key={r}
-            variant="success"
+            variant="info"
             className="text-4xl py-7 text-black"
             onClick={() => onRank(r)}
           >

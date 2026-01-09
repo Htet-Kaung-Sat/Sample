@@ -106,7 +106,7 @@ const SubAccount = () => {
     <>
       <Button
         variant="info"
-        className="bg-[#FFE4BD] hover:bg-[#ffcf8d] text-black mb-2"
+        className="mb-2"
         onClick={() => navigate("sub_account_create")}
       >
         {t("sa_add")}

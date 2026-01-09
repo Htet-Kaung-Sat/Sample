@@ -147,10 +147,10 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
         />
 
         <div className="absolute top-1 gap-5 right-2 flex flex-col items-end z-40">
-          <div className="flex gap-2 px-4 py-1 bg-gradient-to-b from-[#8b5e34]/90 to-[#4a362a]/70 rounded-bl-lg">
+          <div className="flex gap-2 px-4 py-1 bg-gradient-to-b from-[#01012e]/90 to-[#01012e]/70 rounded-bl-lg">
             <button
               onClick={() => setShowInfo(!showInfo)}
-              className="text-yellow-500 hover:scale-150 px-1 transition-transform"
+              className="text-[#0befef] hover:scale-150 px-1 transition-transform"
             >
               <Icon
                 icon={
@@ -161,13 +161,13 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
                 width="28"
               />
             </button>
-            <button className="text-yellow-500 hover:scale-150 px-1 transition-transform">
+            <button className="text-[#0befef] hover:scale-150 px-1 transition-transform">
               <Icon icon="solar:question-circle-bold" width="28" />
             </button>
 
             <button
               onClick={toggleFullScreen}
-              className="text-yellow-500 hover:scale-150 px-1 transition-transform"
+              className="text-[#0befef] hover:scale-150 px-1 transition-transform"
             >
               <Icon
                 icon={isFullscreen ? "flowbite:minimize-outline" : "bx:expand"}
@@ -175,19 +175,19 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
               />
             </button>
 
-            <button className="text-yellow-500 hover:scale-150 px-1 transition-transform">
+            <button className="text-[#0befef] hover:scale-150 px-1 transition-transform">
               <Icon icon="lsicon:setting-filled" width="28" />
             </button>
             <button
               onClick={() => onBack()}
-              className="text-yellow-500 hover:scale-150 px-1 transition-transform"
+              className="text-[#0befef] hover:scale-150 px-1 transition-transform"
             >
               <Icon icon="ion:arrow-redo" width="28" />
             </button>
           </div>
 
           {showInfo && (
-            <div className="bg-[#3b2c1a]/95 text-yellow-100 text-sm p-3 rounded-bl-xl w-48 shadow-lg border border-yellow-700 backdrop-blur-sm">
+            <div className="bg-[#01012e]/95 text-blue-100 text-sm p-3 rounded-bl-xl w-48 shadow-lg border border-blue-700 backdrop-blur-sm">
               <div className="flex justify-between">
                 <span>房间：</span>
                 <span className="font-semibold">{desk.name}</span>
@@ -201,7 +201,7 @@ const GamePlayer: React.FC<GamePlayerProps> = ({ desk, onBack }) => {
               <div className="flex items-center justify-between">
                 <span>限红：</span>
                 <span className="font-semibold flex items-center gap-1">
-                  <Icons.circleAlert size={14} className="text-yellow-400" />
+                  <Icons.circleAlert size={14} className="text-blue-400" />
                   10-5000
                 </span>
               </div>

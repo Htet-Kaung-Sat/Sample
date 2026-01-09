@@ -263,7 +263,7 @@ const MemberPage = () => {
       ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+            errorDialogOpen ? "bg-gray-200" : "bg-[#01012e]"
           }`}
         >
           <ConfirmDialog

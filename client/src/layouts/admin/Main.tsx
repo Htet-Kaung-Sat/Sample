@@ -13,7 +13,7 @@ const Main = () => {
         <NavBar />
         {isLoading && (
           <div className="flex items-center justify-center min-h-[calc(100vh)] bg-gray-100">
-            <div className="w-24 h-24 border-5 border-yellow-600 rounded-full border-t-yellow-800 animate-spin"></div>
+            <div className="w-24 h-24 border-5 border-blue-600 rounded-full border-t-blue-800 animate-spin"></div>
           </div>
         )}
         <main className={`mt-[80px] m-4 ${isLoading ? "hidden" : ""}`}>

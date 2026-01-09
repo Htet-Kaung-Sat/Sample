@@ -143,7 +143,7 @@ const BasicInformation = () => {
           <div className="flex justify-start gap-2">
             <Button
               variant="info"
-              className="bg-blue-400 sm:px-4 sm:py-2"
+              className="sm:px-4 sm:py-2"
               disabled={isLoading}
               onClick={handleConfirmLock}
             >
@@ -151,7 +151,7 @@ const BasicInformation = () => {
             </Button>
             <Button
               variant="info"
-              className="bg-blue-400 sm:px-4 sm:py-2"
+              className="sm:px-4 sm:py-2"
               disabled={isLoading}
               onClick={handleConfirmUnlock}
             >
@@ -246,7 +246,7 @@ const BasicInformation = () => {
       ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+            errorDialogOpen ? "bg-gray-200" : "bg-[#01012e]"
           }`}
         >
           <ConfirmDialog

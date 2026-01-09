@@ -260,12 +260,12 @@ const Index = () => {
             {status === "active"
               ? 4
               : status === "betting"
-                ? 0
-                : status === "dealing"
-                  ? 1
-                  : status === "finished"
-                    ? 4
-                    : "-"}
+              ? 0
+              : status === "dealing"
+              ? 1
+              : status === "finished"
+              ? 4
+              : "-"}
           </span>
         </div>
         <div className="flex gap-10">
@@ -289,7 +289,7 @@ const Index = () => {
 
       <div className="grid grid-cols-3">
         <div className="col-span-2">
-          <div className="bg-yellow-100 text-black flex justify-between items-center p-4">
+          <div className="bg-[#8295f5] text-black flex justify-between items-center p-4">
             <div className="text-[140px] font-bold bg-blue-600 text-yellow-300 px-6 my-0 rounded-lg">
               {desk?.name}
             </div>
@@ -310,12 +310,12 @@ const Index = () => {
                 alt="Logo"
                 className="w-24 rounded-full mb-4"
               />
-              <TypographyH1 className="text-yellow-200">新金宝</TypographyH1>
+              <TypographyH1 className="text-yellow-200">赌场</TypographyH1>
             </div>
           </div>
         </div>
 
-        <div className="bg-yellow-100 p-5">
+        <div className="bg-[#8295f5] p-5">
           <div className="flex">
             <div className="overflow-x-auto bg-white">
               <div className="grid grid-rows-6 grid-cols-[repeat(15,42px)]">

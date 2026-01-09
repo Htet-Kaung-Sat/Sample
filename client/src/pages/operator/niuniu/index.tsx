@@ -613,12 +613,12 @@ const Index = () => {
             {status === "active"
               ? 4
               : status === "betting"
-                ? 0
-                : status === "dealing"
-                  ? 1
-                  : status === "finished"
-                    ? 4
-                    : "-"}
+              ? 0
+              : status === "dealing"
+              ? 1
+              : status === "finished"
+              ? 4
+              : "-"}
           </span>
         </div>
         <div className="flex gap-10">
@@ -643,7 +643,7 @@ const Index = () => {
       <div className="grid grid-cols-4">
         {/* LEFT SIDE */}
         <div className="col-span-3">
-          <div className="relative bg-[#0b3d0b] h-[980px] flex flex-col pt-16 px-20 gap-4">
+          <div className="relative bg-[#01012e] h-[980px] flex flex-col pt-16 px-20 gap-4">
             <div className="grid grid-cols-5 gap-4">
               <div className="flex gap-2">
                 <img
@@ -675,7 +675,7 @@ const Index = () => {
                             if (!result) return null;
 
                             return (
-                              <div className="text-3xl text-black font-bold">
+                              <div className="text-3xl text-[#0befef] font-bold">
                                 {result.win && seat !== "banker" && "赢 "}
                                 {result.text}
                               </div>
@@ -691,10 +691,10 @@ const Index = () => {
                               cards[seat][i]
                                 ? `/images/cards/${cards[seat][i]}.jpg`
                                 : nextDealSeat === seat &&
-                                    i === nextCardIndex &&
-                                    status === "dealing"
-                                  ? "/images/cards/arrow.jpg"
-                                  : "/images/cards/back.jpg"
+                                  i === nextCardIndex &&
+                                  status === "dealing"
+                                ? "/images/cards/arrow.jpg"
+                                : "/images/cards/back.jpg"
                             }
                             className="w-28 h-40 rounded-lg border border-black"
                           />
@@ -748,7 +748,7 @@ const Index = () => {
         </div>
 
         {/* RIGHT SIDE */}
-        <div className="bg-yellow-100 p-1 flex flex-col h-full gap-15">
+        <div className="bg-[#8295f5] p-1 flex flex-col h-full gap-15">
           <div className="flex">
             <div className="text-5xl font-bold">
               {dateStr} {timeStr}

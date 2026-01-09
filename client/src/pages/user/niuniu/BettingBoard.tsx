@@ -332,8 +332,8 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
             i === 0
               ? "skew-x-[-10deg]"
               : i === 2
-                ? "skew-x-[10deg]"
-                : "trapezoid-item";
+              ? "skew-x-[10deg]"
+              : "trapezoid-item";
 
           return (
             <div
@@ -343,7 +343,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
             >
               <div
                 className={cn(
-                  "bg-[#0b2c0b]/80 p-0 w-100 h-60 grid grid-cols-2 border-3 border-gray-300 rounded-3xl",
+                  "bg-[#00202a]/80 p-0 w-100 h-60 grid grid-cols-2 border-3 border-gray-300 rounded-3xl",
                   "transition-transform duration-300",
                   boardStyle
                 )}
@@ -562,10 +562,10 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
         {showKeypad && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="relative bg-[#3b2c1a] p-1 rounded-lg shadow-lg text-white w-100">
+            <div className="relative bg-[#01012e] p-1 rounded-lg shadow-lg text-white w-100">
               <button
                 onClick={() => setShowKeypad(false)}
-                className="absolute top-[-15px] right-[-15px] text-white bg-[#3b2c1a] border-1 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center"
+                className="absolute top-[-15px] right-[-15px] text-white bg-[#01012e] border-1 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center"
               >
                 <Icons.x
                   className="text-white cursor-pointer hover:text-gray-300"

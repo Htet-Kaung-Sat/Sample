@@ -14,7 +14,7 @@
 }
 
 .quick-btn {
-  background: #1a1a1a;
+  background: #2840b5;
   color: #f1e0bb;
   border: 1px solid #333;
   padding: 4px 10px;
@@ -72,20 +72,4 @@
   cursor: pointer;
   font-size: 14px;
   min-width: 80px;
-}
-
-.search-btn {
-  background-color: #007bff;
-}
-
-.search-btn:hover {
-  background-color: #0056b3;
-}
-
-.export-btn {
-  background-color: #007bff;
-}
-
-.export-btn:hover {
-  background-color: #0056b3;
 }

@@ -37,7 +37,7 @@ export const SettingMenu: React.FC<SettingMenuProps> = ({
         <Icon
           icon="solar:settings-bold"
           width="32"
-          className="text-[#d29b24]"
+          className="text-[#0befef]"
         />
       </button>
 
@@ -50,9 +50,9 @@ export const SettingMenu: React.FC<SettingMenuProps> = ({
             <Icon
               icon="material-symbols:exit-to-app-rounded"
               width="32"
-              className="text-[#d29b24]"
+              className="text-[#01012e]"
             />
-            <span className="text-sm text-[#d29b24]">Logout</span>
+            <span className="text-sm text-[#01012e]">Logout</span>
           </button>
         </div>
       )}

@@ -107,7 +107,7 @@ const allMenus = [
   },
   {
     title: "customer_service",
-    url: "https://vue.livelyhelp.chat/chatWindow.aspx?siteId=60001848&planId=5502914e-0660-491a-b46c-47c4f9c2c2ba#",
+    url: "customer_service",
     isExternal: true,
   },
   {
@@ -150,7 +150,7 @@ export function AppSidebar() {
     if (permission && permission.trim() !== "") {
       const allowedPaths = [
         ...permission.split("|"),
-        "https://vue.livelyhelp.chat/chatWindow.aspx?siteId=60001848&planId=5502914e-0660-491a-b46c-47c4f9c2c2ba#",
+        "customer_service",
         "desks",
       ];
 
@@ -171,7 +171,7 @@ export function AppSidebar() {
     return [
       {
         title: "customer_service",
-        url: "https://vue.livelyhelp.chat/chatWindow.aspx?siteId=60001848&planId=5502914e-0660-491a-b46c-47c4f9c2c2ba#",
+        url: "customer_service",
         isExternal: true,
       },
       {
