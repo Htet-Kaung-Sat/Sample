@@ -55,9 +55,9 @@ const ConfirmDialog = ({
   };
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="bg-[#3a332f] text-white border-3 border-[#e3c67d] rounded-xl shadow-xl p-0 max-w-sm overflow-hidden">
-        <DialogHeader className="bg-black/30 py-4 text-center items-center border-b border-[#e3c67d]">
-          <DialogTitle className="text-[#e3c67d] text-lg">
+      <DialogContent className="bg-[#01012e] text-white border-3 border-[#0befef] rounded-xl shadow-xl p-0 max-w-sm overflow-hidden">
+        <DialogHeader className="py-4 text-center items-center border-b border-[#0befef]">
+          <DialogTitle className="text-[#0befef] text-lg">
             {getTitle()}
           </DialogTitle>
           <DialogDescription className="sr-only">{message}</DialogDescription>
@@ -78,7 +78,8 @@ const ConfirmDialog = ({
             status === "fail" ||
             status === "error") && (
             <Button
-              className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold"
+              variant="info"
+              className="flex-1 font-bold"
               onClick={onConfirm ?? onClose}
             >
               {t("dialog_only_confirm")}
@@ -88,7 +89,8 @@ const ConfirmDialog = ({
           {status === "confirm" && (
             <>
               <Button
-                className="flex-1 bg-gradient-to-b from-[#e9cf87] to-[#caa452] text-black font-bold"
+                variant="info"
+                className="flex-1 font-bold"
                 onClick={onConfirm}
               >
                 {t("dialog_confirm")}

@@ -41,7 +41,7 @@ const Navbar = () => {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-40 bg-[#332d2b] text-white flex items-center gap-4 px-4",
+          "fixed top-0 left-0 right-0 z-40 bg-[#01012e] text-white flex items-center gap-4 px-4",
           leftClass,
           "h-16 border-b-4 border-b-[#ae854d]"
         )}
@@ -84,7 +84,7 @@ const Navbar = () => {
           <div className={cn(`relative group`)}>
             <button
               className={cn(
-                `flex items-center gap-2 text-white hover:text-[#388a95] p-1 rounded-sm bg-[#29666e]`
+                `flex items-center gap-2 text-white p-1 rounded-sm bg-[#2840b5]`
               )}
             >
               <Icons.user size={20} />
@@ -93,7 +93,7 @@ const Navbar = () => {
 
             <div
               className={cn(
-                `absolute top-full right-0 mt-1 ${popUpWidth} bg-[#29666e] shadow opacity-0 invisible`,
+                `absolute top-full right-0 mt-1 ${popUpWidth} bg-[#2840b5] shadow opacity-0 invisible`,
                 "group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50"
               )}
             >
@@ -101,13 +101,13 @@ const Navbar = () => {
                 onClick={() => {
                   navigate(`/admin/change_password`);
                 }}
-                className="w-full px-4 py-2 text-left hover:bg-[#388a95]"
+                className="w-full px-4 py-2 text-left hover:bg-[#01012e]"
               >
                 {t("change_password")}
               </button>
               <button
                 onClick={handleLogout}
-                className="w-full px-4 py-2 text-left hover:bg-[#388a95]"
+                className="w-full px-4 py-2 text-left hover:bg-[#01012e]"
               >
                 {t("sign_out")}
               </button>

@@ -42,12 +42,12 @@ const DataTable = <TData, TValue>({
   return (
     <div className="rounded-md border">
       {title !== "" && (
-        <div className="bg-neutral-900 text-white text-center py-2 font-medium">
+        <div className="bg-[#01012e] text-white text-center py-2 font-medium">
           {title}
         </div>
       )}
       <Table>
-        <TableHeader className={title !== "" ? "" : "bg-black"}>
+        <TableHeader className={title !== "" ? "" : "bg-[#01012e]"}>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {

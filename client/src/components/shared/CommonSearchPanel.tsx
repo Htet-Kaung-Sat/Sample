@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getBusinessStartDate, getBusinessEndDate } from "@/utils/BusinessDate";
+import { Button } from "../ui/button";
 
 type QuickDateRange =
   | "yesterday"
@@ -242,24 +243,24 @@ const CommonSearchPanel: React.FC<CommonSearchPanelProps> = ({
       <div className="action-buttons-row">
         {children}
         <div className="flex flex-row items-center gap-2">
-          <button
-            type="button"
-            className="action-btn search-btn"
+          <Button
+            variant="info"
+            className="action-btn"
             onClick={() => {
               commonPage = 1;
               handleAction(onSearch);
             }}
           >
             {t("common_search")}
-          </button>
+          </Button>
           {onExport && (
-            <button
-              type="button"
-              className="action-btn export-btn"
+            <Button
+              variant="info"
+              className="action-btn"
               onClick={() => handleAction(onExport)}
             >
               {t("common_export")}
-            </button>
+            </Button>
           )}
         </div>
       </div>

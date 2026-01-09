@@ -1,5 +1,5 @@
 {
-  "dashboard": "新金宝",
+  "dashboard": "赌场",
   "permission_management": "管理权限",
   "personnel_management1": "人员管理",
   "report_management": "报表管理",
@@ -104,6 +104,7 @@
   "dialog_confirm": "確認",
   "dialog_cancel": "取消",
   "dialog_confirm_message": "确认送出",
+  "dialog_prohibited": "帐号禁止",
   "dialog_illegal": "非法入侵",
 
   "balance": "余额",

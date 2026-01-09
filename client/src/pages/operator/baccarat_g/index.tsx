@@ -607,12 +607,12 @@ const Index = () => {
             {status === "active"
               ? 4
               : status === "betting"
-                ? 0
-                : status === "dealing"
-                  ? 1
-                  : status === "finished"
-                    ? 4
-                    : "-"}
+              ? 0
+              : status === "dealing"
+              ? 1
+              : status === "finished"
+              ? 4
+              : "-"}
           </span>
         </div>
         <div className="flex gap-10">
@@ -637,17 +637,17 @@ const Index = () => {
       <div className="grid grid-cols-4">
         {/* LEFT SIDE */}
         <div className="col-span-3">
-          <div className="bg-[#0b3d0b] text-black flex justify-between items-center p-4">
+          <div className="bg-[#01012e] text-black flex justify-between items-center p-4">
             <div className="text-8xl font-bold bg-blue-600 text-yellow-300 px-6 py-2 rounded-lg">
               {desk?.name}
             </div>
-            <div className="text-8xl font-bold">
+            <div className="text-8xl text-[#0befef] font-bold">
               {dateStr} {timeStr}
             </div>
           </div>
 
           {/* CARD TABLE */}
-          <div className="relative bg-[#0b3d0b] h-[900px] flex flex-col justify-start pt-16">
+          <div className="relative bg-[#01012e] h-[900px] flex flex-col justify-start pt-16">
             <div className="flex items-center justify-center gap-20 mb-10">
               {/* BANKER */}
               <div className="flex gap-6">
@@ -783,7 +783,7 @@ const Index = () => {
         </div>
 
         {/* RIGHT SIDE */}
-        <div className="bg-yellow-100 p-1">
+        <div className="bg-[#8295f5] p-1">
           <div className="flex py-3">
             <div className="overflow-x-auto bg-white">
               <div className="grid grid-rows-6 grid-cols-[repeat(15,42px)]">

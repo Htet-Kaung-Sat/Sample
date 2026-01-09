@@ -23,7 +23,7 @@ const buttonVariants = cva(
         success:
           "bg-green-500 text-white shadow-xs hover:bg-green-600 focus-visible:ring-green-300 dark:focus-visible:ring-green-700",
         warning:
-          "bg-yellow-500 text-white shadow-xs hover:bg-yellow-600 focus-visible:ring-yellow-300 dark:focus-visible:ring-yellow-700",
+          "bg-blue-500 text-white shadow-xs hover:bg-blue-600 focus-visible:ring-blue-300 dark:focus-visible:ring-blue-700",
         info: "bg-blue-600 text-white shadow-xs hover:bg-blue-500 focus-visible:ring-blue-300 dark:focus-visible:ring-blue-700",
         danger:
           "bg-red-500 text-white shadow-xs hover:bg-red-600 focus-visible:ring-red-300 dark:focus-visible:ring-red-700",

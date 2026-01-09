@@ -308,7 +308,7 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
       </div>
 
       <div className="flex justify-center gap-3 p-1 w-full mb-8">
-        <div className="flex justify-center items-stretch bg-[#0b2c0b]/80 border-3 border-gray-300 rounded-lg overflow-hidden">
+        <div className="flex justify-center items-stretch bg-[#00202a]/80 border-3 border-gray-300 rounded-lg overflow-hidden">
           {playerPair && (
             <BetCell
               key={`${playerPair.key}-${changeResult}`}
@@ -540,10 +540,10 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
 
         {showKeypad && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="relative bg-[#3b2c1a] p-1 rounded-lg shadow-lg text-white w-100">
+            <div className="relative bg-[#01012e] p-1 rounded-lg shadow-lg text-white w-100">
               <button
                 onClick={() => setShowKeypad(false)}
-                className="absolute top-[-15px] right-[-15px] text-white bg-[#3b2c1a] border-1 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center"
+                className="absolute top-[-15px] right-[-15px] text-white bg-[#01012e] border-1 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center"
               >
                 <Icons.x
                   className="text-white cursor-pointer hover:text-gray-300"
@@ -659,10 +659,10 @@ const BetCell: React.FC<BetCellProps> = ({
               result.key === "player" || result.key === "playerPair"
                 ? "text-blue-400"
                 : result.key === "banker" || result.key === "bankerPair"
-                  ? "text-red-500"
-                  : result.key === "tie"
-                    ? "text-green-400"
-                    : "text-white"
+                ? "text-red-500"
+                : result.key === "tie"
+                ? "text-green-400"
+                : "text-white"
             )}
           >
             {result.name}

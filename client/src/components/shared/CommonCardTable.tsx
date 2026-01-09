@@ -545,7 +545,7 @@ const NiuNiuTable: React.FC<NiuNiuTableProps> = ({
   return (
     <>
       {!compact && (
-        <div className="flex flex-col bg-[#3a2f1d] text-white text-center font-bold min-w-[160px]">
+        <div className="flex flex-col bg-[#01012e] text-white text-center font-bold min-w-[160px]">
           <div className="flex items-center justify-between px-2 gap-5 py-1 border-none">
             <span className="text-sky-300 text-4xl">闲1</span>
             <span className="text-white text-4xl">{winCount?.player1}</span>
@@ -682,7 +682,7 @@ const StatsDisplay: React.FC<{
 }> = (props) => {
   if (props.game === "LONGHU") {
     return (
-      <div className="flex flex-col bg-[#3a2f1d] text-white border-0 text-center font-bold text-xl min-w-[140px] shrink-0">
+      <div className="flex flex-col bg-[#01012e] text-white border-0 text-center font-bold text-xl min-w-[140px] shrink-0">
         <div className="flex items-center justify-between px-2 py-2 border-none">
           <span className="text-red-500">龙</span>
           <span>{props.bankerCount}</span>
@@ -703,7 +703,7 @@ const StatsDisplay: React.FC<{
     );
   }
   return (
-    <div className="flex flex-col bg-[#3a2f1d] text-white border-0 text-center font-bold text-xl min-w-[140px] shrink-0">
+    <div className="flex flex-col bg-[#01012e] text-white border-0 text-center font-bold text-xl min-w-[140px] shrink-0">
       <div className="flex items-center justify-between px-2 py-2 border-none">
         <span className="text-red-500">庄</span>
         <span>{props.bankerCount}</span>
@@ -731,7 +731,7 @@ const CardFooterStats: React.FC<{
 }> = ({ results, game_type, winCount }) => {
   if (game_type === "NIUNIU") {
     return (
-      <div className="flex flex-row  bg-[#3a2f1d] text-white text-center font-bold text-xl w-full">
+      <div className="flex flex-row  bg-[#01012e] text-white text-center font-bold text-xl w-full">
         <div className="flex items-center gap-2 justify-between px-4 py-2 border-none">
           <span className="text-sky-300 text-2xl">闲1</span>
           <span className="text-white text-xl">{winCount?.player1}</span>
@@ -770,7 +770,7 @@ const CardFooterStats: React.FC<{
     const longhuTotalCount = dragonCount + tigerCount + longhuTieCount;
 
     return (
-      <div className="flex flex-row bg-[#3a2f1d] text-white text-center font-bold text-xl w-full">
+      <div className="flex flex-row bg-[#01012e] text-white text-center font-bold text-xl w-full">
         <div className="flex items-center gap-2 justify-between px-4 py-2 border-none">
           <span className="text-red-500 text-2xl">龙</span>
           <span className="text-white text-xl">{dragonCount}</span>
@@ -799,7 +799,7 @@ const CardFooterStats: React.FC<{
     results?.filter((r) => r.key.split("|").includes("tie")).length || 0;
   const totalCount = bankerCount + playerCount + tieCount;
   return (
-    <div className="flex flex-row bg-[#3a2f1d] text-white text-center font-bold text-xl w-full">
+    <div className="flex flex-row bg-[#01012e] text-white text-center font-bold text-xl w-full">
       <div className="flex items-center gap-2 justify-between px-4 py-2 border-none">
         <span className="text-red-500 text-2xl">庄</span>
         <span className="text-white text-xl">{bankerCount}</span>
@@ -1054,7 +1054,7 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
             </div>
           </div>
         </div>
-        <div className="min-w-[60px] grid grid-rows-2 bg-[#3a2f1d] text-white text-center p-1 gap-1">
+        <div className="min-w-[60px] grid grid-rows-2 bg-[#01012e] text-white text-center p-1 gap-1">
           <div className="flex items-center justify-between border-none">
             <div className="flex flex-cols items-center bg-[#c02d2d] w-15 h-full p-2 gap-1">
               <div className="w-[30%] text-xs">庄问路</div>
@@ -1077,7 +1077,7 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
           </div>
         </div>
 
-        <div className="w-[340px] bg-[#3a2f1d] text-center">
+        <div className="w-[340px] bg-[#01012e] text-center">
           <div className="text-white text-2xl">好路提醒</div>
           <div>
             <img src="/images/game.png" alt="game" className="h-12" />

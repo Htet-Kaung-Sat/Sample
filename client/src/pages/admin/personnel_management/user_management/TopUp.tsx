@@ -233,7 +233,7 @@ const TopUp = () => {
             <form onSubmit={handleSubmit(onSubmitValidate)}>
               <div className="overflow-x-auto max-h-[500px] mt-10 rounded-md border">
                 <Table>
-                  <TableHeader className="bg-black">
+                  <TableHeader className="bg-[#01012e]">
                     <TableRow>
                       <TableHead className="!text-center !text-white">
                         {t("t_amount")}
@@ -379,7 +379,7 @@ const TopUp = () => {
       ) : (
         <div
           className={`min-h-screen flex flex-col items-center justify-center relative text-white ${
-            errorDialogOpen ? "bg-gray-200" : "bg-[#483e39]"
+            errorDialogOpen ? "bg-gray-200" : "bg-[#01012e]"
           }`}
         >
           <ConfirmDialog

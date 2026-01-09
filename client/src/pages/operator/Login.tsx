@@ -50,8 +50,8 @@ const Login = () => {
               className="h-16 w-16 rounded-full"
             />
           </div>
-          <TypographyH3 className="mb-6 text-center text-yellow-900">
-            新金宝
+          <TypographyH3 className="mb-6 text-center text-blue-900">
+            赌场
           </TypographyH3>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="flex items-center gap-3">
@@ -104,7 +104,7 @@ const Login = () => {
             )}
             <Button
               type="submit"
-              className="w-full bg-yellow-600 hover:bg-yellow-500 text-black font-bold"
+              className="w-full bg-blue-600 hover:bg-blue-500 text-black font-bold"
             >
               登录
             </Button>

@@ -2,7 +2,7 @@ body {
   background-color: #e1e1e2;
 }
 a.active {
-  background-color: rgba(109, 67, 19, 0.5);
+  background-color: #01012e;
   color: white;
 }
 a[data-slot="tabs-trigger"][data-state="active"],
@@ -14,11 +14,11 @@ a[data-slot="tabs-trigger"][aria-selected="true"] {
 a[data-slot="tabs-trigger"][data-state="inactive"],
 a[data-slot="tabs-trigger"].inactive,
 a[data-slot="tabs-trigger"][aria-selected="false"] {
-  background-color: grey !important;
+  background-color: #2840b5 !important;
   color: #fff !important;
 }
 .bg-sidebar {
-  background-color: #000000;
+  background-color: #01012e;
 }
 
 @keyframes marquee {
@@ -96,9 +96,6 @@ a[data-slot="tabs-trigger"][aria-selected="false"] {
 
 .text-white-yellow-stroke {
   color: white;
-  text-shadow:
-    -1.8px -1.8px 0 #8f7103,
-    1.8px -1.8px 0 #8f7103,
-    -1.8px 1.8px 0 #8f7103,
-    1.8px 1.8px 0 #8f7103;
+  text-shadow: -1.8px -1.8px 0 #8f7103, 1.8px -1.8px 0 #8f7103,
+    -1.8px 1.8px 0 #8f7103, 1.8px 1.8px 0 #8f7103;
 }
