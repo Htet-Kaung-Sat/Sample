@@ -354,7 +354,7 @@ const getCodeLookUps = async (req, res) => {
         GROUP BY 
           br.id
         ORDER BY 
-          br.order_number DESC
+          br.id DESC
         LIMIT :limit 
         OFFSET :offset;
       `,
