@@ -973,7 +973,7 @@ export const DeskCardTables: React.FC<DeskCardTablesProps> = ({
         </CardHeader>
         <CardContent className=" h-[240px] overflow-hidden me-0">
           <div className="flex w-full h-full bg-white overflow-hidden">
-            <div className="flex-none overflow-hidden min-w-[20px]">
+            <div className="flex-none overflow-hidden min-w-[20px] max-w-[250px]">
               <FirstTable results={results} compact />
             </div>
             <div className="flex-1 flex flex-col min-w-0">

@@ -78,6 +78,22 @@ const Index = () => {
     fetchGameInfos();
   }, []);
 
+  useEffect(() => {
+    if (!desk || status !== "dealing") return;
+
+    const eventName = `desk:${desk.desk_no}:rawScan`;
+
+    const handleRawScan = (payload: ScannerPayload) => {
+      handleSelectCard(undefined, payload);
+    };
+
+    socket.on(eventName, handleRawScan);
+
+    return () => {
+      socket.off(eventName, handleRawScan);
+    };
+  }, [desk, status]);
+
   const fetchGameInfos = async () => {
     if (!desk_id) return;
     try {
@@ -205,7 +221,42 @@ const Index = () => {
 
       if (scannerCard) {
         const posIndex = scannerCard.position - 1;
-        next[posIndex] = card;
+        if (posIndex === 0) {
+          next[0] = card;
+        } else if (posIndex === 1 && next[0]) {
+          next[1] = card;
+        } else if (posIndex === 2 && next[0] && next[1]) {
+          next[2] = card;
+        } else if (posIndex === 3 && next[0] && next[1] && next[2]) {
+          next[3] = card;
+        } else if (posIndex === 4 && next[0] && next[1] && next[2] && next[3]) {
+          const pTotal =
+            (baccaratPoint(getRank(next[0])) +
+              baccaratPoint(getRank(next[1]))) %
+            10;
+          if (shouldPlayerDraw(pTotal)) {
+            next[posIndex] = card;
+          }
+        } else if (posIndex === 5 && next[0] && next[1] && next[2] && next[3]) {
+          const pTotal =
+            (baccaratPoint(getRank(next[0])) +
+              baccaratPoint(getRank(next[1]))) %
+            10;
+          const bTotal =
+            (baccaratPoint(getRank(next[2])) +
+              baccaratPoint(getRank(next[3]))) %
+            10;
+          if (next[4]) {
+            const p3Val = baccaratPoint(getRank(next[4]));
+            if (shouldBankerDraw(bTotal, p3Val)) {
+              next[posIndex] = card;
+            }
+          } else {
+            if (!shouldPlayerDraw(pTotal) && shouldBankerDraw(bTotal, null)) {
+              next[posIndex] = card;
+            }
+          }
+        }
       } else {
         const targetIndex = getNextManualIndex(next);
 
@@ -421,6 +472,10 @@ const Index = () => {
   const getRank = (card: string) => {
     return card.slice(1);
   };
+
+  useEffect(() => {
+    if (isFinished && !isManualCardInput) finishBaccaratRound();
+  }, [isFinished]);
 
   /* -------------------------- CALCULATE RESULT -------------------------- */
   const finishBaccaratRound = async () => {
@@ -716,15 +771,6 @@ const Index = () => {
                   className="text-3xl py-6"
                 >
                   修改
-                </Button>
-
-                <Button
-                  variant="info"
-                  hidden={!isFinished}
-                  onClick={() => finishBaccaratRound()}
-                  className="text-2xl px-6 py-7"
-                >
-                  派彩
                 </Button>
               </div>
             ) : null}
