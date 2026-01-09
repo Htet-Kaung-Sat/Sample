@@ -29,11 +29,6 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
-      order_number: {
-        type: Sequelize.STRING(8),
-        allowNull: false,
-        unique: true,  
-      },
       amount: {
         type: Sequelize.INTEGER,
         allowNull: true

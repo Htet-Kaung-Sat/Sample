@@ -43,7 +43,7 @@ const Navbar = () => {
         className={cn(
           "fixed top-0 left-0 right-0 z-40 bg-[#01012e] text-white flex items-center gap-4 px-4",
           leftClass,
-          "h-16 border-b-4 border-b-[#ae854d]"
+          "h-16 border-b-4 border-b-[#0befef]"
         )}
       >
         <div className="flex items-center gap-2">

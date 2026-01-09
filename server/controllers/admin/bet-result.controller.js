@@ -285,7 +285,7 @@ const getCodeLookUps = async (req, res) => {
     const totalRows = totals.total_rows || 0;
     const [codeLookUps] = await sequelize.query(
       ` SELECT
-          br.order_number AS order_number,
+          LPAD(br.id, 8, '0') AS order_number,
           u.account AS account_number,
           u.name AS real_name,
           d.name AS desk_name,
