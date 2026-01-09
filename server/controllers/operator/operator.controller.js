@@ -113,7 +113,7 @@ const getGameInfos = async (req, res) => {
 const createResult = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { round_id, result, game_id, baccarat_type } = req.body;
+    const { round_id, result, game_id, baccarat_type, niu_value } = req.body;
 
     /* ------------------ Create RoundResult ------------------ */
     const resultKeys = result.split("|");
@@ -267,6 +267,36 @@ const createResult = async (req, res) => {
         let actualAmount = 0;
         let transactionType = null;
 
+        const getNiuDoubleMultiplier = (niu) => {
+          if (niu === 7) return 2;
+          if (niu >= 8) return 3;
+          return 1;
+        };
+
+        const isNiuDouble =
+          resultKey &&
+          [
+            "banker1Double",
+            "banker2Double",
+            "banker3Double",
+            "player1Double",
+            "player2Double",
+            "player3Double",
+          ].includes(resultKey);
+
+        let seat = null;
+        if (resultKey?.startsWith("banker")) seat = "banker";
+        if (resultKey?.startsWith("player1")) seat = "player1";
+        if (resultKey?.startsWith("player2")) seat = "player2";
+        if (resultKey?.startsWith("player3")) seat = "player3";
+
+        const seatNiuValue = seat ? niu_value?.[seat] : null;
+
+        const niuDoubleMultiplier =
+          isNiuDouble && seatNiuValue
+            ? getNiuDoubleMultiplier(seatNiuValue)
+            : 1;
+
         if (isTiePush) {
           actualAmount = 0;
           transactionType = "tie";
@@ -290,7 +320,9 @@ const createResult = async (req, res) => {
           );
         } else if (!isWin) {
           /* ------------------ LOSE ------------------ */
-          actualAmount = Number(br.amount);
+          let baseAmount = Number(br.amount);
+
+          actualAmount = baseAmount * niuDoubleMultiplier;
           transactionType = "lose";
           userLose += actualAmount;
 
@@ -319,12 +351,13 @@ const createResult = async (req, res) => {
           /* ------------------ WIN ------------------ */
           let ratio = br.result?.ratio ? Number(br.result.ratio) : 0;
 
-          // Super 6 rule: banker ratio half
-          if (hasSuperSix && br.result?.key === "banker") {
+          if (!niu_value && hasSuperSix && br.result?.key === "banker") {
             ratio = ratio / 2;
           }
 
-          actualAmount = Number(br.amount) * ratio;
+          let baseWin = Number(br.amount) * ratio;
+
+          actualAmount = baseWin * niuDoubleMultiplier;
           transactionType = "win";
           userWin += actualAmount;
 
@@ -643,10 +676,119 @@ const finishGameSession = async (req, res) => {
   }
 };
 
+const invalidGame = async (req, res) => {
+  const t = await sequelize.transaction();
+
+  try {
+    const { round_id } = req.body;
+
+    if (!round_id) {
+      await t.rollback();
+      return response(res, 400, false, "round_id is required");
+    }
+
+    const bets = await Bet.findAll({
+      where: { round_id },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    /* ================= NO BETS ================= */
+    if (!bets.length) {
+      const round = await GameRound.findByPk(round_id, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      if (!round) {
+        await t.rollback();
+        return response(res, 404, false, "Round not found");
+      }
+
+      round.status = "active";
+      await round.save({ transaction: t });
+
+      await t.commit();
+      return response(res, 200, true, "Round reset successfully (no bets)");
+    }
+
+    /* ================= GROUP BY USER ================= */
+    const userRollbackMap = new Map();
+
+    for (const bet of bets) {
+      const betResults = await BetResult.findAll({
+        where: { bet_id: bet.id },
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      for (const br of betResults) {
+        const transactions = await Transaction.findAll({
+          where: { bet_result_id: br.id },
+          order: [["id", "ASC"]],
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
+
+        if (!transactions.length) continue;
+
+        const earliestTx = transactions[0];
+
+        if (!userRollbackMap.has(bet.user_id)) {
+          userRollbackMap.set(bet.user_id, earliestTx.before_amount);
+        }
+
+        /* delete transactions */
+        await Transaction.destroy({
+          where: { bet_result_id: br.id },
+          transaction: t,
+        });
+      }
+
+      await BetResult.destroy({
+        where: { bet_id: bet.id },
+        transaction: t,
+      });
+    }
+
+    /* ================= RESTORE USER BALANCE (ONCE) ================= */
+    for (const [userId, originalBalance] of userRollbackMap.entries()) {
+      await User.update(
+        { balance: originalBalance },
+        {
+          where: { id: userId },
+          transaction: t,
+        }
+      );
+    }
+
+    /* ================= CLEAN UP ================= */
+    await Bet.destroy({ where: { round_id }, transaction: t });
+    await RoundResult.destroy({ where: { round_id }, transaction: t });
+
+    const round = await GameRound.findByPk(round_id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (round) {
+      round.status = "active";
+      await round.save({ transaction: t });
+    }
+
+    await t.commit();
+    response(res, 200, true, "Game invalidated and rolled back correctly");
+  } catch (err) {
+    await t.rollback();
+    response(res, 500, false, "Server error", { error: err.message });
+  }
+};
+
 module.exports = {
   getGameInfos,
   createResult,
   createNiuniuResult,
   getNiuniuResultsByDesk,
   finishGameSession,
+  invalidGame,
 };

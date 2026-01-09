@@ -156,8 +156,11 @@ const Index = () => {
       const res = await finishGameSession(desk.id);
 
       if (res.success) {
-        socket.emit(`desk:${desk.id}:finish-session`);
+        setDragonCard(null);
+        setTigerCard(null);
+        setRoundResult(null);
 
+        socket.emit(`desk:${desk.id}:finish-session`);
         socket.emit(`desk:${desk.id}:status`, "active");
 
         fetchGameInfos();

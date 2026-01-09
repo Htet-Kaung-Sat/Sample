@@ -102,6 +102,33 @@ const CardBoard: React.FC<GamePlayerProps> = ({ desk }) => {
   }, [desk]);
 
   useEffect(() => {
+    if (!desk?.id) return;
+
+    const event = `desk:${desk.id}:invalid-game`;
+
+    socket.on(event, () => {
+      setFirstCard(null);
+      setCards({
+        banker: [],
+        player1: [],
+        player2: [],
+        player3: [],
+      });
+      setResultMap({
+        banker: "",
+        player1: "",
+        player2: "",
+        player3: "",
+      });
+      setGameResult("");
+    });
+
+    return () => {
+      socket.off(event);
+    };
+  }, [desk?.id]);
+
+  useEffect(() => {
     if (!gameResult) return;
 
     const timer = setTimeout(() => {

@@ -18,6 +18,12 @@ export const createResult = async (payload: {
   result: string;
   game_id: number;
   baccarat_type: string | null;
+  niu_value?: {
+    banker: number;
+    player1: number;
+    player2: number;
+    player3: number;
+  };
 }) => {
   const { data } = await API.post("/operator/results", payload);
   return data;
@@ -52,5 +58,12 @@ export const updateGameRound = async (
 
 export const finishGameSession = async (desk_id: number): Promise<Response> => {
   const { data } = await API.post(`/operator/finish_game_session/${desk_id}`);
+  return data;
+};
+
+export const invalidGame = async (payload: {
+  round_id: number;
+}): Promise<Response> => {
+  const { data } = await API.post("/operator/invalid_game", payload);
   return data;
 };

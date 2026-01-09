@@ -3,6 +3,7 @@ import {
   createResult,
   finishGameSession,
   getGameInfos,
+  invalidGame,
   updateGameRound,
 } from "@/api/operator";
 import CardInputPanel from "@/components/shared/CardInputPanel";
@@ -19,15 +20,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 type Seat = "banker" | "player1" | "player2" | "player3";
-
-type Result = {
-  banker: number;
-  players: {
-    seat: Seat;
-    niu: number;
-    win: boolean;
-  }[];
-};
 
 /* ----------------------------- CARD UTILITIES ------------------------------ */
 const getDealOrderByRank = (rank: number): Seat[] => {
@@ -111,7 +103,6 @@ const Index = () => {
   const [firstCard, setFirstCard] = useState<string | null>(null);
   const [dealOrder, setDealOrder] = useState<Seat[]>([]);
   const [dealPointer, setDealPointer] = useState(0);
-  const [roundResult, setRoundResult] = useState<Result | null>(null);
   const [scannedCard, setScannedCard] = useState<string[]>([]);
 
   /* ------------- CURRENT TIME ------------- */
@@ -220,16 +211,6 @@ const Index = () => {
     setStatus("betting");
     updateGameRoundStatus("betting");
     socket.emit(`desk:${desk?.id}:status`, "betting");
-
-    setCards({
-      banker: [],
-      player1: [],
-      player2: [],
-      player3: [],
-    });
-    setFirstCard(null);
-    setRoundResult(null);
-    setScannedCard([]);
 
     setTimer(30);
     socket.emit(`desk:${desk?.id}:startTimer`, 30);
@@ -442,25 +423,6 @@ const Index = () => {
 
     const resultString = resultKeys.join("|");
 
-    setRoundResult({
-      banker: bankerNiu,
-      players: (["player1", "player2", "player3"] as Seat[]).map((seat) => ({
-        seat,
-        niu: calcNiu(cards[seat]),
-        win:
-          compareHands(
-            cards.banker,
-            cards[seat],
-            bankerNiu,
-            calcNiu(cards[seat])
-          ) === "player",
-      })),
-    });
-
-    setIsManualCardInput(false);
-    setDealOrder([]);
-    setDealPointer(0);
-    setSelectedSuit(null);
     setStatus("finished");
     setProgressTimer(5);
 
@@ -484,6 +446,12 @@ const Index = () => {
         game_id: desk.game_id,
         baccarat_type: null,
         result: resultString,
+        niu_value: {
+          banker: bankerNiu,
+          player1: calcNiu(cards.player1),
+          player2: calcNiu(cards.player2),
+          player3: calcNiu(cards.player3),
+        },
       });
 
       await createNiuniuResult({
@@ -510,6 +478,18 @@ const Index = () => {
       });
 
       if (data.success) {
+        setCards({
+          banker: [],
+          player1: [],
+          player2: [],
+          player3: [],
+        });
+        setFirstCard(null);
+        setScannedCard([]);
+        setIsManualCardInput(false);
+        setDealOrder([]);
+        setDealPointer(0);
+        setSelectedSuit(null);
         socket.emit(`desk:${desk?.id}:status`, "finished");
         socket.emit(`desk:${desk?.id}:result`, resultString);
 
@@ -532,6 +512,78 @@ const Index = () => {
       console.error("Create Niuniu result error:", err);
       toast.error("Result save failed");
     }
+  };
+
+  const handleInvalidGame = async () => {
+    if (!lastRound || !desk) return;
+
+    try {
+      setIsLoading(true);
+
+      const res = await invalidGame({
+        round_id: lastRound.id,
+      });
+
+      if (!res.success) {
+        toast.error(res.message || "本局无效失败");
+        return;
+      }
+
+      setCards({
+        banker: [],
+        player1: [],
+        player2: [],
+        player3: [],
+      });
+      setFirstCard(null);
+      setScannedCard([]);
+      setDealOrder([]);
+      setDealPointer(0);
+      setSelectedSuit(null);
+      setIsManualCardInput(false);
+      setStatus("active");
+
+      isDealingRef.current = false;
+      isFinishedRef.current = false;
+
+      socket.emit(`desk:${desk.id}:invalid-game`);
+      socket.emit(`desk:${desk.id}:status`, "active");
+
+      fetchGameInfos();
+    } catch (err) {
+      console.error("Invalid game error:", err);
+      toast.error("本局无效失败");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const getSeatResult = (seat: Seat) => {
+    if (!isAllCardsDealt) return null;
+
+    const bankerNiu = calcNiu(cards.banker);
+
+    if (seat === "banker") {
+      return {
+        text: formatNiuText(bankerNiu),
+        win: false,
+      };
+    }
+
+    const playerCards = cards[seat];
+    const playerNiu = calcNiu(playerCards);
+
+    const winner = compareHands(
+      cards.banker,
+      playerCards,
+      bankerNiu,
+      playerNiu
+    );
+
+    return {
+      text: formatNiuText(playerNiu),
+      win: winner === "player",
+    };
   };
 
   const formatNiuText = (niu: number) => {
@@ -617,26 +669,18 @@ const Index = () => {
                       </div>
 
                       <div className="text-6xl text-white font-bold">
-                        {roundResult && (
-                          <div className="text-3xl text-black font-bold">
-                            {seat === "banker"
-                              ? formatNiuText(roundResult.banker)
-                              : (() => {
-                                  const player = roundResult.players.find(
-                                    (p) => p.seat === seat
-                                  );
+                        {isAllCardsDealt &&
+                          (() => {
+                            const result = getSeatResult(seat);
+                            if (!result) return null;
 
-                                  if (!player) return null;
-
-                                  return (
-                                    <>
-                                      {player.win && "赢 "}
-                                      {formatNiuText(player.niu)}
-                                    </>
-                                  );
-                                })()}
-                          </div>
-                        )}
+                            return (
+                              <div className="text-3xl text-black font-bold">
+                                {result.win && seat !== "banker" && "赢 "}
+                                {result.text}
+                              </div>
+                            );
+                          })()}
                       </div>
 
                       <div className="flex gap-2 mt-2">
@@ -756,6 +800,7 @@ const Index = () => {
 
                 <Button
                   disabled={status !== "dealing"}
+                  onClick={handleInvalidGame}
                   variant="default"
                   className="flex-1 text-white text-3xl py-12"
                 >

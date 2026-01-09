@@ -72,6 +72,30 @@ const BettingBoard: React.FC<GamePlayerProps> = ({ desk }) => {
     };
   }, [desk?.id, user?.id]);
 
+  useEffect(() => {
+    if (!desk?.id) return;
+
+    const event = `desk:${desk.id}:invalid-game`;
+
+    socket.on(event, () => {
+      setPendingBets({});
+      setConfirmedBets({});
+      setBetBalance(0);
+      setAmount("0");
+      setNetAmount(0);
+      setGameResult("");
+      setChangeResult((prev) => prev + 1);
+      setConfirmMessage(null);
+      setErrorMessage(null);
+
+      triggerRefresh();
+    });
+
+    return () => {
+      socket.off(event);
+    };
+  }, [desk?.id]);
+
   const getBasePlayerKey = (key: string) => {
     return key.replace(/(Even|Double)$/i, "");
   };

@@ -135,8 +135,13 @@ const Index = () => {
       const res = await finishGameSession(desk.id);
 
       if (res.success) {
-        socket.emit(`desk:${desk.id}:finish-session`);
+        setPlayerCards(["back", "back"]);
+        setBankerCards(["back", "back"]);
+        setPlayerDraw(null);
+        setBankerDraw(null);
+        setRoundResult(null);
 
+        socket.emit(`desk:${desk.id}:finish-session`);
         socket.emit(`desk:${desk.id}:status`, "active");
 
         fetchGameInfos();
