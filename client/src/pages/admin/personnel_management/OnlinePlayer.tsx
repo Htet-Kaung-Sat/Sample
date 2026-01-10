@@ -186,6 +186,7 @@ const OnlinePlayer = () => {
           <SelectField
             id="identity_id"
             label={t("op_second")}
+            labelWidth=""
             value={pollingSeconds}
             onChange={(val) => setPollingSeconds(Number(val))}
             options={[
@@ -200,6 +201,7 @@ const OnlinePlayer = () => {
           <InputField
             id="account"
             label={t("op_account_name")}
+            labelWidth=""
             type="text"
             required={false}
             horizontal={true}
