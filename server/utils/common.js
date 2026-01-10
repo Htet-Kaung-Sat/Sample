@@ -168,7 +168,7 @@ const getDirectOwnCommission = async (user, startDate, endDate, userType, actual
   const totalbalance = await getTotalBalance(account)
   const targetBonusType = user.bonus_type
   const targetBonusRate = user.bonus_rate
-  const accountFor = user.share_rate
+  const accountFor = user.share_rate ? user.share_rate : 0
   const parentAccFor = 100 - user.share_rate
   let replacements = { 
     account, 
