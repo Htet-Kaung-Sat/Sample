@@ -113,7 +113,7 @@ const getGameInfos = async (req, res) => {
 const createResult = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { round_id, result, game_id, baccarat_type, niu_value } = req.body;
+    const { round_id, result, game_id, baccarat_type } = req.body;
 
     /* ------------------ Create RoundResult ------------------ */
     const resultKeys = result.split("|");
@@ -267,36 +267,6 @@ const createResult = async (req, res) => {
         let actualAmount = 0;
         let transactionType = null;
 
-        const getNiuDoubleMultiplier = (niu) => {
-          if (niu === 7) return 2;
-          if (niu >= 8) return 3;
-          return 1;
-        };
-
-        const isNiuDouble =
-          resultKey &&
-          [
-            "banker1Double",
-            "banker2Double",
-            "banker3Double",
-            "player1Double",
-            "player2Double",
-            "player3Double",
-          ].includes(resultKey);
-
-        let seat = null;
-        if (resultKey?.startsWith("banker")) seat = "banker";
-        if (resultKey?.startsWith("player1")) seat = "player1";
-        if (resultKey?.startsWith("player2")) seat = "player2";
-        if (resultKey?.startsWith("player3")) seat = "player3";
-
-        const seatNiuValue = seat ? niu_value?.[seat] : null;
-
-        const niuDoubleMultiplier =
-          isNiuDouble && seatNiuValue
-            ? getNiuDoubleMultiplier(seatNiuValue)
-            : 1;
-
         if (isTiePush) {
           actualAmount = 0;
           transactionType = "tie";
@@ -320,9 +290,7 @@ const createResult = async (req, res) => {
           );
         } else if (!isWin) {
           /* ------------------ LOSE ------------------ */
-          let baseAmount = Number(br.amount);
-
-          actualAmount = baseAmount * niuDoubleMultiplier;
+          actualAmount = Number(br.amount);
           transactionType = "lose";
           userLose += actualAmount;
 
@@ -351,13 +319,12 @@ const createResult = async (req, res) => {
           /* ------------------ WIN ------------------ */
           let ratio = br.result?.ratio ? Number(br.result.ratio) : 0;
 
-          if (!niu_value && hasSuperSix && br.result?.key === "banker") {
+          // Super 6 rule: banker ratio half
+          if (hasSuperSix && br.result?.key === "banker") {
             ratio = ratio / 2;
           }
 
-          let baseWin = Number(br.amount) * ratio;
-
-          actualAmount = baseWin * niuDoubleMultiplier;
+          actualAmount = Number(br.amount) * ratio;
           transactionType = "win";
           userWin += actualAmount;
 
